@@ -1,0 +1,12 @@
+#!/bin/bash
+TAG=${2:-latest}
+
+docker container rm wkqb_$1 || true
+
+docker run -d --name wkqb_$1 \
+--env-file /srv/wkqb/.env \
+-v /srv/wkqb/log/bot/:/var/log/wkqb/ \
+-v /var/run/mysqld/mysqld.sock:/var/run/mysqld/mysqld.sock \
+--label com.centurylinklabs.watchtower.enable=true \
+registry.gitlab.com/wkprojects/wkqb-legacy:$TAG \
+bot.pl $1

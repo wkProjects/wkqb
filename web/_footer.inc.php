@@ -1,0 +1,10 @@
+<?php $r = dbquery("SELECT count(`b_id`) as anzahl FROM `bots`"); $d=dbarray($r); ?>
+<div id="footer">
+	&copy; 2011-<?=date("Y");?> by wkqb.de - <a href="/impressum">Impressum</a> - <a href="/datenschutz">Datenschutz & Cookies</a> - <a href="/nutzungsbedingungen">Nutzungsbedingungen</a>
+	<div style="text-align:center;">Von den <?=$d['anzahl'];?> registrierten Bots laufen im Moment <?=count(getRunningBots());?>!</div>
+	<br />
+	</div>
+</div>
+</div>
+</body>
+</html>

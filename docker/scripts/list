@@ -1,0 +1,2 @@
+#!/bin/bash
+docker container ls --filter "name=wkqb_$1" --format "{{.Names}}"

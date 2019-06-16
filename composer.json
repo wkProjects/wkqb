@@ -1,0 +1,6 @@
+{
+    "require": {
+        "swiftmailer/swiftmailer": "^6.0",
+        "vlucas/phpdotenv": "^3.4"
+    }
+}

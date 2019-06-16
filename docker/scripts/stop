@@ -1,0 +1,3 @@
+#!/bin/bash
+docker stop wkqb_$1
+docker container rm wkqb_$1

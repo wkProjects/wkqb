@@ -1,0 +1,6 @@
+.env
+db-backups/
+log/
+ssl/
+web/hangman/
+vendor/

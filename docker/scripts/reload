@@ -1,0 +1,2 @@
+#!/bin/bash
+docker kill --signal=HUP wkqb_$1

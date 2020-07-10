@@ -13,7 +13,7 @@ function genBID(){
 }
 
 function getRunningBots(){
-        $out=`sudo /srv/wkqb/docker/scripts/list`;
+        $out=`sudo /srv/wkqb.de/docker/scripts/list`;
         $bots=explode("\n",$out);
         $barray=array();
         foreach ($bots as $bot){
@@ -35,7 +35,7 @@ function getRunningBotsPerServer() {
         return $servers;
 }
 function isBotRunning($bid) {
-        $out=`sudo /srv/wkqb/docker/scripts/list $bid`;
+        $out=`sudo /srv/wkqb.de/docker/scripts/list $bid`;
         preg_match_all("/(wkqb_([a-z0-9]+))/i",$out,$match);
         if ($match[1][0]){
                 return true;
@@ -45,7 +45,7 @@ function isBotRunning($bid) {
 
 }
 function killBot($bid){
-        return shell_exec("sudo /srv/wkqb/docker/scripts/stop $bid");
+        return shell_exec("sudo /srv/wkqb.de/docker/scripts/stop $bid");
 }
 
 function botLog($id,$str){
@@ -82,7 +82,7 @@ function doBotLogin($bot_id){
         if ($chat->checkUser()==0){
                 return "wrongdata";
         }else{
-		$cmd = "sudo /srv/wkqb/docker/scripts/start ".$bot_id . ($bdata["b_beta"]==="1" ? " beta":"");
+		$cmd = "sudo /srv/wkqb.de/docker/scripts/start ".$bot_id . ($bdata["b_beta"]==="1" ? " beta":"");
                 $sh = exec($cmd, $out, $ret);
                 if ($ret === 0){
                         return true;
@@ -123,7 +123,7 @@ function doBotLogout($bot_id,$silent = false){
         }
         $out = [];
         $ret = "";
-        $kill=exec("sudo /srv/wkqb/docker/scripts/stop ".$bot_id, $out, $ret);
+        $kill=exec("sudo /srv/wkqb.de/docker/scripts/stop ".$bot_id, $out, $ret);
 //      if (!$silent){  $chat->sendeText("/exit"); }
         if ($ret !== 0 && $ret !== 130){
                 return false;
@@ -140,7 +140,7 @@ function doBotReload($bot_id){
         if (!isBotRunning($bot_id)){
                 return "notloggedin";
         }
-        $reload=exec("sudo /srv/wkqb/docker/scripts/reload ".$bot_id, $out, $status);
+        $reload=exec("sudo /srv/wkqb.de/docker/scripts/reload ".$bot_id, $out, $status);
         if ($status != 0){
                 return false;
         }else{

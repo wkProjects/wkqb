@@ -14,6 +14,15 @@ header("X-XSS-Protection: 1; mode=block");
 		<meta name="keywords" content="" />
 		<base href="https://wkqb.de" />
 		<link href="style/style.css" type="text/css" rel="stylesheet" />
+
+<?php
+  if (isset($metatags) && is_array($metatags)) {
+    foreach ($metatags as $name => $content) {
+      printf('<meta name="%s" content="%s" />', $name, $content);
+    }
+  }
+?>
+
 	</head>
 	<body>
 		<div id="container">

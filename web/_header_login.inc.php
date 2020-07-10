@@ -28,6 +28,15 @@ if ($_SESSION['login'] != true || empty($_SESSION['u_nick'])){
 		<link href="style/style.css" type="text/css" rel="stylesheet" />
 		<script type="text/javascript" src="/js/prototype.js"></script>
 		<script type="text/javascript" src="/js/functions.js"></script>
+
+<?php
+  if (isset($metatags) && is_array($metatags)) {
+    foreach ($metatags as $name => $content) {
+      printf('<meta name="%s" content="%s" />', $name, $content);
+    }
+  }
+?>
+
 	</head>
 	<body>
 		<div id="container">

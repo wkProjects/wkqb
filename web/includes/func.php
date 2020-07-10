@@ -126,6 +126,10 @@ function getBase64Image($imageFile, $color, $oldColor="ff6600"){
     return base64_encode($fileCont);
 }
 
+function addQuotes($str) {
+  return "'" . dbescape($str) . "'";
+}
+
 require_once __DIR__ . '/mail.php';
 require_once __DIR__ . '/passwords.inc.php';
 require_once __DIR__ . '/bots.inc.php';

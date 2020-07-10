@@ -25,6 +25,15 @@ function getRunningBots(){
         return $barray;
 }
 
+function getRunningBotsPerServer() {
+        $bots = getRunningBots();
+        $r = dbquery("SELECT b_server,count(1) AS count FROM `bots` WHERE `b_id` IN (" . implode(",", array_map("addQuotes", $bots)) . ") GROUP BY `b_server`");
+        $servers = [];
+        while ($d = mysqli_fetch_array($r, MYSQLI_ASSOC)) {
+              $servers[$d['b_server']] = $d["count"];
+        }
+        return $servers;
+}
 function isBotRunning($bid) {
         $out=`sudo /srv/wkqb/docker/scripts/list $bid`;
         preg_match_all("/(wkqb_([a-z0-9]+))/i",$out,$match);

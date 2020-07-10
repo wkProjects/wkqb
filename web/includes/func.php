@@ -1,7 +1,7 @@
 <?php
 ini_set("default_charset","ISO-8859-1");
 require_once __DIR__ . '/../../vendor/autoload.php';
-$dotenv = Dotenv\Dotenv::create(__DIR__ . '/../..');
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
 $dotenv->load();
 if (session_status() == PHP_SESSION_NONE) {
     session_set_cookie_params(0, "/", "wkqb.de", true, true);
@@ -14,7 +14,7 @@ define("BOTVERSION","4.1");
 
 function dbconnect() {
 	global $dbuser,$dbname;
-	$db_connect = mysqli_connect(getenv("DB_HOST"), getenv("DB_USER"), getenv("DB_PASS"), getenv("DB_NAME"));
+	$db_connect = mysqli_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
 	mysqli_set_charset($db_connect, "latin1");
 	if (!$db_connect) {
 		die("<div style='font-family:Verdana;text-align:center;'><strong>Konnte keine Datenbankverbindung aufbauen</strong></div>");

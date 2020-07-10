@@ -13,7 +13,7 @@ foreach ($runningBots as $bot){
 	if (dbrows($r) == 1){
 		$a1=doBotLogout($bot,true);
 		botlog($bot,"<span class='ok'>Bot ausgeloggt <small>(Neue Version)</small></span>");
-		$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw']));
+		$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw']), getSid($d['b_server'], $d['b_cid'], $d['b_name'], decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw'])));
 		if ($chat->checkUser()!=0){
 			$chat->sendeText("wkQB-Systemnachricht: Es ist eine neue Version verfügbar, starte neu...");
 			$chat->sendeText("/exit");
@@ -67,7 +67,7 @@ foreach ($subjects as $id){
 	fwrite($fh,strftime("[%a %b %d %H:%M:%S %Y]").' ID: '.$id.'; Server: server'.$d['b_server'].'; CID: '.$d['b_cid'].'; Bot: '.$d['b_name']."\n");
 	$a1=doBotLogout($id,true);
 	if (dbrows($dbbots)==1){
-		$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'], $d['b_sodium_pw']));
+		$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw']), getSid($d['b_server'], $d['b_cid'], $d['b_name'], decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw'])));
 		if ($chat->checkUser()!=0){
 			$a2=$chat->sendeText("wkQB-Systemnachricht: Laufzeitfehler, starte neu...");
 			$a3=$chat->sendeText("/exit");
@@ -88,7 +88,7 @@ $time=time();
 foreach ($runningBots as $bot){
 	$result=dbquery("SELECT `b_cid`,`b_server`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_interval`,`b_hours`,`b_lastran`,`b_quotes`,`b_prefix`,`b_suffix`, `b_debug` FROM `bots` WHERE `b_id`='{$bot}'");
 	$d=dbarray($result);
-	$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw'])); #Chat-Objekt initialisieren
+	$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw']), getSid($d['b_server'], $d['b_cid'], $d['b_name'], decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw'])));
 	if (date("i") == 0 || date("i") % 10 == 0){
 		@file_get_contents("http://server{$d['b_server']}.webkicks.de/".strtolower($d['b_cid'])."/tok/".strtolower($d['b_name'])."/".$chat->sid."/");
                 touch("../_to.txt");
@@ -139,7 +139,7 @@ foreach ($runningBots as $bot){
 		foreach ($texts AS $id => $text){
 			$tactionarray[]=array($texts[$id],$times[$id],$lasts[$id]);
 		}
-		$chat=new Webkicks($botConfig['b_cid'],$botConfig['b_server'],$botConfig['b_name'],decryptSodiumPw($botConfig['b_sodium_nonce'],$botConfig['b_sodium_pw'])); #Chat-Objekt initialisieren
+		$chat=new Webkicks($botConfig['b_cid'],$botConfig['b_server'],$botConfig['b_name'],decryptSodiumPw($botConfig['b_sodium_nonce'],$botConfig['b_sodium_pw']), getSid($botConfig['b_server'], $botConfig['b_cid'], $botConfig['b_name'], decryptSodiumPw($botConfig['b_sodium_nonce'],$botConfig['b_sodium_pw']))); #Chat-Objekt initialisieren
 	}
 	if (count($tactionarray)>0){
 		foreach ($tactionarray as $taction){

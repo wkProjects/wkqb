@@ -1,5 +1,22 @@
 <?php
 
+function getSid($server, $cid, $user, $pass) {
+    return json_decode(utf8_encode(file_get_contents("https://server{$server}.webkicks.de/{$cid}/api/get_sid", false, stream_context_create(
+        ['http' =>
+            [
+                'method' => 'POST',
+                'header' => 'Content-type: application/x-www-form-urlencoded',
+                'content' => http_build_query([
+                    "cid" => $cid,
+                    "user" => $user,
+                    "pass" => $pass,
+                    "job" => "get_sid"
+                ])
+            ]
+        ]
+    ))))->sid;
+}
+
 function genBID(){
         $random=mt_rand(0,time());
         $botid=substr(sha1($random),3,10);
@@ -75,7 +92,7 @@ function doBotLogin($bot_id){
         }
         $bdata=dbarray($bot);
 
-        $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']));
+        $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
         if (isBotRunning($bot_id)){
                 return "isloggedin";
         }
@@ -98,7 +115,7 @@ function doBotSay($bot_id,$message){
                 return "nobot";
         }
         $bdata=dbarray($bot);
-        $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'], $bdata['b_sodium_pw']));
+        $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
         if ($chat->checkUser()){
                 $send = $chat->sendeText($message);
                 if ($send){
@@ -117,7 +134,7 @@ function doBotLogout($bot_id,$silent = false){
                 return "nobot";
         }
         $bdata=dbarray($bot);
-        $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']));
+        $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
         if (!isBotRunning($bot_id)){
                 return "notloggedin";
         }

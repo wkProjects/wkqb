@@ -2,9 +2,9 @@
 require_once __DIR__ . '/../../vendor/autoload.php';
 function sendMail($to, $subject, $message, $from = ["system@wkqb.de" => "wkQB"]){
 // Create the Transport
-$transport = (new Swift_SmtpTransport(getenv("MAIL_HOST"), 465, 'ssl'))
-  ->setUsername(getenv("MAIL_USERNAME"))
-  ->setPassword(getenv("MAIL_PASSWORD"))
+$transport = (new Swift_SmtpTransport($_ENV["MAIL_HOST"], 587, 'tls'))
+  ->setUsername($_ENV["MAIL_USERNAME"])
+  ->setPassword($_ENV["MAIL_PASSWORD"])
 ;
 
 // Create the Mailer using your created Transport

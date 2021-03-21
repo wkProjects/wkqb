@@ -39,12 +39,12 @@ switch (count($_POST)){
 			if (empty($imgColor1)){
 				$imgColor1="ff6600";
 			}
-			if(!is_dir("hangman/".$_POST['imgSet']."/".$imgColor1)){ 
-				createImagesFolder("hangman/".$_POST['imgSet']."/", $imgColor1);
-			}
+			//if(!is_dir("hangman/".$_POST['imgSet']."/".$imgColor1)){ 
+			//	createImagesFolder("hangman/".$_POST['imgSet']."/", $imgColor1);
+			//}
 			$hmdb = ", `b_hmout`='".dbescape(strtolower($_POST['imgSet'])).":".dbescape(strtolower($imgColor1))."'";
 		}
-		$update=dbquery("UPDATE `bots` SET `b_hmwords`='".dbescape(trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)))."',`b_hmshow`='".dbescape($_POST['hmshow'])."'".$hmdb." WHERE `b_id`='".$botdata["id"]."'");
+		$update=dbquery("UPDATE `bots` SET `b_hmwords`='".dbescape(trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)))."',`b_hmshow`='".dbescape($_POST['hmshow'] ? 1 : 0)."'".$hmdb." WHERE `b_id`='".$botdata["id"]."'");
 		if ($update){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 			break;

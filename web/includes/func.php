@@ -89,7 +89,7 @@ function arrayDuplicate($array){
 }
 
 function array_iunique($array) {
-    return array_intersect_key($array,array_unique(array_map(strtolower,$array)));
+    return array_intersect_key($array,array_unique(array_map("strtolower",$array)));
 }
 
 function createSubNav($myID,$bot_id){

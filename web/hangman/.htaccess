@@ -1,0 +1,2 @@
+RewriteEngine on
+RewriteRule ^(gerade|handgemalt|strichliste)/([a-fA-F0-9]{6})/hm(\d+).gif$ image.php?mode=$1&color=$2&count=$3

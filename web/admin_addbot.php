@@ -37,8 +37,9 @@ switch (count($_POST)){
 				$error.="<div class='note error'>Der Chat konnte nicht gefunden werden!</div>";
 				break;
 			}
-			$chat=new Webkicks(str_replace("/","",$_POST['chatname']),$_POST['chatserver'],$_POST['botname'],$_POST['passwort']);
-			if ($chat->checkUser()==0){
+			//$chat=new Webkicks(str_replace("/","",$_POST['chatname']),$_POST['chatserver'],$_POST['botname'],$_POST['passwort']);
+			//if ($chat->checkUser()==0){
+			if (empty(getSid($_POST['chatserver'],$_POST['chatname'],$_POST['botname'],$_POST['passwort']))) {
 				$error.="<div class='note error'>Diese Bot-Daten stimmen nicht! Der Bot muss bereits im Chat registriert sein.</div>";
 				break;
 			}

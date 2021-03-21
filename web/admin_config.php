@@ -28,13 +28,16 @@ switch (count($_POST)){
 		}
 		
 		if (!empty($_POST['newpw'])){
-			$chat=new Webkicks($botConfig['b_cid'],$botConfig['b_server'],$botConfig['b_name'],$_POST['newpw']);
-                        if ($chat->checkUser() == 0){
+			//$chat=new Webkicks($botConfig['b_cid'],$botConfig['b_server'],$botConfig['b_name'],$_POST['newpw']);
+                        //if ($chat->checkUser() == 0){
+			$sid = getSid($botConfig['b_server'],$botConfig['b_cid'],$botConfig['b_name'],$_POST['newpw']);
+                        if (empty($sid)) {
 				$error .= '<div class="error note">Das angegebene Bot-Passwort ist nicht korrekt!</div>';
 				break;
 			}
 			$newPass = encryptSodiumPw($_POST['newpw']);
-			$pwstring="`b_sodium_pw`='".dbescape($newPass["password"])."', `b_sodium_nonce`='".dbescape($newPass["nonce"])."',";
+			$newSid = encryptSodiumPw($sid);
+			$pwstring="`b_sodium_pw`='".dbescape($newPass["password"])."', `b_sodium_nonce`='".dbescape($newPass["nonce"])."', `b_sid`='".dbescape($newSid['password'])."', `b_sid_nonce`='".dbescape($newSid['nonce'])."', ";
 		}
 		if (!empty($error)){break;}
 		$setsettings=dbquery("UPDATE `bots` SET 

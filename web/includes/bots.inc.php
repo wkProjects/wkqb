@@ -1,7 +1,12 @@
 <?php
 
 function getSid($server, $cid, $user, $pass) {
-    return json_decode(utf8_encode(file_get_contents("https://server{$server}.webkicks.de/{$cid}/api/get_sid", false, stream_context_create(
+    $result=dbquery("SELECT `b_sid`,`b_sid_nonce` FROM `bots` WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
+    $d=dbarray($result);
+    if (!empty($d['b_sid_nonce']) && !empty($d['b_sid'])) {
+        return decryptSodiumPw($d['b_sid_nonce'],$d['b_sid']);
+    }
+    $api_sid = json_decode(utf8_encode(file_get_contents("https://server{$server}.webkicks.de/{$cid}/api/get_sid", false, stream_context_create(
         ['http' =>
             [
                 'method' => 'POST',
@@ -15,6 +20,11 @@ function getSid($server, $cid, $user, $pass) {
             ]
         ]
     ))))->sid;
+    if (!empty($api_sid)) {
+        $sid = encryptSodiumPw($api_sid);
+        dbquery("UPDATE bots SET b_sid='".dbescape($sid['password'])."', b_sid_nonce='".dbescape($sid['nonce'])."' WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
+    }
+    return $api_sid;
 }
 
 function genBID(){

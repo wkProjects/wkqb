@@ -3,13 +3,19 @@ ini_set("default_charset","ISO-8859-1");
 require_once __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
 $dotenv->load();
+if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
+  define("URL", $_SERVER['HTTP_X_FORWARDED_PROTO'] . "://" . $_SERVER['HTTP_X_FORWARDED_HOST']."/");
+  define("DOMAIN", $_SERVER['HTTP_X_FORWARDED_HOST']);
+} else {
+  define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']."/");
+  define("DOMAIN", $_SERVER['HTTP_HOST']);
+}
 if (session_status() == PHP_SESSION_NONE) {
-    session_set_cookie_params(0, "/", "wkqb.de", true, true);
+    session_set_cookie_params(0, "/", DOMAIN, true, true);
 }
 require("api.php");
 setlocale (LC_ALL, 'de_DE ISO-8859-1', 'de_DE', 'de_DE.UTF8', 'ge');
 //$options = explode("\n",$globconf);
-define("URL","https://wkqb.de/");
 define("BOTVERSION","4.1");
 
 function dbconnect() {

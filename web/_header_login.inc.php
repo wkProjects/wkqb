@@ -1,13 +1,10 @@
 <?php
-if (session_status() == PHP_SESSION_NONE) {
-    session_set_cookie_params(0, "/", "wkqb.de", true, true);
-}
+require_once("includes/func.php");
 session_start();
-header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' ; style-src 'self' 'unsafe-inline'; frame-ancestors 'none' ; form-action 'self' ; base-uri https://wkqb.de; manifest-src 'none' ; ");
+header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' ; style-src 'self' 'unsafe-inline'; frame-ancestors 'none' ; form-action 'self' ; base-uri " . URL . "; manifest-src 'none' ; ");
 header("Referrer-Policy: no-referrer");
 header("X-Content-Type-Options: nosniff");
 header("X-XSS-Protection: 1; mode=block");
-require("includes/func.php");
 if ($_SESSION['login'] != true || empty($_SESSION['u_nick'])){
 	redirect("/start");
 }else{
@@ -24,7 +21,7 @@ if ($_SESSION['login'] != true || empty($_SESSION['u_nick'])){
 		<meta name="description" content="" />
 		<meta name="author" content="" />
 		<meta name="keywords" content="" />
-		<base href="https://wkqb.de" />
+		<base href="<?=URL;?>" />
 		<link href="style/style.css" type="text/css" rel="stylesheet" />
 		<script type="text/javascript" src="/js/prototype.js"></script>
 		<script type="text/javascript" src="/js/functions.js"></script>

@@ -48,7 +48,6 @@ $times['autostart'] = hrtime(true);
 
 echo "Botstatus...\n";
 /* CHECKER */
-$fh=fopen("../../log/checker.log","a");
 $ids=array();
 $tempdouble=array();
 $runningBots = getRunningBots();
@@ -72,7 +71,6 @@ $subjects=array_unique($ids);
 foreach ($subjects as $id){
 	$dbbots=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce` FROM `bots` WHERE `b_id`='".$id."'");
 	$d=dbarray($dbbots);
-	fwrite($fh,strftime("[%a %b %d %H:%M:%S %Y]").' ID: '.$id.'; Server: server'.$d['b_server'].'; CID: '.$d['b_cid'].'; Bot: '.$d['b_name']."\n");
 	$a1=doBotLogout($id,true);
 	if (dbrows($dbbots)==1){
 		$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw']), getSid($d['b_server'], $d['b_cid'], $d['b_name'], decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw'])));
@@ -86,7 +84,6 @@ foreach ($subjects as $id){
 		}
 	}
 }
-fclose($fh);
 $times['status'] = hrtime(true);
 
 echo "Quotes...\n";

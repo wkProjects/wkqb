@@ -5,8 +5,8 @@ docker container rm wkqb_$1 || true
 
 docker run -d --name wkqb_$1 \
 --env-file /srv/wkqb.de/.env \
+--init \
 -v /srv/wkqb.de/log/bot/:/var/log/wkqb/ \
--v /var/run/mysqld/mysqld.sock:/var/run/mysqld/mysqld.sock \
 --label com.centurylinklabs.watchtower.enable=true \
 registry.gitlab.com/wkprojects/wkqb-legacy/$BRANCH:latest \
 bot.pl $1

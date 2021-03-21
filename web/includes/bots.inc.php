@@ -78,7 +78,7 @@ function killBot($bid){
 }
 
 function botLog($id,$str){
-        $fh = fopen("../../log/bot_".$id.".log","a");
+        $fh = fopen($_SERVER['DOCUMENT_ROOT'] . "/../log/bot_".$id.".log","a");
         fwrite($fh,strftime("(%d.%m.%Y %H:%M:%S)",time())." ".$str."\n");
         fclose($fh);
 }

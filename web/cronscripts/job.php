@@ -1,4 +1,6 @@
 <?php
+$times = [];
+$start = hrtime(true);
 if (date("H") == "04" && date("i") >= 25 && date("i") < 35){ die(); }
 require("../includes/func.php");
 require("../includes/CronParser.php");
@@ -24,21 +26,25 @@ foreach ($runningBots as $bot){
 		}
 	}
 }
+$times['versioncheck'] = hrtime(true);
 
 echo "Autostart...\n";
 /* AUTOSTART */
 $result=dbquery("SELECT `b_id`,`b_cid`,`b_server`,`b_name` FROM `bots` WHERE `b_autostart`=1");
 while($d=dbarray($result)){
 	if(!in_array($d['b_id'], $runningBots)) {
+		$times['pre_login:' . $d['b_id']] = hrtime(true);
 		$login = doBotLogin($d['b_id']);
+		$times['post_login:' . $d['b_id']] = hrtime(true);
 		if ($login === true){
 			botlog($d['b_id'],"<span class='ok'>Prozess gestartet... <small>(Autostart)</small></span>");
 		}elseif ($login == "wrongdata"){
 			botlog($d['b_id'],"<span class='error'>Prozess wurde nicht gestartet! (Bot gekickt o.&auml;.) <small>(Autostart)</small></span>");
-			//dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='".$d['b_id']."'");
+			dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='".$d['b_id']."'");
 		}
 	}
 }
+$times['autostart'] = hrtime(true);
 
 echo "Botstatus...\n";
 /* CHECKER */
@@ -55,11 +61,13 @@ foreach ($runningBots as $bot){
 	}
 	$tempdouble[]=$bot;
 }
+$times['status.stopped'] = hrtime(true);
 $doubles = arrayDuplicate($tempdouble);
 foreach ($doubles AS $double){
 	botlog($double,"<span class='error'>Bot ausgeloggt <small>(Bot l&auml;uft doppelt)</small></span>");
 	$ids[]=$double;
 }
+$times['status.multiple'] = hrtime(true);
 $subjects=array_unique($ids);
 foreach ($subjects as $id){
 	$dbbots=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce` FROM `bots` WHERE `b_id`='".$id."'");
@@ -79,7 +87,7 @@ foreach ($subjects as $id){
 	}
 }
 fclose($fh);
-
+$times['status'] = hrtime(true);
 
 echo "Quotes...\n";
 /* SPRÜCHE & TO-KILL */
@@ -120,6 +128,7 @@ foreach ($runningBots as $bot){
 		dbquery("UPDATE `bots` SET `b_lastran`=$time,`b_lastquote`='".dbescape(str_replace("\\","",$pre." ".$spruch." ".$suf))."' WHERE `b_id`='{$bot}'"); #Eintragen, wann er zuletzt gesendet hat
 	}
 }
+$times['quotes'] = hrtime(true);
 
 echo "Calendar...\n";
 /* Zeitgesteuerte Aktionen */
@@ -131,13 +140,13 @@ foreach ($runningBots as $bot){
 	$tactionarray=array();
 	if ($botConfig['b_tactiontexts'] != ""){
 		$texts = explode("\n",trim($botConfig['b_tactiontexts']));
-		$times = explode("\n",trim($botConfig['b_tactiontimes']));
+		$ctimes = explode("\n",trim($botConfig['b_tactiontimes']));
 		$lasts = explode("\n",trim($botConfig['b_tactionlasts']));
-		if (!(count($texts) == count($times) && count($lasts) == count($lasts))){
+		if (!(count($texts) == count($ctimes) && count($lasts) == count($lasts))){
 			continue;
 		}
 		foreach ($texts AS $id => $text){
-			$tactionarray[]=array($texts[$id],$times[$id],$lasts[$id]);
+			$tactionarray[]=array($texts[$id],$ctimes[$id],$lasts[$id]);
 		}
 		$chat=new Webkicks($botConfig['b_cid'],$botConfig['b_server'],$botConfig['b_name'],decryptSodiumPw($botConfig['b_sodium_nonce'],$botConfig['b_sodium_pw']), getSid($botConfig['b_server'], $botConfig['b_cid'], $botConfig['b_name'], decryptSodiumPw($botConfig['b_sodium_nonce'],$botConfig['b_sodium_pw']))); #Chat-Objekt initialisieren
 	}
@@ -159,5 +168,11 @@ foreach ($runningBots as $bot){
 		}
 	}
 }
+$times['calendar'] = hrtime(true);
 
-echo "Done!" .PHP_EOL;
+
+
+$times['total'] = hrtime(true);
+foreach($times as $k => $v) {
+  echo sprintf("%s: %.2f Sekunden", $k, ($v - $start) / 1e+9) . PHP_EOL;
+}

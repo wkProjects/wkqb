@@ -8,14 +8,20 @@ if (session_status() == PHP_SESSION_NONE) {
 }
 require("api.php");
 setlocale (LC_ALL, 'de_DE ISO-8859-1', 'de_DE', 'de_DE.UTF8', 'ge');
-$options = explode("\n",$globconf);
+//$options = explode("\n",$globconf);
 define("URL","https://wkqb.de/");
 define("BOTVERSION","4.1");
 
 function dbconnect() {
 	global $dbuser,$dbname;
-	$db_connect = mysqli_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
-	mysqli_set_charset($db_connect, "latin1");
+        $db_connect = mysqli_init();
+        if (intval($_ENV["DB_USE_SSL"]) === 1) {
+                $db_connect->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
+                $db_connect->ssl_set(NULL, NULL, $_ENV["DB_SSL_CA_FILE"], NULL, NULL);
+        }
+        $db_connect->real_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
+	//$db_connect = mysqli_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
+	$db_connect->set_charset("latin1");
 	if (!$db_connect) {
 		die("<div style='font-family:Verdana;text-align:center;'><strong>Konnte keine Datenbankverbindung aufbauen</strong></div>");
 	} else {

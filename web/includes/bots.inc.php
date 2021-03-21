@@ -40,7 +40,7 @@ function genBID(){
 }
 
 function getRunningBots(){
-        $out=`sudo /srv/wkqb.de/docker/scripts/list`;
+        $out=shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/list");
         $bots=explode("\n",$out);
         $barray=array();
         foreach ($bots as $bot){
@@ -56,13 +56,15 @@ function getRunningBotsPerServer() {
         $bots = getRunningBots();
         $r = dbquery("SELECT b_server,count(1) AS count FROM `bots` WHERE `b_id` IN (" . implode(",", array_map("addQuotes", $bots)) . ") GROUP BY `b_server`");
         $servers = [];
+        if (dbrows($r) > 0) {
         while ($d = mysqli_fetch_array($r, MYSQLI_ASSOC)) {
               $servers[$d['b_server']] = $d["count"];
+        }
         }
         return $servers;
 }
 function isBotRunning($bid) {
-        $out=`sudo /srv/wkqb.de/docker/scripts/list $bid`;
+        $out=shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/list $bid");
         preg_match_all("/(wkqb_([a-z0-9]+))/i",$out,$match);
         if ($match[1][0]){
                 return true;
@@ -72,7 +74,7 @@ function isBotRunning($bid) {
 
 }
 function killBot($bid){
-        return shell_exec("sudo /srv/wkqb.de/docker/scripts/stop $bid");
+        return shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/stop $bid");
 }
 
 function botLog($id,$str){
@@ -109,7 +111,7 @@ function doBotLogin($bot_id){
         if ($chat->checkUser()==0){
                 return "wrongdata";
         }else{
-		$cmd = "sudo /srv/wkqb.de/docker/scripts/start ".$bot_id . ($bdata["b_beta"]==="1" ? " beta":"");
+		$cmd = "sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/start ".$bot_id . ($bdata["b_beta"]==="1" ? " beta":"");
                 $sh = exec($cmd, $out, $ret);
                 if ($ret === 0){
                         return true;
@@ -150,7 +152,7 @@ function doBotLogout($bot_id,$silent = false){
         }
         $out = [];
         $ret = "";
-        $kill=exec("sudo /srv/wkqb.de/docker/scripts/stop ".$bot_id, $out, $ret);
+        $kill=exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/stop ".$bot_id, $out, $ret);
 //      if (!$silent){  $chat->sendeText("/exit"); }
         if ($ret !== 0 && $ret !== 130){
                 return false;
@@ -167,7 +169,7 @@ function doBotReload($bot_id){
         if (!isBotRunning($bot_id)){
                 return "notloggedin";
         }
-        $reload=exec("sudo /srv/wkqb.de/docker/scripts/reload ".$bot_id, $out, $status);
+        $reload=exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/reload ".$bot_id, $out, $status);
         if ($status != 0){
                 return false;
         }else{

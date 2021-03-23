@@ -32,7 +32,7 @@ switch (count($_POST)){
 				$error.="<div class='note error'>Es wurden nicht alle Felder ausgefüllt!</div>";
 				break;
 			}
-			$lp=file("http://server".$_POST['chatserver'].".webkicks.de/".str_replace("/","",$_POST['chatname']));
+			$lp=file("https://server".$_POST['chatserver'].".webkicks.de/".str_replace("/","",$_POST['chatname']));
 			if (!$lp){
 				$error.="<div class='note error'>Der Chat konnte nicht gefunden werden!</div>";
 				break;

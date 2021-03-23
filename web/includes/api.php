@@ -3,7 +3,7 @@
 // Version vom 12.05.2011
 // Klasse programmiert von Kiba (Wolfspirit)
 // erweitert durch DG (1. FC Keller) und Linus
-// http://wkprojects.org
+// https://wkprojects.org
 
 class Webkicks{
     var $cid;
@@ -140,7 +140,7 @@ class Webkicks{
             return $this->Logindaten[$username][$pw];
         }
         $this->Logindaten[$username][$pw]=0;
-        $file=$this->getcontents('http://server'.intval($this->server).'.webkicks.de/'.$this->cid.'/index/'.strtolower($username).'/'.$sid.'/start/main');
+        $file=$this->getcontents('https://server'.intval($this->server).'.webkicks.de/'.$this->cid.'/index/'.strtolower($username).'/'.$sid.'/start/main');
         if(preg_match('@Fehler: Timeout. Bitte neu einloggen.@is',$file)){
             $this->Logindaten[$username][$pw]=1; //Login korrekt, nicht eingeloggt
         }
@@ -204,7 +204,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $dbview = $this->getcontents("http://server$server.webkicks.de/cgi-bin/tool.cgi?cid=$cid&user=$adminname&pass=$sid&job=search&chatter=$nick");
+        $dbview = $this->getcontents("https://server$server.webkicks.de/cgi-bin/tool.cgi?cid=$cid&user=$adminname&pass=$sid&job=search&chatter=$nick");
         //Alias
         preg_match_all('%^\s+<td width="210">(.+?)</td>$%sim',$dbview,$rawdata);
         if (!isset($rawdata[1][15])){ //User ist Hauptadmin!
@@ -218,7 +218,7 @@ class Webkicks{
         $data["alias"]=$rawdata[1][1];
         $data["mail"]=$rawdata[1][2];
         $hplink=preg_replace("%\s*<input class=\"input\" name=\"data2\" size=\"45\" maxlength=\"100\" type=\"text\" value=\"(.+?)\">\s*%i","$1",$rawdata[1][3]);
-        $data["hp"]=($hplink!="http://")?$hplink:"";
+        $data["hp"]=($hplink!="https://")?$hplink:"";
         $data["level"]=$rawdata[1][4];
         $data["status"]=$rawdata[1][8];
         $data["ip"]=preg_replace("/ \(.+\)/","",$rawdata[1][11]);
@@ -228,7 +228,7 @@ class Webkicks{
         $data["logins"]=preg_replace("/\s*<input class=\"input\" name=\"data4\" size=\"45\" maxlength=\"5\" type=\"text\" value=\"(\d*)\">\s*/","$1",$rawdata[1][6]);
         $data["loginm"]=preg_replace("/\s*<input class=\"input\" name=\"data6\" size=\"45\" maxlength=\"200\" type=\"text\" value=\"([^\"]*)\">\s*/","$1",$rawdata[1][9]);
         $data["logoutm"]=preg_replace("/\s*<input class=\"input\" name=\"data7\" size=\"45\" maxlength=\"200\" type=\"text\" value=\"([^\"]*)\">\s*/","$1",$rawdata[1][10]);
-        $data["profil"]=(preg_match("/deaktiviert/i",$rawdata[1][15]))?"deaktiviert":"http://server".$this->server.".webkicks.de/".$this->cid."/pv/".$rawdata[1][0]."/";
+        $data["profil"]=(preg_match("/deaktiviert/i",$rawdata[1][15]))?"deaktiviert":"https://server".$this->server.".webkicks.de/".$this->cid."/pv/".$rawdata[1][0]."/";
         $data["newsletter"]=strip_tags($rawdata[1][14]);
         $this->Details[$nick] = $data;
         return $this->Details[$nick];
@@ -248,7 +248,7 @@ class Webkicks{
         }
         $adminname = strtolower($adminname);
         $data=array("cid" => $cid, "user" => $adminname, "pass" => $sid);
-        $announce = $this->postcontents("http://server$server.webkicks.de/$cid/announce",$data);
+        $announce = $this->postcontents("https://server$server.webkicks.de/$cid/announce",$data);
         $check=$cm_check=$am_check=$gm_check=false;
         $cm_box=$am_box=$gm_box=0;
         $cm_feld=$am_feld=$gm_feld="";
@@ -271,7 +271,7 @@ class Webkicks{
         }
         $cid = $this->cid;
         $server = intval($this->server);
-        $rlist = $this->getcontents("http://server$server.webkicks.de/$cid/rl");
+        $rlist = $this->getcontents("https://server$server.webkicks.de/$cid/rl");
         preg_match_all("%<tr>\s+<td><b><span onclick=\"javascript:repClick\('[^']+'\)\" style=\"cursor:pointer;\">(:.+)</span></b></td>\s+<td><span onclick=\"javascript:repClick\('[^']+'\)\" style=\"cursor:pointer;\"><img src=\"(/$cid/replacer/.+)\"></span></td>\s+</tr>%i",$rlist,$smilies);
         $replacers=array();
         $count = count($smilies[1]);
@@ -294,7 +294,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview=$this->getcontents("http://server$server.webkicks.de/$cid/topadmin/$adminname/$sid");
+        $overview=$this->getcontents("https://server$server.webkicks.de/$cid/topadmin/$adminname/$sid");
         preg_match_all("/<td width=\"40\">[0-9]+\.\)<\/td>\s+<td width=\"90\">([0-9a-zA-Z_]{2,20})<\/td>\s+<td width=\"160\" align=\"right\">([0-9]+ Tag\(e\) [0-9]{2}:[0-9]{2}:[0-9]{2} h)<\/td>/i",$overview,$raw);
         $times=$raw[2];
         $names=$raw[1];
@@ -310,7 +310,7 @@ class Webkicks{
         if (isset($this->Teamliste)){
             return $this->Teamliste;
         }
-        $team_raw=$this->getcontents("http://server".$this->server.".webkicks.de/".$this->cid."/api/get_teamlist");
+        $team_raw=$this->getcontents("https://server".$this->server.".webkicks.de/".$this->cid."/api/get_teamlist");
         preg_match_all("%<hauptadmin>([a-zA-Z0-9_]+)</hauptadmin>%i",$team_raw,$hauptadmin_raw);
         preg_match_all("%<admin>([a-zA-Z0-9_]+)</admin>%i",$team_raw,$admins_raw);
         preg_match_all("%<mod>([a-zA-Z0-9_]+)</mod>%i",$team_raw,$mods_raw);
@@ -329,7 +329,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/stats/$adminname/$sid/all");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/stats/$adminname/$sid/all");
         preg_match_all("/(\w+)<\/li>\s*/",$overview,$auArray);
         $this->Userliste = $auArray[1];
         return $this->Userliste;
@@ -344,7 +344,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/stats/$adminname/$sid/kicked");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/stats/$adminname/$sid/kicked");
         preg_match_all("/(\w+)<\/li>\s*/",$overview,$kuArray);
         $this->Gekickt = $kuArray[1];
         return $this->Gekickt;
@@ -360,7 +360,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/stats/$adminname/$sid/banned");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/stats/$adminname/$sid/banned");
         preg_match_all("/<td><li>([0-9\.]{5,10},.[0-9:]{2,5}):\s+<\/li><\/td>\s+<td width=\"120\">\s+<div align=\"center\">([0-9\.]+)<\/div>\s+<\/td>\s+<td>([a-z0-9A-Z_]{2,20})<\/td>/im",$overview,$buArray);
         $i=0;
         array_shift($buArray);
@@ -383,7 +383,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/stats/$adminname/$sid/banned");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/stats/$adminname/$sid/banned");
         preg_match_all("/(\w+)<\/li>\s*/",$overview,$muArray);
         $this->Geknebelt = $muArray[1];
         return $this->Geknebelt;
@@ -398,7 +398,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/stats/$adminname/$sid/wait");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/stats/$adminname/$sid/wait");
         preg_match_all("/(\w+)<\/li>\s*/",$overview,$luArray);
         $this->Mailpause = $luArray[1];
         return $this->Mailpause;
@@ -418,7 +418,7 @@ class Webkicks{
         }
         $raeume = array();
         $adminname = strtolower($adminname);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/chanconf/$adminname/$sid");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/chanconf/$adminname/$sid");
         preg_match_all("/<tr>\s+<td>([0-9a-zA-Z_]+)<\/td>/si",$overview,$rawrooms);
         $this->Raeume = $rawrooms[1];
         return $this->Raeume;
@@ -434,7 +434,7 @@ class Webkicks{
         $server = $this->server;
         $cid = $this->cid;
         $data = array("cid" => $cid, "user" => $username, "pass" => $pw, "job" => "ok");
-        $lines = $this->postcontents("http://server$server.webkicks.de/$cid/",$data);
+        $lines = $this->postcontents("https://server$server.webkicks.de/$cid/",$data);
         if (preg_match("/Fehler:/",$lines)==1){
             return false;
         }
@@ -460,7 +460,7 @@ class Webkicks{
         }
         $data = array("cid" => $cid, "user" => $username, "pass" => $sid, "message" => $message);
         $fp = fsockopen("server$server.webkicks.de", 80, $errno, $errstr, 30);
-        $this->postcontents("http://server$server.webkicks.de/cgi-bin/chat.cgi",$data);
+        $this->postcontents("https://server$server.webkicks.de/cgi-bin/chat.cgi",$data);
         return true;
     }
    
@@ -475,7 +475,7 @@ class Webkicks{
             $raum = strToLower($raum)=="hauptchat"?"main":$raum;
             $raum = "&raum=$raum";
         }
-        $ol=$this->getcontents("http://server$server.webkicks.de/cgi-bin/raw.cgi?cid=$cid$raum");
+        $ol=$this->getcontents("https://server$server.webkicks.de/cgi-bin/raw.cgi?cid=$cid$raum");
         preg_match_all("/\(([^\)]+)\)/", $ol, $result);
         $this->Online[$raumn] = $result[1];
         return $this->Online[$raumn];
@@ -488,7 +488,7 @@ class Webkicks{
         }
         $cid = $this->cid;
         $server = intval($this->server);
-        $seite=$this->getcontents("http://server$server.webkicks.de/$cid");
+        $seite=$this->getcontents("https://server$server.webkicks.de/$cid");
         if ($seite === false || preg_match("/deaktiviert/i",$seite)==1){
             $this->Login = false;
         }else{
@@ -504,7 +504,7 @@ class Webkicks{
         }
         $cid = $this->cid;
         $server = intval($this->server);
-        $seite=$this->getcontents("http://server$server.webkicks.de/$cid");
+        $seite=$this->getcontents("https://server$server.webkicks.de/$cid");
         if ($seite === false || preg_match("/oder als Gast/i",$seite)==0){
             $this->GastLogin = false;
         }else{
@@ -520,7 +520,7 @@ class Webkicks{
         }
         $cid = $this->cid;
         $server = intval($this->server);
-        $seite=$this->getcontents("http://server$server.webkicks.de/$cid/register");
+        $seite=$this->getcontents("https://server$server.webkicks.de/$cid/register");
         if ($seite === false || preg_match("/gesperrt/i",$seite)==1){
             $this->Registrierung = false;
         }else{
@@ -539,7 +539,7 @@ class Webkicks{
         $cid = $this->cid;
         $server = intval($this->server);
         $data = array("cid" => $cid, "user" => $adminname, "pass" => $sid);
-        $overview = $this->postcontents("http://server$server.webkicks.de/$cid/stats", $data);
+        $overview = $this->postcontents("https://server$server.webkicks.de/$cid/stats", $data);
         preg_match_all("/<td>(.+)<\/td>/",$overview,$data);
         $this->Chatanmeldung=preg_replace("/<td>(.+)<\/td>/","$1",$data[0][0])." - 00:00 h";
         return $this->Chatanmeldung;
@@ -554,7 +554,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/registerlog/$adminname/$sid");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/registerlog/$adminname/$sid");
         $lines = explode("\n",$overview);
         foreach ($lines as $tmp){
             if(preg_match("/<tr>/", $tmp)){
@@ -589,7 +589,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/delchatterlog/$adminname/$sid");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/delchatterlog/$adminname/$sid");
         preg_match_all('%<tr>\s+<td width="100">\s+<div align="center"><font size="\d+">\s+([0-9.]+)</font></div>\s+</td>\s+<td width="100">\s+<div align="center"><font size="\d+">\s+([0-9:]+)</font></div>\s+</td>\s+<td width="100">\s+<div align="center"><font size="\d+">\s+([0-9a-zA-Z_]+)</font></div>\s+</td>\s+<td width="100">\s+<div align="center"><font size="\d+">\s+([0-9a-zA-Z_]+)</font></div>\s+</td>%si',$overview,$rawdel);
         foreach ($rawdel[1] as $num=>$entry){
             $delusers[]=array($entry,$rawdel[2][$num],$rawdel[3][$num],$rawdel[4][$num]);
@@ -607,7 +607,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/adminlog/$adminname/$sid");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/adminlog/$adminname/$sid");
         $lines = explode("\n",$overview);
         foreach ($lines as $tmp){
             if(preg_match("/<tr>/", $tmp)){
@@ -641,7 +641,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $overview = $this->getcontents("http://server$server.webkicks.de/$cid/fehlzugriffe/$adminname/$sid");
+        $overview = $this->getcontents("https://server$server.webkicks.de/$cid/fehlzugriffe/$adminname/$sid");
         $lines = explode("\n",$overview);
         foreach ($lines as $tmp){
             if(preg_match("/<tr>/", $tmp)){
@@ -676,7 +676,7 @@ class Webkicks{
         $sid = $sid?$sid:$this->sid;
         $cid = $this->cid;
         $server = intval($this->server);
-        $lines = $this->getcontents("http://server$server.webkicks.de/cgi-bin/ad_info.cgi?cid=$cid&user=$adminname&pass=$sid");
+        $lines = $this->getcontents("https://server$server.webkicks.de/cgi-bin/ad_info.cgi?cid=$cid&user=$adminname&pass=$sid");
         preg_match_all('%<div align="right"><b>([0-9.]+) \(<a href=".+?ad_info.+?">Werbeframe verwalten</a>\)</b></div>%',$lines,$raw);
         $this->Werbefreiheit=(empty($raw[1][0]))?"-":$raw[1][0];
         return $this->Werbefreiheit;

@@ -1,11 +1,11 @@
 #!/bin/bash
-BRANCH=${2:-master}
+BRANCH=${2:-"master"}
 
-docker container rm wkqb_$1 || true
-
-docker run -d --name wkqb_$1 \
+docker run -d \
 --env-file $(dirname "$0")/../.env \
 --init \
+--pull always \
+--label de.wkqb.bot=$1 \
 --label com.centurylinklabs.watchtower.enable=true \
 registry.gitlab.com/wkprojects/wkqb-legacy/$BRANCH:latest \
 bot.pl $1

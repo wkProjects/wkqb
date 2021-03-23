@@ -1,3 +1,2 @@
 #!/bin/bash
-docker stop wkqb_$1
-docker container rm wkqb_$1
+docker container stop $(docker container ls --filter "label=de.wkqb.bot=$1" --format '{{.ID}}')

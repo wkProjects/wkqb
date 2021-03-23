@@ -1,2 +1,2 @@
 #!/bin/bash
-docker kill --signal=HUP wkqb_$1
+docker kill --signal=HUP $(docker container ls --filter "label=de.wkqb.bot=$1" --format '{{.ID}}')

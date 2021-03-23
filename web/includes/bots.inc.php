@@ -44,9 +44,9 @@ function getRunningBots(){
         $bots=explode("\n",$out);
         $barray=array();
         foreach ($bots as $bot){
-        preg_match_all("/(wkqb_([a-z0-9]+))/i",$bot,$match);
+        preg_match_all("/([a-z0-9]+)/i",$bot,$match);
         if (array_key_exists(1, $match) && array_key_exists(0, $match[1]) && $match[1][0]){
-                $barray[]=$match[2][0];
+                $barray[]=$match[1][0];
                 }
         }
         return $barray;
@@ -65,12 +65,7 @@ function getRunningBotsPerServer() {
 }
 function isBotRunning($bid) {
         $out=shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/list $bid");
-        preg_match_all("/(wkqb_([a-z0-9]+))/i",$out,$match);
-        if ($match[1][0]){
-                return true;
-        }else{
-                return false;
-        }
+        return !empty($out);
 
 }
 function killBot($bid){

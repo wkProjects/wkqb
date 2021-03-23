@@ -93,7 +93,7 @@ function getOwnBots($myID){
 }
 
 function doBotLogin($bot_id){
-        $bot=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_beta` FROM `bots` WHERE `b_id`='".$bot_id."'");
+        $bot=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_branch` FROM `bots` WHERE `b_id`='".$bot_id."'");
         if (dbrows($bot) != 1){
                 return "nobot";
         }
@@ -106,7 +106,7 @@ function doBotLogin($bot_id){
         if ($chat->checkUser()==0){
                 return "wrongdata";
         }else{
-		$cmd = "sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/start ".$bot_id . ($bdata["b_beta"]==="1" ? " beta":"");
+		$cmd = "sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/start ".$bot_id . ($bdata["b_branch"] ?? "master");
                 $sh = exec($cmd, $out, $ret);
                 if ($ret === 0){
                         return true;

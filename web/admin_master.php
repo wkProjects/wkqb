@@ -71,6 +71,7 @@ switch (count($_POST)){
 				if (!$delete1 || !$delete2){
 					$error.="<div class='error note'>Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>";
 				}
+				redirect("/admin/start");
 			}
 		}
 		$update=dbquery("UPDATE `bots` SET `b_chatmaster`='".dbescape($_POST['botha'])."' WHERE `b_id`='".$botdata["id"]."'");

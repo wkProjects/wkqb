@@ -34,7 +34,7 @@ switch (count($_POST)){
 				}
 			}
 		}
-		$update=dbquery("UPDATE `bots` SET `b_quiztitles`='".dbescape(trim(html_entity_decode(implode("\n",$newquiztitles),ENT_QUOTES)))."',`b_quizquestions`='".dbescape(trim(html_entity_decode(implode("\n",$newquizquestions),ENT_QUOTES)))."',`b_quizanswers`='".dbescape(trim(implode("\n",$newquizanswers)))."',`b_quizshow`='".dbescape($_POST['quizshow'])."' WHERE `b_id`='".$botdata["id"]."'");
+		$update=dbquery("UPDATE `bots` SET `b_quiztitles`='".dbescape(trim(html_entity_decode(implode("\n",$newquiztitles),ENT_QUOTES)))."',`b_quizquestions`='".dbescape(trim(html_entity_decode(implode("\n",$newquizquestions),ENT_QUOTES)))."',`b_quizanswers`='".dbescape(trim(implode("\n",$newquizanswers)))."',`b_quizshow`='".dbescape($_POST['quizshow'] ?? 0)."' WHERE `b_id`='".$botdata["id"]."'");
 		if ($update){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 			break;

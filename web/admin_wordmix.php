@@ -34,7 +34,7 @@ switch (count($_POST)){
 		}
 		natcasesort($newwords);
 		$newwords = array_iunique($newwords);
-		$update=dbquery("UPDATE `bots` SET `b_wmwords`='".dbescape(trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)))."',`b_wmshow`='".dbescape($_POST['wmshow'])."',`b_wmhint`='".dbescape($_POST['wmhint'])."' WHERE `b_id`='".$botdata["id"]."'");
+		$update=dbquery("UPDATE `bots` SET `b_wmwords`='".dbescape(trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)))."',`b_wmshow`='".dbescape($_POST['wmshow'] ?? 0)."',`b_wmhint`='".dbescape($_POST['wmhint'] ?? 0)."' WHERE `b_id`='".$botdata["id"]."'");
 		if ($update){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 			break;

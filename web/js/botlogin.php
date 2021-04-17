@@ -16,7 +16,7 @@ $login = doBotLogin($botdata["id"]);
 if ($login === true){
 	echo 'true';
 	botlog($botdata["id"],"<span class='ok'>Prozess gestartet... <small>(Admin-Panel)</small></span>");
-}elseif ($login == "wrongdatazz"){
+}elseif ($login == "wrongdata"){
 	echo 'wrongdata';
 	botlog($botdata["id"],"<span class='error'>Prozess wurde nicht gestartet! (Bot gekickt o.&auml;.) <small>(Admin-Panel)</small></span>");
 }elseif ($login == "isloggedin"){
@@ -25,5 +25,3 @@ if ($login === true){
 	echo 'false';
 	botlog($botdata["id"],"<span class='error'>Prozess wurde nicht gestartet! (Unbek. Fehler) <small>(Admin-Panel)</small></span>");
 }
-
-?>

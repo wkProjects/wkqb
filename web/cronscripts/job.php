@@ -31,6 +31,7 @@ $times['versioncheck'] = hrtime(true);
 echo "Autostart...\n";
 /* AUTOSTART */
 $result=dbquery("SELECT `b_id`,`b_cid`,`b_server`,`b_name` FROM `bots` WHERE `b_autostart`=1");
+$startedBots = 0;
 while($d=dbarray($result)){
 	if(!in_array($d['b_id'], $runningBots)) {
 		$times['pre_login:' . $d['b_id']] = hrtime(true);
@@ -38,10 +39,14 @@ while($d=dbarray($result)){
 		$times['post_login:' . $d['b_id']] = hrtime(true);
 		if ($login === true){
 			botlog($d['b_id'],"<span class='ok'>Prozess gestartet... <small>(Autostart)</small></span>");
+			$startedBots++;
 		}elseif ($login == "wrongdata"){
 			botlog($d['b_id'],"<span class='error'>Prozess wurde nicht gestartet! (Bot gekickt o.&auml;.) <small>(Autostart)</small></span>");
 			dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='".$d['b_id']."'");
 		}
+	}
+	if ($startedBots >= 5) {
+		break;
 	}
 }
 $times['autostart'] = hrtime(true);

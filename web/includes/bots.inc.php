@@ -71,7 +71,9 @@ function isBotRunning($bid) {
 function killBot($bid){
         return shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/stop $bid");
 }
-
+function cleanupBots(){
+        return shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/cleanup");
+}
 function botLog($id,$str){
         $fh = fopen($_SERVER['DOCUMENT_ROOT'] . "/../log/bot_".$id.".log","a");
         fwrite($fh,strftime("(%d.%m.%Y %H:%M:%S)",time())." ".$str."\n");

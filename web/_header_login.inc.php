@@ -54,7 +54,7 @@ if ($_SESSION['login'] != true || empty($_SESSION['u_nick'])){
 						?>
 						<li class="spacer"></li>
 						<li><a href="https://webkicks.de/forum/viewforum.php?f=29">Support &amp; Dokumentation</a></li>
-						<li><a href="http://chat.wkprojects.org/">Chat</a></li>
+						<li><a href="https://wkprojects.org/chat">Chat</a></li>
 					</ul>
 				</div>
 				<div id="header">

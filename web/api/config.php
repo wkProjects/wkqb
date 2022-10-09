@@ -10,6 +10,8 @@ $data = array_map("utf8_encode", $data);
 
 $config = [];
 
+$config['guest_mode'] = $data['b_guestmode'];
+
 $config['jointext'] = $data['b_jointext'];
 
 $config['quote'] = [

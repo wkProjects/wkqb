@@ -5,7 +5,6 @@ function botlogin(id){
 	$("actionstatus").style.display="inline";
 	$("actionstatus").innerHTML='<img src="style/load.gif" />';
 	$("loginbutton").disable();
-	$("reloadbutton").disable();
 	$("logoutbutton").disable();
 	new Ajax.Request('/js/botlogin.php?id='+id, {
 		onSuccess: function(response) {
@@ -16,14 +15,13 @@ function botlogin(id){
 			}else if (r == "wrongdata"){
 				output='<img src="style/error.png" /> Der Bot konnte nicht eingeloggt werden (Nicht freigeschaltet, gekickt o.ä.)';
 			}else if (r == "true"){
-				output='<img src="style/success.png" /> Das hat geklappt!';
+				output='<img src="style/success.png" /> Der Bot wird gleich im Chat sein!';
 				$("bot"+id).style.color="#090";
 			}else{
 				output='<img src="style/error.png" /> Ein Fehler ist aufgetreten!';
 			}
 			$("actionstatus").innerHTML=output;
 			$("loginbutton").enable();
-			$("reloadbutton").enable();
 			$("logoutbutton").enable();
 		}
 	});
@@ -32,7 +30,6 @@ function botlogout(id){
 	$("actionstatus").style.display="inline";
 	$("actionstatus").innerHTML='<img src="style/load.gif" />';
 	$("loginbutton").disable();
-	$("reloadbutton").disable();
 	$("logoutbutton").disable();
 	new Ajax.Request('/js/botlogout.php?id='+id, {
 		onSuccess: function(response) {
@@ -48,7 +45,6 @@ function botlogout(id){
 			}
 			$("actionstatus").innerHTML=output;
 			$("loginbutton").enable();
-			$("reloadbutton").enable();
 			$("logoutbutton").enable();
 		}
 	});
@@ -57,7 +53,6 @@ function botreload(id){
 	$("actionstatus").style.display="inline";
 	$("actionstatus").innerHTML='<img src="style/load.gif" />';
 	$("loginbutton").disable();
-	$("reloadbutton").disable();
 	$("logoutbutton").disable();
 	new Ajax.Request('/js/botreload.php?id='+id, {
 		onSuccess: function(response) {
@@ -71,7 +66,6 @@ function botreload(id){
 			}
 			$("actionstatus").innerHTML=output;
 			$("loginbutton").enable();
-			$("reloadbutton").enable();
 			$("logoutbutton").enable();
 		}
 	});

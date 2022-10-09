@@ -1,29 +1,36 @@
 <?php
 
+use RenokiCo\PhpK8s\KubernetesCluster;
+use RenokiCo\PhpK8s\K8s;
+use RenokiCo\PhpK8s\Exceptions\KubernetesAPIException;
+use wkprojects\wkapi\Chat;
+use wkprojects\wkapi\Constants;
+$cluster = new KubernetesCluster($_SERVER['KUBE_API_ENDPOINT']);
+$cluster->withToken($_SERVER['KUBE_API_TOKEN']);
+
+$cluster->withCaCertificate(__DIR__ . '/../../' . $_SERVER['KUBE_CA_CERT']);
+
 function getSid($server, $cid, $user, $pass) {
     $result=dbquery("SELECT `b_sid`,`b_sid_nonce` FROM `bots` WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
     $d=dbarray($result);
     if (!empty($d['b_sid_nonce']) && !empty($d['b_sid'])) {
         return decryptSodiumPw($d['b_sid_nonce'],$d['b_sid']);
     }
-    $api_sid = json_decode(utf8_encode(file_get_contents("https://server{$server}.webkicks.de/{$cid}/api/get_sid", false, stream_context_create(
-        ['http' =>
-            [
-                'method' => 'POST',
-                'header' => 'Content-type: application/x-www-form-urlencoded',
-                'content' => http_build_query([
-                    "cid" => $cid,
-                    "user" => $user,
-                    "pass" => $pass,
-                    "job" => "get_sid"
-                ])
-            ]
-        ]
-    ))))->sid;
-    if (!empty($api_sid)) {
+
+    try {
+        $chat = new Chat("server".$server,$cid,$user,$pass);
+    } catch (\Exception $e) {
+        return null;
+    }
+
+
+    $api_sid = $chat->getApiSid();
+
+    if (!empty($api_sid) && $result->num_rows > 0) {
         $sid = encryptSodiumPw($api_sid);
         dbquery("UPDATE bots SET b_sid='".dbescape($sid['password'])."', b_sid_nonce='".dbescape($sid['nonce'])."' WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
     }
+
     return $api_sid;
 }
 
@@ -40,40 +47,26 @@ function genBID(){
 }
 
 function getRunningBots(){
-        $out=shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/list");
-        $bots=explode("\n",$out);
-        $barray=array();
-        foreach ($bots as $bot){
-        preg_match_all("/([a-z0-9]+)/i",$bot,$match);
-        if (array_key_exists(1, $match) && array_key_exists(0, $match[1]) && $match[1][0]){
-                $barray[]=$match[1][0];
-                }
+        global $cluster;
+        $bots = [];
+        $deployments = $cluster->getAllDeployments('wkqb');
+        foreach ($deployments as $deployment) {
+                $bots[$deployment->getLabels()["id"]] = $deployment->getLabels();
         }
-        return $barray;
+        return $bots;
 }
 
-function getRunningBotsPerServer() {
-        $bots = getRunningBots();
-        $r = dbquery("SELECT b_server,count(1) AS count FROM `bots` WHERE `b_id` IN (" . implode(",", array_map("addQuotes", $bots)) . ") GROUP BY `b_server`");
-        $servers = [];
-        if (dbrows($r) > 0) {
-        while ($d = mysqli_fetch_array($r, MYSQLI_ASSOC)) {
-              $servers[$d['b_server']] = $d["count"];
-        }
-        }
-        return $servers;
-}
 function isBotRunning($bid) {
-        $out=shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/list $bid");
-        return !empty($out);
+        global $cluster;
+        try {
+                $cluster->deployment()->whereNamespace('wkqb')->getByName("wkqb-".$bid);
+        } catch (KubernetesAPIException $e) {
+                return false;
+        }
+        return true;
 
 }
-function killBot($bid){
-        return shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/stop $bid");
-}
-function cleanupBots(){
-        return shell_exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/cleanup");
-}
+
 function botLog($id,$str){
         $fh = fopen($_SERVER['DOCUMENT_ROOT'] . "/../log/bot_".$id.".log","a");
         fwrite($fh,strftime("(%d.%m.%Y %H:%M:%S)",time())." ".$str."\n");
@@ -82,8 +75,9 @@ function botLog($id,$str){
 
 function getOwnBots($myID){
         if (empty($myID)){
-                return array();
+                return [];
         }
+        $botarray = [];
         $bots=dbquery('SELECT `b_id` FROM `user_bots` WHERE `u_id`="'.dbescape($myID).'" ORDER BY `b_name`');
 //      $bots=dbquery('(SELECT `b_id`,`b_name` AS `name` FROM `user_bots` WHERE `user_bots`.`u_id`="'.dbescape($myID).'") UNION (SELECT `b_id`,`b_name` AS `name` FROM `bots` WHERE `bots`.`b_master`="'.dbescape($myID).'")  ORDER BY `name`');
         while ($bdata=dbarray($bots)){
@@ -95,26 +89,41 @@ function getOwnBots($myID){
 }
 
 function doBotLogin($bot_id){
+        global $cluster;
+        global $twig;
         $bot=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_branch` FROM `bots` WHERE `b_id`='".$bot_id."'");
         if (dbrows($bot) != 1){
                 return "nobot";
         }
         $bdata=dbarray($bot);
-
+        try {
         $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
+        $chat2 = new Chat("server".$bdata['b_server'],$bdata['b_cid'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
+        } catch (\Exception $e) {
+          return false;
+        }
         if (isBotRunning($bot_id)){
                 return "isloggedin";
         }
-        if ($chat->checkUser()==0){
+        if ($chat2->checkUser()!=Constants::USER_CREDENTIALS_CORRECT || $chat2->getSid() != $chat2->getApiSid()){
                 return "wrongdata";
         }else{
-		$cmd = "sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/start ".$bot_id . ($bdata["b_branch"] ?? "master");
-                $sh = exec($cmd, $out, $ret);
-                if ($ret === 0){
-                        return true;
-                } else {
-                        return false;
-               }
+                $template = $twig->load('deployment.yaml.twig');
+                $yaml = $template->render([
+                        "bot" => [
+                                "id" => $bot_id,
+                                "server" => "server" . $bdata['b_server'],
+                                "chat" => $bdata['b_cid'],
+                                "name" => $bdata['b_name'],
+                        ],
+                        //"image" => "registry.gitlab.com/wkprojects/wkqb-perl:mysql",
+                        "image" => "registry.gitlab.com/wkprojects/wkqb-perl:8c065842",
+
+                ]);
+
+                $deployment = $cluster->fromYaml($yaml);
+                $resource = $deployment->createOrUpdate();
+                return true;
         }
 }
 
@@ -137,7 +146,8 @@ function doBotSay($bot_id,$message){
         }
 }
 
-function doBotLogout($bot_id,$silent = false){
+function doBotLogout($bot_id){
+        global $cluster;
         $bot=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce` FROM `bots` WHERE `b_id`='".$bot_id."'");
         if (dbrows($bot) != 1){
                 return "nobot";
@@ -147,30 +157,9 @@ function doBotLogout($bot_id,$silent = false){
         if (!isBotRunning($bot_id)){
                 return "notloggedin";
         }
-        $out = [];
-        $ret = "";
-        $kill=exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/stop ".$bot_id, $out, $ret);
-//      if (!$silent){  $chat->sendeText("/exit"); }
-        if ($ret !== 0 && $ret !== 130){
-                return false;
-        }else{
-                return true;
-        }
+        return $cluster->deployment()->whereNamespace('wkqb')->getByName("wkqb-".$bot_id)->delete();
 }
 
 function doBotReload($bot_id){
-        $bot=dbquery("SELECT `b_id` FROM `bots` WHERE `b_id`='".$bot_id."'");
-        if (dbrows($bot) != 1){
-                return "nobot";
-        }
-        if (!isBotRunning($bot_id)){
-                return "notloggedin";
-        }
-        $reload=exec("sudo ".$_SERVER['DOCUMENT_ROOT']."/../scripts/reload ".$bot_id, $out, $status);
-        if ($status != 0){
-                return false;
-        }else{
-                return true;
-        }
+        return false;
 }
-

@@ -38,7 +38,7 @@ switch (count($_POST)){
 				}
 			}
 		}
-		if (count($_POST['managers'] > 0)){
+		if (isset($_POST['managers']) && count($_POST['managers'] > 0)){
 			foreach ($_POST['managers'] as $manager){
 				dbquery("DELETE FROM `user_bots` WHERE `u_name`='".dbescape($manager)."' AND `b_id`='".$botdata["id"]."'");
 				$error.='<div class="success note">Der User '.$manager.' ist kein Verwalter mehr!</div>';
@@ -101,10 +101,8 @@ while ($mdata = dbarray($managers)){
 					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
 				}
 				?>
-			</ul>    
-			<div class="centertext">Chat: <?=$botdata["cid"];?> auf server<?=$botdata["server"];?></div>
-			<div class="centertext"><button type="button" id="loginbutton" onclick="botlogin(<?=$_GET['id'];?>);return false;"><span style="color:#080;font-weight:bold;">Login</span></button> <button type="button" id="reloadbutton" onclick="botreload(<?=$_GET['id'];?>);return false;"><span style="color:#880;font-weight:bold;">Reload</span></button> <button type="button" id="logoutbutton" onclick="botlogout(<?=$_GET['id'];?>);return false;"><span style="color:#800;font-weight:bold;">Logout</span></button></div>
-			<div id="actionstatus" style="display:none;"></div>
+			</ul>
+                        <?php include('_buttons.inc.php'); ?>
 		</div>
 	</div>
 	<div id="right-content-forms">
@@ -128,7 +126,7 @@ while ($mdata = dbarray($managers)){
 						<label for="delbot">Bot löschen:</label><span class="formw"><input type="checkbox" name="delbot" id="delbot" value="1" /></span>
 					</div>
 					<?php
-					if (count($users) > 0){
+					if (isset($users) && count($users) > 0){
 						echo '<br /><fieldset><legend onmouseover="showInfo(\'&lt;p&gt;Wenn du bei einem Verwalter einen Haken setzt, entfernst du ihn aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">Verwalter</legend>';
 						foreach ($users as $manager){
 							echo '<div class="row" onmouseover="showInfo(\'&lt;p&gt;Wenn du diesen Haken setzt, entfernst du &quot;'.$manager[0].'&quot; aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">';
@@ -146,13 +144,13 @@ while ($mdata = dbarray($managers)){
 					</div>
 				</form>
 			</div>
-		</div>          
+		</div>
 	</div>
 	<div id="right-sidebar">
 		<h3 class="headline">Info</h3>
 		<div class="part" id="infobox">
 			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
-		</div>         
+		</div>
 	</div>
 	<div class="clear">&nbsp;</div>
 </div>

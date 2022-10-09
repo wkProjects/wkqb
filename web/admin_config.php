@@ -22,11 +22,11 @@ switch (count($_POST)){
 		if (empty($_POST['autostart'])){
 			$_POST['autostart']=0;
 		}
-		
+
 		if (empty($_POST['cmdsign']) || preg_match("/^\//",trim($_POST['cmdsign'])) == 1){
 			$_POST['cmdsign']="!";
 		}
-		
+
 		if (!empty($_POST['newpw'])){
 			//$chat=new Webkicks($botConfig['b_cid'],$botConfig['b_server'],$botConfig['b_name'],$_POST['newpw']);
                         //if ($chat->checkUser() == 0){
@@ -40,7 +40,7 @@ switch (count($_POST)){
 			$pwstring="`b_sodium_pw`='".dbescape($newPass["password"])."', `b_sodium_nonce`='".dbescape($newPass["nonce"])."', `b_sid`='".dbescape($newSid['password'])."', `b_sid_nonce`='".dbescape($newSid['nonce'])."', ";
 		}
 		if (!empty($error)){break;}
-		$setsettings=dbquery("UPDATE `bots` SET 
+		$setsettings=dbquery("UPDATE `bots` SET
 		$pwstring
 		`b_jointext`='".dbescape($_POST['jointext'])."',
 		`b_canstartgames`='".dbescape($_POST['canstartgames'])."',
@@ -68,10 +68,8 @@ switch (count($_POST)){
 					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
 				}
 				?>
-			</ul> 
-			<div class="centertext">Chat: <?=$botdata["cid"];?> auf server<?=$botdata["server"];?></div>
-			<div class="centertext"><button type="button" id="loginbutton" onclick="botlogin(<?=$_GET['id'];?>);return false;"><span style="color:#080;font-weight:bold;">Login</span></button> <button type="button" id="reloadbutton" onclick="botreload(<?=$_GET['id'];?>);return false;"><span style="color:#880;font-weight:bold;">Reload</span></button> <button type="button" id="logoutbutton" onclick="botlogout(<?=$_GET['id'];?>);return false;"><span style="color:#800;font-weight:bold;">Logout</span></button></div>
-			<div id="actionstatus" style="display:none;"></div>
+			</ul>
+			<?php include('_buttons.inc.php'); ?>
 		</div>
 	</div>
 	<div id="right-content-forms">

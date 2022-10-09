@@ -1,23 +1,30 @@
 <?php
 require_once __DIR__ . '/../../vendor/autoload.php';
-function sendMail($to, $subject, $message, $from = ["system@wkqb.de" => "wkQB"]){
+
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\Mailer\Mailer;
+use Symfony\Component\Mailer\Transport;
+
+function sendMail($to, $subject, $message){
 // Create the Transport
-$transport = (new Swift_SmtpTransport($_ENV["MAIL_HOST"], 587, 'tls'))
-  ->setUsername($_ENV["MAIL_USERNAME"])
-  ->setPassword($_ENV["MAIL_PASSWORD"])
-;
+$transport = Transport::fromDsn($_ENV['MAILER_DSN']);
+//$transport = Transport::fromDsn("smtp://${urlencode($_ENV['MAIL_USERNAME'])}:$");
+
 
 // Create the Mailer using your created Transport
-$mailer = new Swift_Mailer($transport);
+$mailer = new Mailer($transport);
 
 // Create a message
-$message = (new Swift_Message($subject))
-  ->setFrom($from)
-  ->setTo([$to])
-  ->setBody($message)
+$message = (new Email())
+  ->from(new Address("system@wkqb.de", "wkQB"))
+  ->to($to)
+  ->subject($subject)
+  ->text($message)
   ;
 
 // Send the message
 $result = $mailer->send($message);
 return $result;
 }
+

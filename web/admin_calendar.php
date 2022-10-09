@@ -35,7 +35,7 @@ switch (count($_POST)){
 		if ($update){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 			break;
-		}else{	
+		}else{
 			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
 			break;
 		}
@@ -63,10 +63,8 @@ if ($botConfig['b_tactiontexts'] != ""){
 					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
 				}
 				?>
-			</ul>         
-			<div class="centertext">Chat: <?=$botdata["cid"];?> auf server<?=$botdata["server"];?></div>
-			<div class="centertext"><button type="button" id="loginbutton" onclick="botlogin(<?=$_GET['id'];?>);return false;"><span style="color:#080;font-weight:bold;">Login</span></button> <button type="button" id="reloadbutton" onclick="botreload(<?=$_GET['id'];?>);return false;"><span style="color:#880;font-weight:bold;">Reload</span></button> <button type="button" id="logoutbutton" onclick="botlogout(<?=$_GET['id'];?>);return false;"><span style="color:#800;font-weight:bold;">Logout</span></button></div>
-			<div id="actionstatus"></div>
+			</ul>
+                        <?php include('_buttons.inc.php'); ?>
 		</div>
 	</div>
 	<div id="right-content">
@@ -110,7 +108,7 @@ if ($botConfig['b_tactiontexts'] != ""){
 			<p>Ein Chatter hat am 03.09. Geburtstag, was der Bot an diesem Datum zu jeder vollen Stunde verkünden soll. In die Felder gehört dann (ein Feld ist durch [] umschlossen): <code>[0][*][3][9][*][*][Alles Gute zum Geburtstag, USERNAME]</code></p>
 			<p>Jeden Sonntag um 15 Uhr soll der Bot zum Kaffee rufen. In die Felder gehört dann (ein Feld ist durch [] umschlossen): <code>[0][15][*][*][7][*][Zeit für Kaffee, liebe Leute :-)]</code></p>
 			<p>Eine Stunde vor dem Finale der Fußball-Weltmeisterschaft der Frauen soll der Bot nochmal alle Chatter anheizen: <code>[19][45][17][7][*][2011][Olééééé in einer Stunde beginnt das Finale!]</code></p>
-		</div>          
+		</div>
 	</div>
 	<div class="clear">&nbsp;</div>
 </div>

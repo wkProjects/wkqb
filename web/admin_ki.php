@@ -16,7 +16,8 @@ switch (count($_POST)){
                         $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
                         break;
                 }
-		array_map("trim",$_POST);
+		//var_dump($_POST);
+		//array_map("trim",$_POST);
 		foreach ($_POST["kireg"] AS $key=>$value){
 			if (empty($_POST['kireg'][$key]) || empty($_POST['kiout'][$key])){
 				unset($_POST["kireg"][$key]);
@@ -71,10 +72,8 @@ if ($botConfig['b_kireg'] != ""){
 					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
 				}
 				?>
-			</ul>           
-			<div class="centertext">Chat: <?=$botdata["cid"];?> auf server<?=$botdata["server"];?></div>
-			<div class="centertext"><button type="button" id="loginbutton" onclick="botlogin(<?=$_GET['id'];?>);return false;"><span style="color:#080;font-weight:bold;">Login</span></button> <button type="button" id="reloadbutton" onclick="botreload(<?=$_GET['id'];?>);return false;"><span style="color:#880;font-weight:bold;">Reload</span></button> <button type="button" id="logoutbutton" onclick="botlogout(<?=$_GET['id'];?>);return false;"><span style="color:#800;font-weight:bold;">Logout</span></button></div>
-			<div id="actionstatus" style="display:none;"></div>
+			</ul>
+                        <?php include('_buttons.inc.php'); ?>
 		</div>
 	</div>
 	<div id="right-content">
@@ -94,7 +93,7 @@ if ($botConfig['b_kireg'] != ""){
                         </div>
                         <?php
                             $i=0;
-                            if (count($kiarray)>0){
+                            if (isset($kiarray) && count($kiarray)>0){
                                 foreach ($kiarray as $kientry){
                                     $selected1 = ($kientry[2]==0)?'selected="selected"':'';
                                     $selected2 = ($kientry[2]==1)?'selected="selected"':'';
@@ -129,7 +128,7 @@ if ($botConfig['b_kireg'] != ""){
 			</ul>
 			<p>Außerdem sind zufällige Reaktionen möglich! Dazu werden die Texte, zwischen denen der Bot wählen soll, in einen Block geschrieben und mit der Variable %OR% getrennt:<br />
 			<code><span style="color:#F00;">R{</span>Text1<span style="color:#F00;">%OR%</span>Text2<span style="color:#F00;">}/R</span></code>
-		</div>          
+		</div>
 	</div>
 	<div class="clear">&nbsp;</div>
 </div>

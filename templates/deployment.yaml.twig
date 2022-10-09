@@ -1,0 +1,45 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wkqb-{{ bot.id }}
+  namespace: wkqb
+  labels:
+    app: wkqb
+    id: "{{ bot.id }}"
+    server: "{{ bot.server }}"
+    chat: "{{ bot.chat }}"
+    user: "{{ bot.name }}"
+spec:
+  selector:
+    matchLabels:
+      app: wkqb
+      id: "{{ bot.id }}"
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: wkqb
+        id: "{{ bot.id }}"
+        server: "{{ bot.server }}"
+        chat: "{{ bot.chat }}"
+        user: "{{ bot.name }}"
+    spec:
+      containers:
+      - name: wkqb
+        image: {{ image | default('registry.gitlab.com/wkprojects/wkqb-perl:pre-optimization') }}
+        args: ["bot.pl", "{{ bot.id }}"]
+        imagePullPolicy: Always
+        envFrom:
+          - secretRef:
+              name: perl-bot-properties
+          - configMapRef:
+              name: perl-bot-properties
+#        resources: 
+#          requests:
+#            cpu: 5m
+#            memory: 32M
+#          limits:
+#            cpu: 75m
+#            memory: 64M

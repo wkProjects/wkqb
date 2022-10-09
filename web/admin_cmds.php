@@ -16,7 +16,7 @@ switch (count($_POST)){
                         $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
                         break;
                 }
-		array_map("trim",$_POST);
+		//array_map("trim",$_POST);
 		$r=dbquery("SELECT `b_cmdsign` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
 		$d=dbarray($r);
 		foreach ($_POST["cmdname"] AS $key=>$value){
@@ -36,7 +36,7 @@ switch (count($_POST)){
 		if ($update){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 			break;
-		}else{	
+		}else{
 			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
 			break;
 		}
@@ -66,10 +66,8 @@ if ($botConfig['b_owncmds'] != ""){
 					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
 				}
 				?>
-			</ul>         
-			<div class="centertext">Chat: <?=$botdata["cid"];?> auf server<?=$botdata["server"];?></div>
-			<div class="centertext"><button type="button" id="loginbutton" onclick="botlogin(<?=$_GET['id'];?>);return false;"><span style="color:#080;font-weight:bold;">Login</span></button> <button type="button" id="reloadbutton" onclick="botreload(<?=$_GET['id'];?>);return false;"><span style="color:#880;font-weight:bold;">Reload</span></button> <button type="button" id="logoutbutton" onclick="botlogout(<?=$_GET['id'];?>);return false;"><span style="color:#800;font-weight:bold;">Logout</span></button></div>
-			<div id="actionstatus"></div>
+			</ul>
+                        <?php include('_buttons.inc.php'); ?>
 		</div>
 	</div>
 	<div id="right-content">

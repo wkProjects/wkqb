@@ -32,18 +32,18 @@ switch (count($_POST)){
 				$error.="<div class='note error'>Es wurden nicht alle Felder ausgefüllt!</div>";
 				break;
 			}
-			$lp=file("https://server".$_POST['chatserver'].".webkicks.de/".str_replace("/","",$_POST['chatname']));
+			$lp=file_get_contents("https://server".$_POST['chatserver'].".webkicks.de/".str_replace("/","",strtolower($_POST['chatname'])));
 			if (!$lp){
 				$error.="<div class='note error'>Der Chat konnte nicht gefunden werden!</div>";
 				break;
 			}
 			//$chat=new Webkicks(str_replace("/","",$_POST['chatname']),$_POST['chatserver'],$_POST['botname'],$_POST['passwort']);
 			//if ($chat->checkUser()==0){
-			if (empty(getSid($_POST['chatserver'],$_POST['chatname'],$_POST['botname'],$_POST['passwort']))) {
+			if (empty(getSid($_POST['chatserver'],strtolower($_POST['chatname']),$_POST['botname'],$_POST['passwort']))) {
 				$error.="<div class='note error'>Diese Bot-Daten stimmen nicht! Der Bot muss bereits im Chat registriert sein.</div>";
 				break;
 			}
-			$result=dbquery("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_name`='".dbescape($_POST['botname'])."' AND `b_server`='".dbescape($_POST['chatserver'])."' AND `b_cid`='".dbescape(str_replace("/","",$_POST['chatname']))."'");
+			$result=dbquery("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_name`='".dbescape($_POST['botname'])."' AND `b_server`='".dbescape($_POST['chatserver'])."' AND `b_cid`='".dbescape(str_replace("/","",strtolower($_POST['chatname'])))."'");
 			$d=dbarray($result);
 			if (dbrows($result)!=0){
 				$ismine=dbquery("SELECT `b_id` FROM `user_bots` WHERE `u_id`='".$myID."' AND `b_id`='{$d['b_id']}'");
@@ -61,7 +61,7 @@ switch (count($_POST)){
 				$botid=genBID();
 				$cryptedPass = encryptSodiumPw($_POST['passwort']);
 				$cryptedSid = encryptSodiumPw(getSid($_POST['chatserver'],$_POST['chatname'],$_POST['botname'],$_POST['passwort']));
-				$entry1=dbquery("INSERT INTO `bots` (`b_id`,`b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_sid`,`b_sid_nonce`,`b_master`) VALUES ('".$botid."',".dbescape($_POST['chatserver']).",'".dbescape(str_replace("/","",$_POST['chatname']))."','".dbescape($_POST['botname'])."','".dbescape($cryptedPass["password"])."','".dbescape($cryptedPass["nonce"])."','".dbescape($cryptedSid["password"])."','".dbescape($cryptedSid["nonce"])."','".$myID."')");
+				$entry1=dbquery("INSERT INTO `bots` (`b_id`,`b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_sid`,`b_sid_nonce`,`b_master`) VALUES ('".$botid."',".dbescape($_POST['chatserver']).",'".dbescape(str_replace("/","",strtolower($_POST['chatname'])))."','".dbescape($_POST['botname'])."','".dbescape($cryptedPass["password"])."','".dbescape($cryptedPass["nonce"])."','".dbescape($cryptedSid["password"])."','".dbescape($cryptedSid["nonce"])."','".$myID."')");
 				if ($entry1) {
 					$entry2=dbquery("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES ('".$botid."','".$myID."','".$myNick."','".dbescape($_POST['botname'])."','data')");
 				}

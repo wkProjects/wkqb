@@ -1,4 +1,4 @@
-<?php include("_header_nologin.inc.php"); require("includes/func.php"); ?>
+<?php include("_header_nologin.inc.php"); require_once("includes/func.php"); ?>
 <div id="content-container">
 	<div id="left-sidebar">
 		<h3>Start</h3>

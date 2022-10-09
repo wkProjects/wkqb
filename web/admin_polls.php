@@ -16,10 +16,11 @@ switch (count($_POST)){
                         $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
                         break;
                 }
-		array_map("trim",$_POST);
+		//array_map("trim",$_POST);
 		$r=dbquery("SELECT `b_polltitles`,`b_polloptions`,`b_pollvotes` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
 		$botConfig=dbarray($r);
 		$pollarray=array();
+		$newpolldata = [];
 		if ($botConfig['b_polltitles'] != ""){
 			$polltitles = explode("\n",trim($botConfig['b_polltitles']));
 			$polloptions = explode("\n",trim($botConfig['b_polloptions']));
@@ -29,16 +30,18 @@ switch (count($_POST)){
 		unset($_POST['idontcare']);
 		unset($_POST['ireallydontcare']);
 		$newpolltitle=$_POST['newpolltitle'];
+		if (isset($_POST['poll'])) {
 		for ($i = 0; $i < count($_POST['poll']);$i++){
 			if (trim($_POST['poll'][$i])==trim($pollarray[0][$i])){
 				$newpolldata[]=array($pollarray[0][$i],$pollarray[1][$i],$pollarray[2][$i]);
 			}
 		}
+		}
 		if (!empty($newpolltitle) && !empty($_POST['newpolloptions'])){
 			$newpollstr = $newpolltitle."\n";
 			$newoptionstr = trim(str_replace(array("\r\n", "\r", "\n", "\t"),"%SEP%",$_POST['newpolloptions']))."\n";
 			$newvotestr = "NONE\n";
-		}	
+		}
 		foreach (array_reverse($newpolldata) AS $newpoll){
 			$newpollstr .= $newpoll[0]."\n";
 			$newoptionstr .=  trim(str_replace(array("\r\n", "\r", "\n", "\t"),"%SEP%",$newpoll[1]))."\n";
@@ -48,7 +51,7 @@ switch (count($_POST)){
 		if ($update){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 			break;
-		}else{	
+		}else{
 			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
 			break;
 		}
@@ -78,9 +81,7 @@ if ($botConfig['b_polltitles'] != ""){
 				}
 				?>
 			</ul>
-			<div class="centertext">Chat: <?=$botdata["cid"];?> auf server<?=$botdata["server"];?></div>
-			<div class="centertext"><button type="button" id="loginbutton" onclick="botlogin(<?=$_GET['id'];?>);return false;"><span style="color:#080;font-weight:bold;">Login</span></button> <button type="button" id="reloadbutton" onclick="botreload(<?=$_GET['id'];?>);return false;"><span style="color:#880;font-weight:bold;">Reload</span></button> <button type="button" id="logoutbutton" onclick="botlogout(<?=$_GET['id'];?>);return false;"><span style="color:#800;font-weight:bold;">Logout</span></button></div>
-			<div id="actionstatus" style="display:none;"></div>
+                        <?php include('_buttons.inc.php'); ?>
 		</div>
 	</div>
 	<div id="right-content">
@@ -130,9 +131,9 @@ if ($botConfig['b_polltitles'] != ""){
 			<p>Anleitung:</p>
 			<p>In das erste Textfeld gebt ihr den Titel der Umfrage ein, in das zweite, größere, Textfeld kommen die Antwortmöglichkeiten, wobei pro Zeile eine Antwortmöglichkeit eingegeben werden muss.</p>
 			<p style="font-weight:bold;color:#F00;">Achtung: Ändert ihr den Titel einer vorhandenen Umfrage, wird diese Umfrage GELÖSCHT! Dies dient einfach der Verhinderung der Manipulation von Ergebnissen.</p>
-			<p>Bei den vorhanden Umfragen stehen im 3. Textfeld die Ergebnisse.</p>
+			<p>Bei den vorhandenen Umfragen stehen im 3. Textfeld die Ergebnisse.</p>
 			<p>Im Chat müsst ihr den Befehl "<?=$botConfig["b_cmdsign"];?>umfrage" benutzen, alles weitere erklärt euch dann der Bot ;-)</p>
-		</div>          
+		</div>
 	</div>
 	<div class="clear">&nbsp;</div>
 </div>

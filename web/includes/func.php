@@ -3,6 +3,11 @@ ini_set("default_charset","ISO-8859-1");
 require_once __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
 $dotenv->load();
+$loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/../../templates');
+$twig = new \Twig\Environment($loader, [
+    'cache' => '/tmp/twig',
+    'auto_reload' => true
+]);
 if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
   define("URL", $_SERVER['HTTP_X_FORWARDED_PROTO'] . "://" . $_SERVER['HTTP_X_FORWARDED_HOST']."/");
   define("DOMAIN", $_SERVER['HTTP_X_FORWARDED_HOST']);

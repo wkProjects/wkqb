@@ -111,4 +111,14 @@ if ($data['b_kireg'] !== "") {
 $config['pattern'] = [
   "list" => $patterns,
 ];
+
+$hangman = [];
+$hangman['show_solution'] = (bool) $data['b_hmshow'];
+$hangman['words'] = explode("\n", trim($data['b_hmwords']));
+$config['hangman'] = $hangman;
+
+$wordmix = [];
+$wordmix['show_solution'] = (bool) $data['b_wmshow'];
+$wordmix['words'] = explode("\n", trim($data['b_wmwords']));
+$config['wordmix'] = $wordmix;
 echo json_encode($config, JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR);

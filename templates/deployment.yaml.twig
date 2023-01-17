@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
       - name: wkqb
-        image: {{ image | default('registry.gitlab.com/wkprojects/wkqb:main') }}
+        image: {{ image | default('registry.gitlab.com/wkprojects/wkqb:error-handling') }}
         imagePullPolicy: Always
         envFrom:
           - secretRef:
@@ -45,22 +45,3 @@ spec:
           requests:
             cpu: 5m
             memory: 32M
----
-apiVersion: v1
-kind: Secret
-type: Opaque
-metadata:
-  name: wkqb-"{{ bot.id }}"
-  namespace: wkqb-python
-  labels:
-      app: wkqb
-      id: "{{ bot.id }}"
-      server: "{{ bot.server }}"
-      chat: "{{ bot.chat }}"
-      user: "{{ bot.name }}"
-
-data:
-  WK_CHATURL: {{ "https://#{bot.server}.webkicks.de/{bot.chat}/" | base64_encode }}
-  WK_PASSWORD: {{ bot.password | base64_encode }}
-  WK_USERNAME: "{{ bot.name | base64_encode }}"
-  WKQB_CONFIG_URL: {{ "https://wkqb.de/api/config.php?b_id=#{bot.id}" | base64_encode }}

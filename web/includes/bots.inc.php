@@ -156,7 +156,7 @@ function doBotLogout($bot_id){
         if (!isBotRunning($bot_id)){
                 return "notloggedin";
         }
-        return $cluster->deployment()->whereNamespace('wkqb')->getByName("wkqb-".$bot_id)->delete();
+        return $cluster->deployment()->whereNamespace('wkqb-python')->getByName("wkqb-".$bot_id)->delete();
 }
 
 function doBotReload($bot_id){

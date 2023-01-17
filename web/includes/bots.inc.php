@@ -49,7 +49,7 @@ function genBID(){
 function getRunningBots(){
         global $cluster;
         $bots = [];
-        $deployments = $cluster->getAllDeployments('wkqb');
+        $deployments = $cluster->getAllDeployments('wkqb-python');
         foreach ($deployments as $deployment) {
                 $bots[$deployment->getLabels()["id"]] = $deployment->getLabels();
         }

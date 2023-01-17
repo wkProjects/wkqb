@@ -115,9 +115,8 @@ function doBotLogin($bot_id){
                                 "server" => "server" . $bdata['b_server'],
                                 "chat" => $bdata['b_cid'],
                                 "name" => $bdata['b_name'],
+                                "password" => decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']),
                         ],
-                        //"image" => "registry.gitlab.com/wkprojects/wkqb-perl:mysql",
-                        "image" => "registry.gitlab.com/wkprojects/wkqb-perl:8c065842",
 
                 ]);
 

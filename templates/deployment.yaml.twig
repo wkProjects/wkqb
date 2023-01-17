@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: wkqb-{{ bot.id }}
-  namespace: wkqb
+  namespace: wkqb-python
   labels:
     app: wkqb
     id: "{{ bot.id }}"
@@ -28,18 +28,39 @@ spec:
     spec:
       containers:
       - name: wkqb
-        image: {{ image | default('registry.gitlab.com/wkprojects/wkqb-perl:pre-optimization') }}
-        args: ["bot.pl", "{{ bot.id }}"]
+        image: {{ image | default('registry.gitlab.com/wkprojects/wkqb:main') }}
         imagePullPolicy: Always
         envFrom:
           - secretRef:
-              name: perl-bot-properties
-          - configMapRef:
-              name: perl-bot-properties
-#        resources: 
-#          requests:
-#            cpu: 5m
-#            memory: 32M
-#          limits:
-#            cpu: 75m
-#            memory: 64M
+              name: wkqb-{{ bot.id }}
+        env:
+          - name: LOGLEVEL
+            value: DEBUG
+          - name: TZ
+            value: Europe/Berlin
+        resources:
+          limits:
+            cpu: 75m
+            memory: 64M
+          requests:
+            cpu: 5m
+            memory: 32M
+---
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+  name: wkqb-"{{ bot.id }}"
+  namespace: wkqb-python
+  labels:
+      app: wkqb
+      id: "{{ bot.id }}"
+      server: "{{ bot.server }}"
+      chat: "{{ bot.chat }}"
+      user: "{{ bot.name }}"
+
+data:
+  WK_CHATURL: {{ "https://#{bot.server}.webkicks.de/{bot.chat}/" | base64_encode }}
+  WK_PASSWORD: {{ bot.password | base64_encode }}
+  WK_USERNAME: "{{ bot.name | base64_encode }}"
+  WKQB_CONFIG_URL: {{ "https://wkqb.de/api/config.php?b_id=#{bot.id}" | base64_encode }}

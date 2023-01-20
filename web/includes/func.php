@@ -8,6 +8,9 @@ $twig = new \Twig\Environment($loader, [
     'cache' => '/tmp/twig',
     'auto_reload' => true
 ]);
+$twig->addFilter(
+	new \Twig\TwigFilter('base64_encode', 'base64_encode')
+);
 if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
   define("URL", $_SERVER['HTTP_X_FORWARDED_PROTO'] . "://" . $_SERVER['HTTP_X_FORWARDED_HOST']."/");
   define("DOMAIN", $_SERVER['HTTP_X_FORWARDED_HOST']);
@@ -89,8 +92,8 @@ function redirect($location, $script = false) {
 	}
 }
 
-function arrayDuplicate($array){ 
-	return array_unique(array_diff_assoc($array,array_unique($array))); 
+function arrayDuplicate($array){
+	return array_unique(array_diff_assoc($array,array_unique($array)));
 }
 
 function array_iunique($array) {

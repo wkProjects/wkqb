@@ -49,7 +49,8 @@ function genBID(){
 function getRunningBots(){
         global $cluster;
         $bots = [];
-        $deployments = $cluster->getAllDeployments('wkqb');
+
+        $deployments = $cluster->getAllDeployments('wkqb-python');
         foreach ($deployments as $deployment) {
                 $bots[$deployment->getLabels()["id"]] = $deployment->getLabels();
         }
@@ -59,7 +60,7 @@ function getRunningBots(){
 function isBotRunning($bid) {
         global $cluster;
         try {
-                $cluster->deployment()->whereNamespace('wkqb')->getByName("wkqb-".$bid);
+                $cluster->deployment()->whereNamespace('wkqb-python')->getByName("wkqb-".$bid);
         } catch (KubernetesAPIException $e) {
                 return false;
         }
@@ -107,7 +108,22 @@ function doBotLogin($bot_id){
         }
         if ($chat2->checkUser()!=Constants::USER_CREDENTIALS_CORRECT || $chat2->getSid() != $chat2->getApiSid()){
                 return "wrongdata";
-        }else{
+        } else {
+
+                $secret_template = $twig->load('secret.yaml.twig');
+                $secret_yaml = $secret_template->render([
+                        "bot" => [
+                                "id" => $bot_id,
+                                "server" => "server" . $bdata['b_server'],
+                                "chat" => $bdata['b_cid'],
+                                "name" => $bdata['b_name'],
+                                "password" => decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']),
+                        ],
+
+                ]);
+                $secret = $cluster->fromYaml($secret_yaml);
+                $secret->createOrUpdate();
+
                 $template = $twig->load('deployment.yaml.twig');
                 $yaml = $template->render([
                         "bot" => [
@@ -115,9 +131,8 @@ function doBotLogin($bot_id){
                                 "server" => "server" . $bdata['b_server'],
                                 "chat" => $bdata['b_cid'],
                                 "name" => $bdata['b_name'],
+                                "password" => decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']),
                         ],
-                        //"image" => "registry.gitlab.com/wkprojects/wkqb-perl:mysql",
-                        "image" => "registry.gitlab.com/wkprojects/wkqb-perl:8c065842",
 
                 ]);
 
@@ -157,7 +172,7 @@ function doBotLogout($bot_id){
         if (!isBotRunning($bot_id)){
                 return "notloggedin";
         }
-        return $cluster->deployment()->whereNamespace('wkqb')->getByName("wkqb-".$bot_id)->delete();
+        return $cluster->deployment()->whereNamespace('wkqb-python')->getByName("wkqb-".$bot_id)->delete() && $cluster->secret()->whereNamespace('wkqb-python')->getByName("wkqb-".$bot_id)->delete();
 }
 
 function doBotReload($bot_id){

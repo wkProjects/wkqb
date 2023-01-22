@@ -11,6 +11,8 @@ metadata:
     chat: "{{ bot.chat }}"
     user: "{{ bot.name }}"
 spec:
+  minReadySeconds: 30
+  progressDeadlineSeconds: 40
   selector:
     matchLabels:
       app: wkqb

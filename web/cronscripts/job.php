@@ -53,6 +53,17 @@ while($d=dbarray($result)){
 }
 $times['autostart'] = hrtime(true);
 
+/* FAIL DETECTION */
+echo "Detect failing Bots...\n";
+$failingBots = getFailingBots();
+foreach ($failingBots as $bot) {
+	echo "Failing Bot: {$bot}";
+	dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='{$bot}'");
+	botlog($bot, "<span class='error'>Bot konnte nicht erfolgreich starten! <small>(Fail Detection)</small></span>");
+	doBotLogout($bot);
+}
+
+$times['fail_detection'] = hrtime(true);
 $times['total'] = hrtime(true);
 foreach($times as $k => $v) {
   echo sprintf("%s: %.2f Sekunden", $k, ($v - $start) / 1e+9) . PHP_EOL;

@@ -114,7 +114,7 @@ function getOwnBots($myID){
 function doBotLogin($bot_id){
         global $cluster;
         global $twig;
-        $bot=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_branch` FROM `bots` WHERE `b_id`='".$bot_id."'");
+        $bot=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_debug`,`b_branch` FROM `bots` WHERE `b_id`='".$bot_id."'");
         if (dbrows($bot) != 1){
                 return "nobot";
         }
@@ -155,7 +155,8 @@ function doBotLogin($bot_id){
                                 "name" => $bdata['b_name'],
                                 "password" => decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']),
                         ],
-                        "image" => "registry.gitlab.com/wkprojects/wkqb:{$branch}"
+                        "image" => "registry.gitlab.com/wkprojects/wkqb:{$branch}",
+                        "log_level" => $bdata['b_debug'] == 1 ? 'DEBUG' : 'INFO',
                 ]);
 
                 $deployment = $cluster->fromYaml($yaml);

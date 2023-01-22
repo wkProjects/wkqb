@@ -37,7 +37,7 @@ spec:
               name: wkqb-{{ bot.id }}
         env:
           - name: LOGLEVEL
-            value: DEBUG
+            value: {{ log_level | default('INFO') }}
           - name: TZ
             value: Europe/Berlin
         resources:

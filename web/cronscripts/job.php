@@ -63,6 +63,11 @@ foreach ($failingBots as $bot) {
 	doBotLogout($bot);
 }
 $times['fail_detection'] = hrtime(true);
+
+
+echo "Cleaning Logs...\n";
+dbquery("DELETE FROM system_logs WHERE timestamp < CURRENT_DATE() - INTERVAL 30 DAY");
+
 $times['total'] = hrtime(true);
 foreach($times as $k => $v) {
   echo sprintf("%s: %.2f Sekunden", $k, ($v - $start) / 1e+9) . PHP_EOL;

@@ -85,12 +85,13 @@ function isBotRunning($bid) {
 
 function botLog($bot_id, $level = "INFO", $logger = "system", $message = "") {
         global $dblink;
+        $level = strtoupper($level);
         if (!in_array(strtoupper($level), ['DEBUG', 'INFO', 'WARN', 'ERROR'])) {
                 throw new \InvalidArgumentException("Invalid log level '{$level}'.");
         }
 
         $query = $dblink->prepare("INSERT INTO system_logs (`bot`, `logger`, `level`, `message`) VALUES (?, ?, ?, ?)");
-        $query->bind_param('ssss', $bot_id, $logger, strtoupper($level), $message);
+        $query->bind_param('ssss', $bot_id, $logger, $level, $message);
         $query->execute();
 
 }
@@ -145,6 +146,7 @@ function doBotLogin($bot_id){
                 $secret->createOrUpdate();
 
                 $template = $twig->load('deployment.yaml.twig');
+                $branch = !empty($bdata['b_branch']) ? $bdata['b_branch'] : 'main';
                 $yaml = $template->render([
                         "bot" => [
                                 "id" => $bot_id,
@@ -153,7 +155,7 @@ function doBotLogin($bot_id){
                                 "name" => $bdata['b_name'],
                                 "password" => decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']),
                         ],
-
+                        "image" => "registry.gitlab.com/wkprojects/wkqb:{$branch}"
                 ]);
 
                 $deployment = $cluster->fromYaml($yaml);

@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
       - name: wkqb
-        image: {{ image | default('registry.gitlab.com/wkprojects/wkqb:error-handling') }}
+        image: {{ image | default('registry.gitlab.com/wkprojects/wkqb:main') }}
         imagePullPolicy: Always
         envFrom:
           - secretRef:

@@ -57,6 +57,21 @@ function getRunningBots(){
         return $bots;
 }
 
+function getFailingBots() {
+        global $cluster;
+        $bots = [];
+        $deployments = $cluster->getAllDeployments('wkqb-python');
+        foreach ($deployments as $deployment) {
+                foreach ($deployment->getConditions() as $condition) {
+                        if ($condition["type"] === "Progressing" && $condition["status"] === "False") {
+                                $bots[] = $deployment->getLabels()["id"];
+                        }
+                }
+
+        }
+        return $bots;
+}
+
 function isBotRunning($bid) {
         global $cluster;
         try {

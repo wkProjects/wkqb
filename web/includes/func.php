@@ -24,7 +24,7 @@ if (session_status() == PHP_SESSION_NONE) {
 require("api.php");
 setlocale (LC_ALL, 'de_DE ISO-8859-1', 'de_DE', 'de_DE.UTF8', 'ge');
 //$options = explode("\n",$globconf);
-define("BOTVERSION","4.1");
+define("BOTVERSION","5.0");
 
 function dbconnect() {
 	global $dbuser,$dbname;
@@ -106,12 +106,12 @@ function createSubNav($myID,$bot_id){
 	$masterdesc = ($userbots[$bot_id]["master"]==$myID)?'Master':'Bot abgeben';
 	return [
 		'Allgemein' => '/admin/config/'.$bot_id,
-		'SprÃ¼che' => '/admin/quotes/'.$bot_id,
+		'Sprüche' => '/admin/quotes/'.$bot_id,
 		'Spruchliste' => '/admin/quotelist/'.$bot_id,
 		'Hangman' => '/admin/hangman/'.$bot_id,
 		'Quiz' => '/admin/quiz/'.$bot_id,
 		'Wordmix' => '/admin/wordmix/'.$bot_id,
-		'BegrÃ¼ÃŸungen' => '/admin/greetings/'.$bot_id,
+		'Begrüßungen' => '/admin/greetings/'.$bot_id,
 		'Eigene Befehle' => '/admin/cmds/'.$bot_id,
 		'KI' => '/admin/ki/'.$bot_id,
 		'Umfragen' => '/admin/polls/'.$bot_id,

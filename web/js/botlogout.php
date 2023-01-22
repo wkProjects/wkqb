@@ -9,11 +9,11 @@ $botdata = $myBots[$_GET['id']];
 $logout = doBotLogout($botdata["id"]);
 if ($logout === true){
 	echo 'true';
-	botlog($botdata["id"],"<span class='ok'>Bot ausgeloggt <small>(Admin-Panel)</small></span>");
+	botLog($botdata["id"], "INFO", "Admin-Panel", "Bot ausgeloggt.");
 }elseif ($logout == "notloggedin"){
 	echo 'notloggedin';
 }else{
 	echo 'false';
-	botlog($botdata["id"],"<span class='error'>Bot nicht ausgeloggt (Unbek. Fehler) <small>(Admin-Panel)</small></span>");
+	botLog($botdata["id"], "ERROR", "Admin-Panel", "Unbekannter Fehler beim Ausloggen");
 }
 ?>

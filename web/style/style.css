@@ -230,3 +230,28 @@ font-weight: bold;
 div .centertext {
 	text-align: center;
 }
+
+/* Logging */
+td {
+	border: 1px solid black;
+}
+table {
+	border-collapse: collapse;
+	width: 70%;
+}
+
+td {
+	margin: 0.4em;
+}
+
+tr.logging-error > td {
+	border : 1px solid #800;
+	background-color: #F99;
+	color : #800;
+}
+
+tr.logging-warn > td {
+	border : 1px solid #c90;
+	background-color: #FE9;
+	color: #c90;
+}

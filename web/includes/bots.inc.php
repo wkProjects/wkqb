@@ -83,10 +83,16 @@ function isBotRunning($bid) {
 
 }
 
-function botLog($id,$str){
-        $fh = fopen($_SERVER['DOCUMENT_ROOT'] . "/../log/bot_".$id.".log","a");
-        fwrite($fh,strftime("(%d.%m.%Y %H:%M:%S)",time())." ".$str."\n");
-        fclose($fh);
+function botLog($bot_id, $level = "INFO", $logger = "system", $message = "") {
+        global $dblink;
+        if (!in_array(strtoupper($level), ['DEBUG', 'INFO', 'WARN', 'ERROR'])) {
+                throw new \InvalidArgumentException("Invalid log level '{$level}'.");
+        }
+
+        $query = $dblink->prepare("INSERT INTO system_logs (`bot`, `logger`, `level`, `message`) VALUES (?, ?, ?, ?)");
+        $query->bind_param('ssss', $bot_id, $logger, strtoupper($level), $message);
+        $query->execute();
+
 }
 
 function getOwnBots($myID){

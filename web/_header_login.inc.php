@@ -22,7 +22,7 @@ if ($_SESSION['login'] != true || empty($_SESSION['u_nick'])){
 		<meta name="author" content="" />
 		<meta name="keywords" content="" />
 		<base href="<?=URL;?>" />
-		<link href="style/style.css" type="text/css" rel="stylesheet" />
+		<link href="style/style_<?=md5_file('style/style.css')?>.css" type="text/css" rel="stylesheet" />
 		<script type="text/javascript" src="/js/prototype.js"></script>
 		<script type="text/javascript" src="/js/functions.js"></script>
 

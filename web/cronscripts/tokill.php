@@ -1,4 +1,11 @@
 <?php
+
+
+
+die();
+
+
+
 $times = [];
 $start = hrtime(true);
 if (date("H") == "04" && date("i") >= 25 && date("i") < 35){ die(); }

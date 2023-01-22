@@ -5,7 +5,7 @@ if (!isset($myBots[$_GET['id']])){
 }
 $botdata = $myBots[$_GET['id']];
 
-$query = $dblink->prepare("SELECT `timestamp`, `level`, `logger`, `message` FROM `system_logs` WHERE `bot`=?");
+$query = $dblink->prepare("SELECT `timestamp`, `level`, `logger`, `message` FROM `system_logs` WHERE `bot`=? ORDER BY `timestamp` DESC");
 
 $query->bind_param('s', $botdata["id"]);
 $query->execute();
@@ -28,7 +28,7 @@ $result = $query->get_result();
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Log für <?=$botdata["name"];?></h3>
+		<h3>Log fï¿½r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<div class="formwrapper">
 				<table>

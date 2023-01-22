@@ -1,3 +1,4 @@
+<pre>
 <?php
 $times = [];
 $start = hrtime(true);
@@ -18,7 +19,7 @@ foreach ($runningBots as $id => $bot){
 		botLog($id, "INFO", "Versionscheck", "Bot ausgeloggt.");
 		$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw']), getSid($d['b_server'], $d['b_cid'], $d['b_name'], decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw'])));
 		if ($chat->checkUser()!=0){
-			$chat->sendeText("wkQB-Systemnachricht: Es ist eine neue Version verfügbar, starte neu...");
+			$chat->sendeText("wkQB-Systemnachricht: Es ist eine neue Version verfï¿½gbar, starte neu...");
 			doBotLogout($id);
 			$login=doBotLogin($id);
 			if ($login){
@@ -35,12 +36,12 @@ echo "Autostart...\n";
 $result=dbquery("SELECT `b_id`,`b_cid`,`b_server`,`b_name` FROM `bots` WHERE `b_autostart`=1");
 $startedBots = 0;
 while($d=dbarray($result)){
-	if(!in_array($d['b_id'], $runningBots)) {
+	if(!array_key_exists($d['b_id'], $runningBots)) {
 		$login = doBotLogin($d['b_id']);
 		if ($login === true){
 			botLog($d['b_id'], "INFO", "Autostart", "Bot gestartet.");
 			$startedBots++;
-		}elseif ($login == "wrongdata"){
+		}elseif ($login === "wrongdata"){
 			botLog($d['b_id'], "ERROR", "Autostart", "Chat-Login fehlgeschlagen.");
 			dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='".$d['b_id']."'");
 		} else {
@@ -58,12 +59,13 @@ echo "Detect failing Bots...\n";
 $failingBots = getFailingBots();
 foreach ($failingBots as $bot) {
 	dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='{$bot}'");
-	botLog($bot, "ERROR", "Statusprüfung", "Bot konnte nicht erfolgreich starten.");
+	botLog($bot, "ERROR", "Statusprï¿½fung", "Bot konnte nicht erfolgreich starten.");
 	doBotLogout($bot);
 }
-
 $times['fail_detection'] = hrtime(true);
 $times['total'] = hrtime(true);
 foreach($times as $k => $v) {
   echo sprintf("%s: %.2f Sekunden", $k, ($v - $start) / 1e+9) . PHP_EOL;
 }
+?>
+</pre>

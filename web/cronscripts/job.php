@@ -9,23 +9,25 @@ $runningBots = getRunningBots();
 
 echo "Checking Versions...\n";
 /* VERSIONSCHECK */
+/*
 foreach ($runningBots as $id => $bot){
 	$r=dbquery("SELECT `b_version`,`b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_chatmaster` FROM `bots` WHERE `b_version`!='".BOTVERSION."' AND `b_id`='".$id."'");
 	$d=dbarray($r);
 	if (dbrows($r) == 1){
 		$a1=doBotLogout($id);
-		botlog($id,"<span class='ok'>Bot ausgeloggt <small>(Neue Version)</small></span>");
+		botLog($id, "INFO", "Versionscheck", "Bot ausgeloggt.");
 		$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw']), getSid($d['b_server'], $d['b_cid'], $d['b_name'], decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw'])));
 		if ($chat->checkUser()!=0){
 			$chat->sendeText("wkQB-Systemnachricht: Es ist eine neue Version verfügbar, starte neu...");
 			doBotLogout($id);
 			$login=doBotLogin($id);
 			if ($login){
-				botlog($id,"<span class='ok'>Prozess gestartet... <small>(Neue Version)</small></span>");
+				botLog($id, "INFO", "Versionscheck", "Bot gestartet.");
 			}
 		}
 	}
 }
+*/
 $times['versioncheck'] = hrtime(true);
 
 echo "Autostart...\n";
@@ -34,17 +36,15 @@ $result=dbquery("SELECT `b_id`,`b_cid`,`b_server`,`b_name` FROM `bots` WHERE `b_
 $startedBots = 0;
 while($d=dbarray($result)){
 	if(!in_array($d['b_id'], $runningBots)) {
-		$times['pre_login:' . $d['b_id']] = hrtime(true);
 		$login = doBotLogin($d['b_id']);
-		$times['post_login:' . $d['b_id']] = hrtime(true);
 		if ($login === true){
-			botlog($d['b_id'],"<span class='ok'>Prozess gestartet... <small>(Autostart)</small></span>");
+			botLog($d['b_id'], "INFO", "Autostart", "Bot gestartet.");
 			$startedBots++;
 		}elseif ($login == "wrongdata"){
-			botlog($d['b_id'],"<span class='error'>Prozess wurde nicht gestartet! (Bot gekickt o.&auml;.) <small>(Autostart)</small></span>");
+			botLog($d['b_id'], "ERROR", "Autostart", "Chat-Login fehlgeschlagen.");
 			dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='".$d['b_id']."'");
 		} else {
-			botlog($d['b_id'], "<span class='error'>Prozess wurde nicht gestartet! ({$login}) <small>(Autostart)</small></span>");
+			botLog($d['b_id'], "ERROR", "Autostart", "Unbekannter Fehler beim Start.");
 		}
 	}
 	if ($startedBots >= 10) {
@@ -57,9 +57,8 @@ $times['autostart'] = hrtime(true);
 echo "Detect failing Bots...\n";
 $failingBots = getFailingBots();
 foreach ($failingBots as $bot) {
-	echo "Failing Bot: {$bot}";
 	dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='{$bot}'");
-	botlog($bot, "<span class='error'>Bot konnte nicht erfolgreich starten! <small>(Fail Detection)</small></span>");
+	botLog($bot, "ERROR", "Statusprüfung", "Bot konnte nicht erfolgreich starten.");
 	doBotLogout($bot);
 }
 

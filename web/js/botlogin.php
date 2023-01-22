@@ -15,13 +15,13 @@ $login = doBotLogin($botdata["id"]);
 
 if ($login === true){
 	echo 'true';
-	botlog($botdata["id"],"<span class='ok'>Prozess gestartet... <small>(Admin-Panel)</small></span>");
+	botLog($botdata["id"], "INFO", "Admin-Panel", "Bot gestartet.");
 }elseif ($login == "wrongdata"){
 	echo 'wrongdata';
-	botlog($botdata["id"],"<span class='error'>Prozess wurde nicht gestartet! (Bot gekickt o.&auml;.) <small>(Admin-Panel)</small></span>");
+	botLog($botdata["id"], "ERROR", "Admin-Panel", "Chat-Login fehlgeschlagen.");
 }elseif ($login == "isloggedin"){
 	echo 'isloggedin';
 }else{
 	echo 'false';
-	botlog($botdata["id"],"<span class='error'>Prozess wurde nicht gestartet! (Unbek. Fehler) <small>(Admin-Panel)</small></span>");
+	botLog($botdata["id"], "ERROR", "Admin-Panel", "Unbekannter Fehler beim Start.");
 }

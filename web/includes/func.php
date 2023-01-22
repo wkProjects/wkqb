@@ -104,20 +104,21 @@ function createSubNav($myID,$bot_id){
 	$userbots = getOwnBots($myID);
 	$masterlink = ($userbots[$bot_id]["master"]==$myID)?'/admin/master/'.$bot_id:'/admin/removebot/'.$bot_id;
 	$masterdesc = ($userbots[$bot_id]["master"]==$myID)?'Master':'Bot abgeben';
-	return array(
+	return [
 		'Allgemein' => '/admin/config/'.$bot_id,
-		'Sprüche' => '/admin/quotes/'.$bot_id,
+		'SprÃ¼che' => '/admin/quotes/'.$bot_id,
 		'Spruchliste' => '/admin/quotelist/'.$bot_id,
 		'Hangman' => '/admin/hangman/'.$bot_id,
 		'Quiz' => '/admin/quiz/'.$bot_id,
 		'Wordmix' => '/admin/wordmix/'.$bot_id,
-		'Begrüßungen' => '/admin/greetings/'.$bot_id,
+		'BegrÃ¼ÃŸungen' => '/admin/greetings/'.$bot_id,
 		'Eigene Befehle' => '/admin/cmds/'.$bot_id,
 		'KI' => '/admin/ki/'.$bot_id,
 		'Umfragen' => '/admin/polls/'.$bot_id,
 		'Kalender' => '/admin/calendar/'.$bot_id,
-		$masterdesc => $masterlink
-	);
+		'Log' => '/admin/log/' . $bot_id,
+		$masterdesc => $masterlink,
+	];
 }
 
 function createImagesFolder($topFolder, $newColor, $oldColor="ff6600"){

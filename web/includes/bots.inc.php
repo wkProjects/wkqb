@@ -120,7 +120,6 @@ function doBotLogin($bot_id){
         $bdata=dbarray($bot);
         try {
           $chat2 = new Chat("server".$bdata['b_server'],$bdata['b_cid'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
-          var_dump($chat2);
         } catch (\Exception $e) {
                 return "wrongdata";
         }

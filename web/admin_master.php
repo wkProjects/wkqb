@@ -74,14 +74,14 @@ switch (count($_POST)){
 				redirect("/admin/start");
 			}
 		}
-		$update=dbquery("UPDATE `bots` SET `b_chatmaster`='".dbescape($_POST['botha'])."' WHERE `b_id`='".$botdata["id"]."'");
+		$update=dbquery("UPDATE `bots` SET `b_chatmaster`='".dbescape($_POST['botha'])."',`b_admins`='',`b_mods`='' WHERE `b_id`='".$botdata["id"]."'");
 		if (strlen($error) > 0){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 			break;
 		}
 	break;
 }
-$result = dbquery('SELECT `b_chatmaster` FROM `bots` WHERE `b_id`="'.$botdata["id"].'"');
+$result = dbquery('SELECT `b_chatmaster`,`b_admins`,`b_mods` FROM `bots` WHERE `b_id`="'.$botdata["id"].'"');
 $botConfig=dbarray($result);
 $managers = dbquery('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`="'.$botdata["id"].'" ORDER BY `u_name`');
 while ($mdata = dbarray($managers)){
@@ -119,6 +119,12 @@ while ($mdata = dbarray($managers)){
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wer soll der neue Bot-Hauptadmin sein? Nur dieser kann alle Bot-Befehle nutzen!&lt;/p&gt;');">
 						<label for="botha">Bot-Hauptadmin:</label><span class="formw"><input class="formfield" type="text" name="botha" id="botha" value="<?=$botConfig['b_chatmaster'];?>" /></span>
 					</div>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter sollen Bot-Admin sein?&lt;/p&gt;');">
+						<label for="admins">Admins:</label><span class="formw"><textarea name="admins" rows="5" cols="30" id="admins" wrap="off"><?=str_replace(":", PHP_EOL, $botConfig['b_admins']);?></textarea></span>
+					</div>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter sollen Bot-Mod sein?&lt;/p&gt;');">
+						<label for="mods">Mods:</label><span class="formw"><textarea name="mods" rows="5" cols="30" id="mods" wrap="off"><?=str_replace(":", PHP_EOL, $botConfig['b_mods']);?></textarea></span>
+					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot eine neue ID bekommen?&lt;/p&gt;');">
 						<label for="newid">Neue ID erzeugen:</label><span class="formw"><input type="checkbox" name="newid" id="newid" value="1" /></span>
 					</div>
@@ -146,6 +152,7 @@ while ($mdata = dbarray($managers)){
 			</div>
 		</div>
 	</div>
+	<div class="clear">&nbsp;</div>
 	<div id="right-sidebar">
 		<h3 class="headline">Info</h3>
 		<div class="part" id="infobox">

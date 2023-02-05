@@ -19,7 +19,7 @@ foreach ($runningBots as $id => $bot){
 		botLog($id, "INFO", "Versionscheck", "Bot ausgeloggt.");
 		$chat=new Webkicks($d['b_cid'],$d['b_server'],$d['b_name'],decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw']), getSid($d['b_server'], $d['b_cid'], $d['b_name'], decryptSodiumPw($d['b_sodium_nonce'],$d['b_sodium_pw'])));
 		if ($chat->checkUser()!=0){
-			$chat->sendeText("wkQB-Systemnachricht: Es ist eine neue Version verfï¿½gbar, starte neu...");
+			$chat->sendeText("wkQB-Systemnachricht: Es ist eine neue Version verf?gbar, starte neu...");
 			doBotLogout($id);
 			$login=doBotLogin($id);
 			if ($login){
@@ -59,7 +59,7 @@ echo "Detect failing Bots...\n";
 $failingBots = getFailingBots();
 foreach ($failingBots as $bot) {
 	dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='{$bot}'");
-	botLog($bot, "ERROR", "Statusprï¿½fung", "Bot konnte nicht erfolgreich starten.");
+	botLog($bot, "ERROR", "Statusprüfung", "Bot konnte nicht erfolgreich starten.");
 	doBotLogout($bot);
 }
 $times['fail_detection'] = hrtime(true);

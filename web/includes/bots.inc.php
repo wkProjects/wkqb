@@ -66,6 +66,9 @@ function getFailingBots() {
                         if ($condition["type"] === "Progressing" && $condition["status"] === "False") {
                                 $bots[] = $deployment->getLabels()["id"];
                         }
+                        if ($conditions["type"] === "Available" && $condition["status"] === "False" && $conditon["reason"] !== "MinimumReplicasUnavailable") {
+                                $bots[] = $deployment->getLabels()["id"];
+                        }
                 }
 
         }

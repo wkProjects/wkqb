@@ -158,7 +158,7 @@ function doBotLogin($bot_id){
                                 "name" => $bdata['b_name'],
                                 "password" => decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']),
                         ],
-                        "image" => "registry.gitlab.com/wkprojects/wkqb:{$branch}",
+                        "image" => "ghcr.io/wkprojects/wkqb:{$branch}",
                         "log_level" => $bdata['b_debug'] == 1 ? 'DEBUG' : 'INFO',
                 ]);
 

@@ -50,7 +50,7 @@ function getRunningBots(){
         global $cluster;
         $bots = [];
 
-        $deployments = $cluster->getAllDeployments('wkqb-python');
+        $deployments = $cluster->getAllDeployments('wkqb');
         foreach ($deployments as $deployment) {
                 $bots[$deployment->getLabels()["id"]] = $deployment->getLabels();
         }
@@ -60,7 +60,7 @@ function getRunningBots(){
 function getFailingBots() {
         global $cluster;
         $bots = [];
-        $deployments = $cluster->getAllDeployments('wkqb-python');
+        $deployments = $cluster->getAllDeployments('wkqb');
         foreach ($deployments as $deployment) {
                 foreach ($deployment->getConditions() as $condition) {
                         if ($condition["type"] === "Progressing" && $condition["status"] === "False") {
@@ -78,7 +78,7 @@ function getFailingBots() {
 function isBotRunning($bid) {
         global $cluster;
         try {
-                $cluster->deployment()->whereNamespace('wkqb-python')->getByName("wkqb-".$bid);
+                $cluster->deployment()->whereNamespace('wkqb')->getByName("wkqb-".$bid);
         } catch (KubernetesAPIException $e) {
                 return false;
         }
@@ -198,7 +198,7 @@ function doBotLogout($bot_id){
         if (!isBotRunning($bot_id)){
                 return "notloggedin";
         }
-        return $cluster->deployment()->whereNamespace('wkqb-python')->getByName("wkqb-".$bot_id)->delete() && $cluster->secret()->whereNamespace('wkqb-python')->getByName("wkqb-".$bot_id)->delete();
+        return $cluster->deployment()->whereNamespace('wkqb')->getByName("wkqb-".$bot_id)->delete() && $cluster->secret()->whereNamespace('wkqb')->getByName("wkqb-".$bot_id)->delete();
 }
 
 function doBotReload($bot_id){

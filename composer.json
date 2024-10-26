@@ -1,9 +1,9 @@
 {
     "require": {
         "vlucas/phpdotenv": "^5.0",
-        "renoki-co/php-k8s": "^2.5",
+        "renoki-co/php-k8s": "^3.0",
         "twig/twig": "^3.0",
         "wkprojects/wkapi": "3.x-dev",
-        "symfony/mailer": "^6.0"
+        "symfony/mailer": "^7.0"
     }
 }

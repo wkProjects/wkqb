@@ -5,10 +5,9 @@ use RenokiCo\PhpK8s\K8s;
 use RenokiCo\PhpK8s\Exceptions\KubernetesAPIException;
 use wkprojects\wkapi\Chat;
 use wkprojects\wkapi\Constants;
-$cluster = new KubernetesCluster($_SERVER['KUBE_API_ENDPOINT']);
-$cluster->withToken($_SERVER['KUBE_API_TOKEN']);
-
-$cluster->withCaCertificate(__DIR__ . '/../../' . $_SERVER['KUBE_CA_CERT']);
+$cluster = KubernetesCluster::fromUrl($_SERVER['KUBE_API_ENDPOINT'])
+  ->withToken($_SERVER['KUBE_API_TOKEN'])
+  ->withCaCertificate(__DIR__ . '/../../' . $_SERVER['KUBE_CA_CERT']);
 
 function getSid($server, $cid, $user, $pass) {
     $result=dbquery("SELECT `b_sid`,`b_sid_nonce` FROM `bots` WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");

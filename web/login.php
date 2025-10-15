@@ -4,7 +4,7 @@ switch (count($_POST)){
 	case 0:
 	break;
 	default:
-		$error;
+		$error = '';
 		$username=dbescape(trim($_POST['username']));
 		$passwort=$_POST['password'];
 		$result_user=dbquery("SELECT `u_id`,`u_pass`,`u_nick` FROM `users` WHERE `u_nick`='".$username."'");

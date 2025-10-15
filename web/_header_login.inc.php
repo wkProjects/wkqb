@@ -5,12 +5,12 @@ header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-
 header("Referrer-Policy: no-referrer");
 header("X-Content-Type-Options: nosniff");
 header("X-XSS-Protection: 1; mode=block");
-if ($_SESSION['login'] != true || empty($_SESSION['u_nick'])){
+if (!array_key_exists('login', $_SESSION) || !$_SESSION['login'] || empty($_SESSION['u_nick'])){
 	redirect("/start");
 }else{
 	$myID = $_SESSION['u_id'];
 	$myNick = dbescape($_SESSION['u_nick']);
-	$error;
+	$error = '';
 }
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">

@@ -40,7 +40,8 @@ switch (count($_POST)){
 			}
 		}
 		$newpass = (!empty($_POST['userpass'])) ? hashPassword($_POST['userpass']) : $ud['u_pass'];
-		$entry1=dbquery("UPDATE `users` SET `u_nick`='".dbescape($username_sql)."',`u_pass`='".$newpass."',`u_mail`='".dbescape($_POST['usermail'])."', `u_updatenote`='".dbescape($_POST['updatenote'])."' WHERE `u_id`='".$myID."'");
+        $_POST['updatenote'] = !empty($_POST['updatenote']) ? $_POST['updatenote'] : 0;
+ 		$entry1=dbquery("UPDATE `users` SET `u_nick`='".dbescape($username_sql)."',`u_pass`='".$newpass."',`u_mail`='".dbescape($_POST['usermail'])."', `u_updatenote`='".dbescape($_POST['updatenote'])."' WHERE `u_id`='".$myID."'");
 		$entry2=dbquery("UPDATE `user_bots` SET `u_name`='".dbescape($_POST['username'])."' WHERE `u_id`='".$myID."'");
 		if (!$entry1 || !$entry2){
 			$error.="<div class='note error'>Ein Datenbankfehler ist aufgetreten!</div>";

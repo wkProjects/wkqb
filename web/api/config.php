@@ -6,7 +6,7 @@ if (strlen($_GET['b_id']) != 10 || preg_match("/[^a-f0-9]/",$_GET['b_id'])){
 $result = dbquery("SELECT * FROM `bots` WHERE `b_id` = '".dbescape($_GET['b_id'])."'");
 $data = dbarray($result);
 
-$data = array_map("utf8_encode", $data);
+//$data = array_map("utf8_encode", $data);
 
 $config = [];
 

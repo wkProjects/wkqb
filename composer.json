@@ -1,6 +1,7 @@
 {
   "require": {
     "ext-mysqli": "*",
+    "ext-sodium": "*",
     "vlucas/phpdotenv": "^5.0",
     "renoki-co/php-k8s": "^3.0",
     "twig/twig": "^3.0",

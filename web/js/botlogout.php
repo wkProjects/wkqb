@@ -16,4 +16,3 @@ if ($logout === true){
 	echo 'false';
 	botLog($botdata["id"], "ERROR", "Admin-Panel", "Unbekannter Fehler beim Ausloggen");
 }
-?>

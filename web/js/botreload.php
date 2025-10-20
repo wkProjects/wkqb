@@ -15,4 +15,3 @@ if ($reload === true){
 }else{
 	echo 'false';
 }
-?>

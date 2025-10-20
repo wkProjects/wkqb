@@ -49,7 +49,7 @@ require("_header_nologin.inc.php");
 	<div id="right-content">
 		<h3>Login</h3>
 		<div class="part">
-            <div class="warn note">Achtung! Sollte dein Passwort Umlaute enthalten, musst du es einmal zurücksetzen.</div>
+            <div class="warning note">Achtung! Sollte dein Passwort Umlaute enthalten, musst du es einmal zurücksetzen.</div>
 			<?=$error;?>
 			<div style="width: 360px; padding: 5px;">
 				<form method="post" action="/login">

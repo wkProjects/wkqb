@@ -85,7 +85,7 @@ if ($botConfig['b_polltitles'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Umfragen für <?=$botdata["name"];?></h3>
+		<h3>Umfragen fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
@@ -129,10 +129,10 @@ if ($botConfig['b_polltitles'] != ""){
 				</form>
 			</div>
 			<p>Anleitung:</p>
-			<p>In das erste Textfeld gebt ihr den Titel der Umfrage ein, in das zweite, größere, Textfeld kommen die Antwortmöglichkeiten, wobei pro Zeile eine Antwortmöglichkeit eingegeben werden muss.</p>
-			<p style="font-weight:bold;color:#F00;">Achtung: Ändert ihr den Titel einer vorhandenen Umfrage, wird diese Umfrage GELÖSCHT! Dies dient einfach der Verhinderung der Manipulation von Ergebnissen.</p>
+			<p>In das erste Textfeld gebt ihr den Titel der Umfrage ein, in das zweite, grÃ¶ÃŸere, Textfeld kommen die AntwortmÃ¶glichkeiten, wobei pro Zeile eine AntwortmÃ¶glichkeit eingegeben werden muss.</p>
+			<p style="font-weight:bold;color:#F00;">Achtung: Ã„ndert ihr den Titel einer vorhandenen Umfrage, wird diese Umfrage GELÃ–SCHT! Dies dient einfach der Verhinderung der Manipulation von Ergebnissen.</p>
 			<p>Bei den vorhandenen Umfragen stehen im 3. Textfeld die Ergebnisse.</p>
-			<p>Im Chat müsst ihr den Befehl "<?=$botConfig["b_cmdsign"];?>umfrage" benutzen, alles weitere erklärt euch dann der Bot ;-)</p>
+			<p>Im Chat mÃ¼sst ihr den Befehl "<?=$botConfig["b_cmdsign"];?>umfrage" benutzen, alles weitere erklÃ¤rt euch dann der Bot ;-)</p>
 		</div>
 	</div>
 	<div class="clear">&nbsp;</div>

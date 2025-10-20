@@ -29,7 +29,7 @@ switch (count($_POST)){
 			}
 		}else{
 			if(empty($_POST['chatserver']) || empty($_POST['chatname']) || empty($_POST['passwort']) || empty($_POST['botname'])){
-				$error.="<div class='note error'>Es wurden nicht alle Felder ausgefüllt!</div>";
+				$error.="<div class='note error'>Es wurden nicht alle Felder ausgefÃ¼llt!</div>";
 				break;
 			}
 			$lp=file_get_contents("https://server".$_POST['chatserver'].".webkicks.de/".str_replace("/","",strtolower($_POST['chatname'])));
@@ -80,29 +80,29 @@ switch (count($_POST)){
 		<h3>Start</h3>
 		<div class="navi">
 			<ul id="sidebar">
-				<li><a href="/admin/addbot">Bot hinzufügen</a></li>
+				<li><a href="/admin/addbot">Bot hinzufÃ¼gen</a></li>
 				<li><a href="/changedata">Meine Daten</a></li>
 				<li><a href="/logout">Logout</a></li>
 				<li class="spacer"></li>
-				<li><a href="/delete">Account löschen</a></li>
+				<li><a href="/delete">Account lÃ¶schen</a></li>
 			</ul>
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Bot hinzufügen</h3>
+		<h3>Bot hinzufÃ¼gen</h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/addbot">
 					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn du die ID des Bots hast, gibst du sie einfach hier ein. Die anderen Angaben sind dann überflüssig!&lt;/p&gt;&lt;p&gt;Solltest keine ID bekannt sein, füllst du einfach nur die anderen Felder aus!&lt;/p&gt;');">
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn du die ID des Bots hast, gibst du sie einfach hier ein. Die anderen Angaben sind dann Ã¼berflÃ¼ssig!&lt;/p&gt;&lt;p&gt;Solltest keine ID bekannt sein, fÃ¼llst du einfach nur die anderen Felder aus!&lt;/p&gt;');">
 						<label for="botid">Bot-ID:</label><span class="formw"><input class="formfield" type="text" name="botid" id="botid" value="" /></span>
 					</div>
 					<hr />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wie ist die Chat-URL?&lt;/p&gt;');">
 						<label for="chatserver">Chat-URL:</label><span class="formw"><select id="chatserver" name="chatserver"><option value="1">server1</option><option value="2">server2</option><option value="3">server3</option><option value="4">server4</option></select>.webkicks.de/<input class="sformfield" type="text" name="chatname" id="chatname" value="" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wie heißt der Bot?&lt;/p&gt;');">
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wie heiÃŸt der Bot?&lt;/p&gt;');">
 						<label for="botname">Bot-Name:</label><span class="formw"><input class="formfield" type="text" name="botname" id="botname" value="" /></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Welches Passwort hat der Bot im Chat?&lt;/p&gt;');">
@@ -121,7 +121,7 @@ switch (count($_POST)){
 	<div id="right-sidebar">
 		<h3 class="headline">Info</h3>
 		<div class="part" id="infobox">
-			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
+			<p>Fahre mit der Maus Ã¼ber die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
 		</div>         
 	</div>
 	<div class="clear">&nbsp;</div>

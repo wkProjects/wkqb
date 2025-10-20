@@ -32,7 +32,7 @@ class Webkicks{
                 $this->modes[] = "fgc";  //file_get_contents() kann benutzt werden
             }
         }
-        if (count($this->modes)===0){die("Leider kannst du die API nicht benutzen! Bitte frage bei deinem Hoster nach, ob er für dich allow_url_fopen auf On setzen kann oder ob er die Funktion fsockopen freigibt :-)");}
+        if (count($this->modes)===0){die("Leider kannst du die API nicht benutzen! Bitte frage bei deinem Hoster nach, ob er fÃ¼r dich allow_url_fopen auf On setzen kann oder ob er die Funktion fsockopen freigibt :-)");}
     }
         
     function getcontents($url){
@@ -481,7 +481,7 @@ class Webkicks{
         return $this->Online[$raumn];
     }
     
-    //Prüft, ob der Chat erreichbar ist (d.h. ob man sich einloggen kann)
+    //PrÃ¼ft, ob der Chat erreichbar ist (d.h. ob man sich einloggen kann)
     function chatStatus(){
         if (isset($this->Login)){
             return $this->Login;

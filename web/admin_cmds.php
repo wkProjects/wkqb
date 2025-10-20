@@ -71,7 +71,7 @@ if ($botConfig['b_owncmds'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Eigene Befehle f¸r <?=$botdata["name"];?></h3>
+		<h3>Eigene Befehle f√ºr <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
@@ -92,7 +92,7 @@ if ($botConfig['b_owncmds'] != ""){
 								$selected6 = ($cmdarray[$i][3] == 2)?'selected="selected"':'';
 								$selected7 = ($cmdarray[$i][3] == 3)?'selected="selected"':'';
 								$selected8 = ($cmdarray[$i][3] == 4)?'selected="selected"':'';
-								echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="cmdname[]" value="'.htmlentities($scmd[0]).'" /> <input class="formfield" type="text" name="cmdout[]" value="'.htmlentities($scmd[1],ENT_COMPAT | ENT_HTML401,"ISO-8859-1").'" /> <select name="cmdfluest[]"><option value="0" '.$selected1.'>Keine Aktion beim Fl&uuml;stern</option><option value="1" '.$selected2.'>Kann nur gefl&uuml;stert werden</option><option value="2" '.$selected3.'>Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0" '.$selected4.'>Gast</option><option value="1" '.$selected5.'>Registriert</option><option value="2" '.$selected6.'>Mod</option><option value="3" '.$selected7.'>Admin</option><option value="4" '.$selected8.'>Master</option></select></span></div>';
+								echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="cmdname[]" value="'.htmlentities($scmd[0]).'" /> <input class="formfield" type="text" name="cmdout[]" value="'.htmlentities($scmd[1],ENT_COMPAT | ENT_HTML401,"UTF-8").'" /> <select name="cmdfluest[]"><option value="0" '.$selected1.'>Keine Aktion beim Fl&uuml;stern</option><option value="1" '.$selected2.'>Kann nur gefl&uuml;stert werden</option><option value="2" '.$selected3.'>Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0" '.$selected4.'>Gast</option><option value="1" '.$selected5.'>Registriert</option><option value="2" '.$selected6.'>Mod</option><option value="3" '.$selected7.'>Admin</option><option value="4" '.$selected8.'>Master</option></select></span></div>';
 								$i++;
 							}
 						}
@@ -109,13 +109,13 @@ if ($botConfig['b_owncmds'] != ""){
 				<li>%USER% (Der Nutzer, der den Befehl gesendet hat)</li>
 				<li>%TIME% (Der Zeitstempel, zu dem der Befehl gesendet wurde (z.B. 15:24)</li>
 				<li>%RANDOM% (Eine Zufallszahl zwischen 0 und 1)</li>
-				<li>%PARAM% (alles, was nach dem Befehl gesendet wurde, bei !image http://URL w&auml;re es http://URL, bei !test 1 3 4 w‰re es 1 3 4)</li>
+				<li>%PARAM% (alles, was nach dem Befehl gesendet wurde, bei !image http://URL w&auml;re es http://URL, bei !test 1 3 4 w√§re es 1 3 4)</li>
 				<li>%NEW% (Jedes %NEW% entspricht einer neuen Chatzeile! Bei Bli%NEW%Bla%NEW%Blubb sendet der Bot also 3 Texte ab, einmal Bli, einmal Bla und einmal Blubb)</li>
 			</ul>
 			<p>Die letzten beiden Felder sollten selbsterkl&auml;rend sein!</p>
 			<p>Um einen Befehl zu l&ouml;schen, l&ouml;scht einfach dessen Namen oder die Ausgabe ;-)</p>
 			<p>HTML ist unbeschr&auml;nkt nutzbar, seid also vorsichtig, wem ihr welche Befehle freigebt!</p>
-			<p>Auﬂerdem sind zuf‰llige Reaktionen mˆglich! Dazu werden die Texte, zwischen denen der Bot w‰hlen soll, in einen Block geschrieben und mit der Variable %OR% getrennt:<br />
+			<p>Au√üerdem sind zuf√§llige Reaktionen m√∂glich! Dazu werden die Texte, zwischen denen der Bot w√§hlen soll, in einen Block geschrieben und mit der Variable %OR% getrennt:<br />
 			<code><span style="color:#F00;">R{</span>Text1<span style="color:#F00;">%OR%</span>Text2<span style="color:#F00;">}/R</span></code>
 		</div>
 	</div>

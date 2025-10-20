@@ -52,7 +52,7 @@ switch (count($_POST)){
 		<?=$error;?>
 			<form method="post" action="/admin/removebot/<?=$_GET['id'];?>">
 				<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
-				<input type="submit" name="submit" value="Ja, ich möchte den Bot abgeben" />
+				<input type="submit" name="submit" value="Ja, ich mÃ¶chte den Bot abgeben" />
 			</form>
 		</div>          
 	</div>

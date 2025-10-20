@@ -73,7 +73,7 @@ switch (count($_POST)){
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Allgemeine Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Allgemeine Einstellungen fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
@@ -82,7 +82,7 @@ switch (count($_POST)){
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn du hier einen Haken setzt, wird der Bot automatisch gestartet, wenn er einmal ausgeloggt ist.&lt;/p&gt;');">
 						<label for="autostart">Autostart:</label><span class="formw"><input type="checkbox" name="autostart" id="autostart" value="1" <?=($botConfig['b_autostart'])?'checked="checked" ':""?>/> Aktiv</span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Hier kannst du bestimmen, wie sich der Bot Gästen gegenüber verhalten soll.&lt;/p&gt;');">
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Hier kannst du bestimmen, wie sich der Bot GÃ¤sten gegenÃ¼ber verhalten soll.&lt;/p&gt;');">
 						<label for="guestmode">Gastmodus:</label><span class="formw"><select class="formfield" name="guestmode" id="guestmode"><option value="0" <?=($botConfig['b_guestmode'] == 0)?'selected="selected"':"" ?>>Ignorieren</option><option value="1" <?=($botConfig['b_guestmode'] == 1)?'selected="selected"':"" ?>>Nur begr&uuml;&szlig;en</option><option value="2" <?=($botConfig['b_guestmode'] == 2)?'selected="selected"':"" ?>>Wie registrierte</option></select></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Hier kannst du bestimmen, welchen Level ein User haben muss, um Spiele zu starten.&lt;/p&gt;');">
@@ -110,7 +110,7 @@ switch (count($_POST)){
 	<div id="right-sidebar">
 		<h3 class="headline">Info</h3>
 		<div class="part" id="infobox">
-			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
+			<p>Fahre mit der Maus Ã¼ber die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
 		</div> 
 	</div>
 	<div class="clear">&nbsp;</div>

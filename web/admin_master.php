@@ -48,7 +48,7 @@ switch (count($_POST)){
 		if (!empty($_POST['newmaster'])){
 			$user=dbquery("SELECT `u_id` FROM `users` WHERE `u_nick`='".dbescape($_POST['newmaster'])."'");
 			if (dbrows($user)!=1){
-				$error.='<div class="error note">Der Nick des neuen Masters ist ungültig!</div>';
+				$error.='<div class="error note">Der Nick des neuen Masters ist ungÃ¼ltig!</div>';
 			}else{
 				$d=dbarray($user);
 				$manager=dbquery("SELECT `u_id` FROM `user_bots` WHERE `b_id`='".$botdata["id"]."' AND `u_id`='{$d['u_id']}'");
@@ -64,7 +64,7 @@ switch (count($_POST)){
 		}
 		if ($_POST['delbot']==1){
 			if (isBotRunning($botdata["id"])){
-				$error.='<div class="error note">Der Bot kann nicht gelöscht werden, solange er eingeloggt ist!</div>';
+				$error.='<div class="error note">Der Bot kann nicht gelÃ¶scht werden, solange er eingeloggt ist!</div>';
 			}else{
 				$delete1=dbquery("DELETE FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
 				$delete2=dbquery("DELETE FROM `user_bots` WHERE `b_id`='".$botdata["id"]."'");
@@ -106,7 +106,7 @@ while ($mdata = dbarray($managers)){
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Master-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Master-Einstellungen fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="note">Die Bot-ID ist <?=$botdata["id"];?></div>
@@ -128,14 +128,14 @@ while ($mdata = dbarray($managers)){
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot eine neue ID bekommen?&lt;/p&gt;');">
 						<label for="newid">Neue ID erzeugen:</label><span class="formw"><input type="checkbox" name="newid" id="newid" value="1" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Hierdurch wird der Bot samt allen Einstellungen aus unserer Datenbank gelöscht! Dies lässt sich nicht rückgängig machen.&lt;/p&gt;');">
-						<label for="delbot">Bot löschen:</label><span class="formw"><input type="checkbox" name="delbot" id="delbot" value="1" /></span>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Hierdurch wird der Bot samt allen Einstellungen aus unserer Datenbank gelÃ¶scht! Dies lÃ¤sst sich nicht rÃ¼ckgÃ¤ngig machen.&lt;/p&gt;');">
+						<label for="delbot">Bot lÃ¶schen:</label><span class="formw"><input type="checkbox" name="delbot" id="delbot" value="1" /></span>
 					</div>
 					<?php
 					if (isset($users) && count($users) > 0){
-						echo '<br /><fieldset><legend onmouseover="showInfo(\'&lt;p&gt;Wenn du bei einem Verwalter einen Haken setzt, entfernst du ihn aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">Verwalter</legend>';
+						echo '<br /><fieldset><legend onmouseover="showInfo(\'&lt;p&gt;Wenn du bei einem Verwalter einen Haken setzt, entfernst du ihn aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot Ã¼ber die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">Verwalter</legend>';
 						foreach ($users as $manager){
-							echo '<div class="row" onmouseover="showInfo(\'&lt;p&gt;Wenn du diesen Haken setzt, entfernst du &quot;'.$manager[0].'&quot; aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">';
+							echo '<div class="row" onmouseover="showInfo(\'&lt;p&gt;Wenn du diesen Haken setzt, entfernst du &quot;'.$manager[0].'&quot; aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot Ã¼ber die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">';
 							echo '<label for="manager_'.$manager[0].'">'.$manager[0].' ('.(($manager[1]=="id")?"ID":"Bot-Daten").'):</label><span class="formw"><input type="checkbox" name="managers[]" id="manager_'.$manager[0].'" value="'.$manager[0].'" /></span>';
 							echo '</div>';
 						}
@@ -156,7 +156,7 @@ while ($mdata = dbarray($managers)){
 	<div id="right-sidebar">
 		<h3 class="headline">Info</h3>
 		<div class="part" id="infobox">
-			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
+			<p>Fahre mit der Maus Ã¼ber die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
 		</div>
 	</div>
 	<div class="clear">&nbsp;</div>

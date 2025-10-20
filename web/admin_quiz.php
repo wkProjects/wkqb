@@ -26,7 +26,7 @@ switch (count($_POST)){
 				$newquestions = str_replace("\n","%SEP%",$_POST["quizquestions"][$key]);
 				$newanswers = str_replace("\n","%SEP%",$_POST["quizanswers"][$key]);
 				if (count(explode("%SEP%",$newquestions)) != count(explode("%SEP%",$newanswers))){
-					$error.='<div class="warning note">Die Anzahl von Fragen und Antworten stimmt im Quiz "'.$_POST["quiztitles"][$key].'" nicht überein!</div>';
+					$error.='<div class="warning note">Die Anzahl von Fragen und Antworten stimmt im Quiz "'.$_POST["quiztitles"][$key].'" nicht Ã¼berein!</div>';
 				}else{
 					$newquiztitles[]=$_POST["quiztitles"][$key];
 					$newquizquestions[]=str_replace(array("\r\n", "\r", "\n", "\t"),"%SEP%",$_POST["quizquestions"][$key]);
@@ -72,7 +72,7 @@ if ($botConfig['b_quiztitles'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Quiz-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Quiz-Einstellungen fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
@@ -95,7 +95,7 @@ if ($botConfig['b_quiztitles'] != ""){
 						}
 					?>
 					<hr />
-					<label for="quizshow">Lösungsanzeige:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_quizshow'])?"checked='checked'":""?> name="quizshow" id="quizshow" /></span><br />
+					<label for="quizshow">LÃ¶sungsanzeige:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_quizshow'])?"checked='checked'":""?> name="quizshow" id="quizshow" /></span><br />
 					<input type="submit" size="25" name="submit" id="submit" value="Absenden" />
 					<div class="spacer">
 						&nbsp;
@@ -103,12 +103,12 @@ if ($botConfig['b_quiztitles'] != ""){
 				</form>
 			</div>
 			<p>Anleitung:</p>
-			<p>Gebt ins erste Feld den Titel des Quizzes ein, in das zweite, größere, Textfeld gehören die Fragen, wobei jede Frage in eine eigene Zeile gehört. Die Antworten kommen ins dritte Textfeld, auch hier eine Antwort pro Zeile.</p>
+			<p>Gebt ins erste Feld den Titel des Quizzes ein, in das zweite, grÃ¶ÃŸere, Textfeld gehÃ¶ren die Fragen, wobei jede Frage in eine eigene Zeile gehÃ¶rt. Die Antworten kommen ins dritte Textfeld, auch hier eine Antwort pro Zeile.</p>
 			<p>Die Liste aller Quizze bekommt ihr, indem ihr "<?=$botConfig["b_cmdsign"];?>quiz" im Chat absendet.</p>
-			<p>Wenn ihr dann ein Quiz startet, stellt der Bot die Fragen in zufälliger Reihenfolge, jedoch maximal 15 Fragen.</p>
-			<p>Die Quiz-Antworten könnt ihr einfach so in den Chat senden, es wird KEIN Befehl benötigt!</p>
+			<p>Wenn ihr dann ein Quiz startet, stellt der Bot die Fragen in zufÃ¤lliger Reihenfolge, jedoch maximal 15 Fragen.</p>
+			<p>Die Quiz-Antworten kÃ¶nnt ihr einfach so in den Chat senden, es wird KEIN Befehl benÃ¶tigt!</p>
 			<p>Jede richtige Antwort bringt 2 Punkte, derjenige, der die meisten Punkte in einem Quiz gesammelt hat, bekommt obendrein 10 Extrapunkte! Bei Gleichstand bekommt derjenige, der zuletzt eine Frage richtig beantwortet hat, die Extrapunkte.</p>
-			<p>Um ein Quiz zu löschen, müsst ihr einfach dessen Titel-Feld leer absenden!</p>
+			<p>Um ein Quiz zu lÃ¶schen, mÃ¼sst ihr einfach dessen Titel-Feld leer absenden!</p>
 		</div>
 	</div>
 	<div class="clear">&nbsp;</div>

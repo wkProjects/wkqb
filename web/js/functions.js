@@ -13,7 +13,7 @@ function botlogin(id){
 				output='<img src="style/error.png" /> Der Bot l&auml;uft doch schon!';
 				$("bot"+id).style.color="#090";
 			}else if (r == "wrongdata"){
-				output='<img src="style/error.png" /> Der Bot konnte nicht eingeloggt werden (Nicht freigeschaltet, gekickt o.ä.)';
+				output='<img src="style/error.png" /> Der Bot konnte nicht eingeloggt werden (Nicht freigeschaltet, gekickt o.Ã¤.)';
 			}else if (r == "true"){
 				output='<img src="style/success.png" /> Der Bot wird gleich im Chat sein!';
 				$("bot"+id).style.color="#090";

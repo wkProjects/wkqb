@@ -37,7 +37,7 @@ switch (count($_POST)){
 			$error.="<div class='error note'>Ein Fehler ist aufgetreten, bitte wende dich an den Support!</div>";
 			break;
 		}
-		$update=dbquery("UPDATE `bots` SET `b_kireg`='".dbescape(trim(html_entity_decode(implode("\n",$newkireg),ENT_QUOTES,"ISO-8859-1")))."',`b_kiout`='".dbescape(trim(html_entity_decode(implode("\n",$newkiout),ENT_QUOTES,"ISO-8859-1")))."',`b_kimode`='".dbescape(trim(html_entity_decode(implode("\n",$newkimode),ENT_QUOTES)))."',`b_kibname`='".dbescape(trim(html_entity_decode(implode("\n",$newkibname),ENT_QUOTES)))."',`b_kigmode`='".dbescape(trim(html_entity_decode(implode("\n",$newkigmode),ENT_QUOTES)))."',`b_kifluest`='".dbescape($_POST['kifluest'])."' WHERE `b_id`='".$botdata["id"]."'");
+		$update=dbquery("UPDATE `bots` SET `b_kireg`='".dbescape(trim(html_entity_decode(implode("\n",$newkireg),ENT_QUOTES,"UTF-8")))."',`b_kiout`='".dbescape(trim(html_entity_decode(implode("\n",$newkiout),ENT_QUOTES,"UTF-8")))."',`b_kimode`='".dbescape(trim(html_entity_decode(implode("\n",$newkimode),ENT_QUOTES)))."',`b_kibname`='".dbescape(trim(html_entity_decode(implode("\n",$newkibname),ENT_QUOTES)))."',`b_kigmode`='".dbescape(trim(html_entity_decode(implode("\n",$newkigmode),ENT_QUOTES)))."',`b_kifluest`='".dbescape($_POST['kifluest'])."' WHERE `b_id`='".$botdata["id"]."'");
 		if ($update){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 			break;
@@ -77,19 +77,19 @@ if ($botConfig['b_kireg'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>KI-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>KI-Einstellungen fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/ki/<?=$_GET['id'];?>">
 					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
-                    <div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot auch auf geflüsterte KI reagieren?&lt;/p&gt;');">
-                        <label for="kifluest">Flüster-Reaktion:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_kifluest'])?'checked="checked" ':""?> name="kifluest" id="kifluest" /></span>
+                    <div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot auch auf geflÃ¼sterte KI reagieren?&lt;/p&gt;');">
+                        <label for="kifluest">FlÃ¼ster-Reaktion:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_kifluest'])?'checked="checked" ':""?> name="kifluest" id="kifluest" /></span>
                     </div>
                     <fieldset>
-                        <legend>KI-Einträge</legend>
+                        <legend>KI-EintrÃ¤ge</legend>
                         <div class="row">
-                            <span class="formw"><input class="formfield" type="text" name="kireg[]" /> <input class="formfield" type="text" name="kiout[]" /> <select name='kimode[]'><option value="0">Normal</option><option value="1">RegExp</option></select> <select name='kibname[]'><option value="0">Der Botname muss nicht vorkommen</option><option value="1">Der Botname muss vorkommen</option></select> <select name='kigmode[]'><option value="0">Keine Reaktion bei Gästen</option><option value="1">Reaktion bei Gästen</option></select></span>
+                            <span class="formw"><input class="formfield" type="text" name="kireg[]" /> <input class="formfield" type="text" name="kiout[]" /> <select name='kimode[]'><option value="0">Normal</option><option value="1">RegExp</option></select> <select name='kibname[]'><option value="0">Der Botname muss nicht vorkommen</option><option value="1">Der Botname muss vorkommen</option></select> <select name='kigmode[]'><option value="0">Keine Reaktion bei GÃ¤sten</option><option value="1">Reaktion bei GÃ¤sten</option></select></span>
                         </div>
                         <?php
                             $i=0;
@@ -101,7 +101,7 @@ if ($botConfig['b_kireg'] != ""){
                                     $selected4 = ($kientry[3]==1)?'selected="selected"':'';
                                     $selected5 = ($kientry[4]==0)?'selected="selected"':'';
                                     $selected6 = ($kientry[4]==1)?'selected="selected"':'';
-                                    echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="kireg[]" value="'.htmlentities($kientry[0],ENT_COMPAT | ENT_HTML401,"ISO-8859-1").'" /> <input class="formfield" type="text" name="kiout[]" value="'.htmlentities($kientry[1],ENT_COMPAT | ENT_HTML401,"ISO-8859-1").'" /> <select name="kimode[]"><option value="0" '.$selected1.'>Normal</option><option value="1" '.$selected2.'>RegExp</option></select> <select name="kibname[]"><option value="0" '.$selected3.'>Der Botname muss nicht vorkommen</option><option value="1" '.$selected4.'>Der Botname muss vorkommen</option></select> <select name="kigmode[]"><option value="0" '.$selected5.'>Keine Reaktion bei Gästen</option><option value="1" '.$selected6.'>Reaktion bei Gästen</option></select></span></div>';
+                                    echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="kireg[]" value="'.htmlentities($kientry[0],ENT_COMPAT | ENT_HTML401,"UTF-8").'" /> <input class="formfield" type="text" name="kiout[]" value="'.htmlentities($kientry[1],ENT_COMPAT | ENT_HTML401,"UTF-8").'" /> <select name="kimode[]"><option value="0" '.$selected1.'>Normal</option><option value="1" '.$selected2.'>RegExp</option></select> <select name="kibname[]"><option value="0" '.$selected3.'>Der Botname muss nicht vorkommen</option><option value="1" '.$selected4.'>Der Botname muss vorkommen</option></select> <select name="kigmode[]"><option value="0" '.$selected5.'>Keine Reaktion bei GÃ¤sten</option><option value="1" '.$selected6.'>Reaktion bei GÃ¤sten</option></select></span></div>';
                                     $i++;
                                 }
                             }
@@ -114,19 +114,19 @@ if ($botConfig['b_kireg'] != ""){
 				</form>
 			</div>
 			<p>Anleitung:</p>
-			<p>Gebt ins erste Feld den Suchtext ein. Ins zweite Feld kommt die Reaktion des Bots! Das dritte Feld bestimmt, wie der Suchtext verarbeitet wird. <u>Der Modus RegExp ist für Einsteiger <b>NICHT</b> empfohlen!</u> Sollte im vierten Feld ein "Ja" ausgewählt werden, muss der Botname in dem Satz vorkommen, in dem der jeweilige Suchtext ebenfalls vorkommt.</p>
-			<p>Im fünften Feld legt ihr fest, ob dieser KI-Eintrag auch für Gäste gelten soll (unabhängig von der Allgemeinen Einstellung "Gastmodus").</p>
-			<p>Ein Beispiel hierzu: Wer im ersten Feld "hi" hineinschreibt, im zweiten "Hallo %USER%!", beim Modus "Normal" auswählt und angibt, dass der Botname im Suchtext vorkommen muss, wird folgendes feststellen: Bei einem simplen "hi" geschieht nichts, ein "hi BOTNAME" oder "BOTNAME hi" löst die Reaktion aus, nicht jedoch ein "hiBOTNAME" ohne Leerzeichen! Satzzeichen hinter oder vor dem Botnamen werden ignoriert, "BOTNAME, hi" funktioniert also, "BOT,NAME hi" nicht.</p>
+			<p>Gebt ins erste Feld den Suchtext ein. Ins zweite Feld kommt die Reaktion des Bots! Das dritte Feld bestimmt, wie der Suchtext verarbeitet wird. <u>Der Modus RegExp ist fÃ¼r Einsteiger <b>NICHT</b> empfohlen!</u> Sollte im vierten Feld ein "Ja" ausgewÃ¤hlt werden, muss der Botname in dem Satz vorkommen, in dem der jeweilige Suchtext ebenfalls vorkommt.</p>
+			<p>Im fÃ¼nften Feld legt ihr fest, ob dieser KI-Eintrag auch fÃ¼r GÃ¤ste gelten soll (unabhÃ¤ngig von der Allgemeinen Einstellung "Gastmodus").</p>
+			<p>Ein Beispiel hierzu: Wer im ersten Feld "hi" hineinschreibt, im zweiten "Hallo %USER%!", beim Modus "Normal" auswÃ¤hlt und angibt, dass der Botname im Suchtext vorkommen muss, wird folgendes feststellen: Bei einem simplen "hi" geschieht nichts, ein "hi BOTNAME" oder "BOTNAME hi" lÃ¶st die Reaktion aus, nicht jedoch ein "hiBOTNAME" ohne Leerzeichen! Satzzeichen hinter oder vor dem Botnamen werden ignoriert, "BOTNAME, hi" funktioniert also, "BOT,NAME hi" nicht.</p>
 			<p>Im normalen Modus muss der Suchtext EXAKT vorkommen! Beim Suchtext "Bot" wird also nicht auf "Botschafter" reagiert.</p>
-			<p>Im Modus RegExp können reguläre Ausdrücke benutzt werden! Die gematchten Gruppen können rechts mit $1, $2 etc. ausgegeben werden! So lässt sich beispielsweise bei einem moderierten Chat eine Linkerkennung einbauen, die den entsprechenden Satz ausblendet ;-)</p>
-			<p>Zudem können folgende Platzhalter benutzt werden:</p>
+			<p>Im Modus RegExp kÃ¶nnen regulÃ¤re AusdrÃ¼cke benutzt werden! Die gematchten Gruppen kÃ¶nnen rechts mit $1, $2 etc. ausgegeben werden! So lÃ¤sst sich beispielsweise bei einem moderierten Chat eine Linkerkennung einbauen, die den entsprechenden Satz ausblendet ;-)</p>
+			<p>Zudem kÃ¶nnen folgende Platzhalter benutzt werden:</p>
 			<ul><li>%USER% (Der Nutzer, der den Befehl gesendet hat)</li>
 			<li>%TIME% (Der Zeitstempel, zu dem der Befehl gesendet wurde (z.B. 15:24)</li>
 			<li>%RANDOM% (Eine Zufallszahl zwischen 0 und 1)</li>
 			<li>%SATZ% (die komplette Chat-Nachricht)</li>
 			<li>%NEW% (Jedes %NEW% entspricht einer neuen Chatzeile! Bei Bli%NEW%Bla%NEW%Blubb sendet der Bot also 3 Texte ab, einmal Bli, einmal Bla und einmal Blubb)</li>
 			</ul>
-			<p>Außerdem sind zufällige Reaktionen möglich! Dazu werden die Texte, zwischen denen der Bot wählen soll, in einen Block geschrieben und mit der Variable %OR% getrennt:<br />
+			<p>AuÃŸerdem sind zufÃ¤llige Reaktionen mÃ¶glich! Dazu werden die Texte, zwischen denen der Bot wÃ¤hlen soll, in einen Block geschrieben und mit der Variable %OR% getrennt:<br />
 			<code><span style="color:#F00;">R{</span>Text1<span style="color:#F00;">%OR%</span>Text2<span style="color:#F00;">}/R</span></code>
 		</div>
 	</div>

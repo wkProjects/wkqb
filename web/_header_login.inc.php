@@ -17,7 +17,7 @@ if (!array_key_exists('login', $_SESSION) || !$_SESSION['login'] || empty($_SESS
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="de" lang="de">
 	<head>
 		<title>wkQuoteBot | wkqb.de</title>
-		<meta http-equiv="content-type" content="text/html; charset=ISO-8859-1" />
+		<meta http-equiv="content-type" content="text/html" />
 		<meta name="description" content="" />
 		<meta name="author" content="" />
 		<meta name="keywords" content="" />

@@ -25,9 +25,9 @@ switch (count($_POST)){
 			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
 			break;
 		}
-		$betreff = "Dein neues Passwort für wkQuoteBot";
-		$nachricht = "Du hast f�r den wkQB-Dienst ein neues Passwort angefordert. Dieses lautet \n\n\"$newpass\".\n\nMit diesem kannst du dich nun einloggen.";
-		$headers = "From: passwort@wkqb.de\r\nContent-Type: text/plain; charset=ISO-8859-1;";
+		$betreff = "Dein neues Passwort fÃ¼r wkQuoteBot";
+		$nachricht = "Du hast für den wkQB-Dienst ein neues Passwort angefordert. Dieses lautet \n\n\"$newpass\".\n\nMit diesem kannst du dich nun einloggen.";
+		$headers = "From: passwort@wkqb.de\r\nContent-Type: text/plain; charset=UTF-8;";
 		$sent=sendMail($data_pw['u_mail'], $betreff, $nachricht);
 		if (!$sent){
 			$error.='<div class="note error">Beim Mailversand ist ein Fehler aufgetreten. Wende dich an den Support.</div>';

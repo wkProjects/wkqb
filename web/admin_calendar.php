@@ -68,7 +68,7 @@ if ($botConfig['b_tactiontexts'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Kalender für <?=$botdata["name"];?></h3>
+		<h3>Kalender fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
@@ -92,22 +92,22 @@ if ($botConfig['b_tactiontexts'] != ""){
 				</form>
 			</div>
 			<p>Anleitung:</p>
-			<p>Dieses Feature folgt der crontab-Syntax, was euch maximale Flexibilität bei gleichzeitig sehr einfacher Konfiguration ermöglicht!</p>
-			<p>Im folgenden bekommt ihr eine Liste, was in welches Feld gehört:</p>
+			<p>Dieses Feature folgt der crontab-Syntax, was euch maximale FlexibilitÃ¤t bei gleichzeitig sehr einfacher Konfiguration ermÃ¶glicht!</p>
+			<p>Im folgenden bekommt ihr eine Liste, was in welches Feld gehÃ¶rt:</p>
 			<ol>
-				<li>Die Minuten. Zu welchen Minuten soll die Aktion erfolgen? Möglich sind: * (jede Minute), eine Zahl zwischen 0 und 59, Komma-getrennte Listen wie 0,15,30,45 (das kennt ihr ja von den Zitaten) oder Bereiche wie 0-10,30-40. Ungültige Zeichen werden automatisch entfernt!</li>
-				<li>Die Stunden. In welchen Stunden soll die Aktion erfolgen? Möglich sind: * (jede Stunde), eine Zahl zwischen 0 und 23, Komma-getrennte Listen wie 0,10,14 (das kennt ihr ja von den Zitaten) oder Bereiche wie 8-10,12-18. Ungültige Zeichen werden automatisch entfernt!</li>
-				<li>Der Tag. An welchen Tagen soll die Aktion erfolgen? Mögliche Werte: * (Jeden Tag), eine Zahl zwischen 1 und 31, Komma-getrennte Listen wie 0,10,14 oder Bereiche wie 8-10,12-18. Ungültige Zeichen werden automatisch entfernt!</li>
-				<li>Der Monat. In welchen Monaten soll die Aktion erfolgen? Hier sind folgende Werte möglich: * (Jeden Monat), eine Zahl zwischen 1 und 12, Komma-getrennte Listen wie 2,4,6,8,10,12 oder Bereiche wie 1-3,4-6,12. Ungültige Zeichen werden automatisch entfernt!</li>
-				<li>Der Wochentag. Mögliche Werte sind auch hier wieder der * (Jeder Wochentag), eine Zahl zwischen 0 und 7 (0 und 7 bezeichnen den Sonntag, sind also beliebig austauschbar!), Komma-getrennte Listen wie 0,6 o. 6,7 (beides betrifft das Wochenende) oder Bereiche wie 1-5 (Montags bis Freitags). Ungültige Zeichen werden automatisch entfernt!</li>
-				<li>Das Jahr. Hier ist meistens ein * die richtige Einstellung, ansonsten sind hier nur vierstellige Jahreszahlen möglich!</li>
+				<li>Die Minuten. Zu welchen Minuten soll die Aktion erfolgen? MÃ¶glich sind: * (jede Minute), eine Zahl zwischen 0 und 59, Komma-getrennte Listen wie 0,15,30,45 (das kennt ihr ja von den Zitaten) oder Bereiche wie 0-10,30-40. UngÃ¼ltige Zeichen werden automatisch entfernt!</li>
+				<li>Die Stunden. In welchen Stunden soll die Aktion erfolgen? MÃ¶glich sind: * (jede Stunde), eine Zahl zwischen 0 und 23, Komma-getrennte Listen wie 0,10,14 (das kennt ihr ja von den Zitaten) oder Bereiche wie 8-10,12-18. UngÃ¼ltige Zeichen werden automatisch entfernt!</li>
+				<li>Der Tag. An welchen Tagen soll die Aktion erfolgen? MÃ¶gliche Werte: * (Jeden Tag), eine Zahl zwischen 1 und 31, Komma-getrennte Listen wie 0,10,14 oder Bereiche wie 8-10,12-18. UngÃ¼ltige Zeichen werden automatisch entfernt!</li>
+				<li>Der Monat. In welchen Monaten soll die Aktion erfolgen? Hier sind folgende Werte mÃ¶glich: * (Jeden Monat), eine Zahl zwischen 1 und 12, Komma-getrennte Listen wie 2,4,6,8,10,12 oder Bereiche wie 1-3,4-6,12. UngÃ¼ltige Zeichen werden automatisch entfernt!</li>
+				<li>Der Wochentag. MÃ¶gliche Werte sind auch hier wieder der * (Jeder Wochentag), eine Zahl zwischen 0 und 7 (0 und 7 bezeichnen den Sonntag, sind also beliebig austauschbar!), Komma-getrennte Listen wie 0,6 o. 6,7 (beides betrifft das Wochenende) oder Bereiche wie 1-5 (Montags bis Freitags). UngÃ¼ltige Zeichen werden automatisch entfernt!</li>
+				<li>Das Jahr. Hier ist meistens ein * die richtige Einstellung, ansonsten sind hier nur vierstellige Jahreszahlen mÃ¶glich!</li>
 				<li>Die Nachricht. Gebt hier ein, was der Bot senden soll!</li>
 			</ol>
 			<p>Als Platzhalter kann %TIME% benutzt werden, was durch die aktuelle Chat-Uhrzeit ersetzt wird.</p>
 			<p>Und nun ein paar Beispiele:</p>
-			<p>Ein Chatter hat am 03.09. Geburtstag, was der Bot an diesem Datum zu jeder vollen Stunde verkünden soll. In die Felder gehört dann (ein Feld ist durch [] umschlossen): <code>[0][*][3][9][*][*][Alles Gute zum Geburtstag, USERNAME]</code></p>
-			<p>Jeden Sonntag um 15 Uhr soll der Bot zum Kaffee rufen. In die Felder gehört dann (ein Feld ist durch [] umschlossen): <code>[0][15][*][*][7][*][Zeit für Kaffee, liebe Leute :-)]</code></p>
-			<p>Eine Stunde vor dem Finale der Fußball-Weltmeisterschaft der Frauen soll der Bot nochmal alle Chatter anheizen: <code>[19][45][17][7][*][2011][Olééééé in einer Stunde beginnt das Finale!]</code></p>
+			<p>Ein Chatter hat am 03.09. Geburtstag, was der Bot an diesem Datum zu jeder vollen Stunde verkÃ¼nden soll. In die Felder gehÃ¶rt dann (ein Feld ist durch [] umschlossen): <code>[0][*][3][9][*][*][Alles Gute zum Geburtstag, USERNAME]</code></p>
+			<p>Jeden Sonntag um 15 Uhr soll der Bot zum Kaffee rufen. In die Felder gehÃ¶rt dann (ein Feld ist durch [] umschlossen): <code>[0][15][*][*][7][*][Zeit fÃ¼r Kaffee, liebe Leute :-)]</code></p>
+			<p>Eine Stunde vor dem Finale der FuÃŸball-Weltmeisterschaft der Frauen soll der Bot nochmal alle Chatter anheizen: <code>[19][45][17][7][*][2011][OlÃ©Ã©Ã©Ã©Ã© in einer Stunde beginnt das Finale!]</code></p>
 		</div>
 	</div>
 	<div class="clear">&nbsp;</div>

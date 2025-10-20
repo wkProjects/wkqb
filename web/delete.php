@@ -13,7 +13,7 @@ switch (count($_POST)){
                 }
 		$bmaster = dbquery("SELECT `b_name` FROM `bots` WHERE `b_master`='$myID'");
 		if (dbrows($bmaster)>0){
-			$error.='<div class="note error">Du bist noch Master von mind. einem Bot! Du musst ihn entweder abgeben oder löschen.</div>';
+			$error.='<div class="note error">Du bist noch Master von mind. einem Bot! Du musst ihn entweder abgeben oder lÃ¶schen.</div>';
 			break;
 		}
 		$remuser=dbquery("DELETE FROM `users` WHERE `u_id`='$myID'");
@@ -31,22 +31,22 @@ switch (count($_POST)){
 		<h3>Start</h3>
 		<div class="navi">
 			<ul id="sidebar">
-				<li><a href="/admin/addbot">Bot hinzufügen</a></li>
+				<li><a href="/admin/addbot">Bot hinzufÃ¼gen</a></li>
 				<li><a href="/changedata">Meine Daten</a></li>
 				<li><a href="/logout">Logout</a></li>
 				<li class="spacer"></li>
-				<li><a href="/delete">Account löschen</a></li>
+				<li><a href="/delete">Account lÃ¶schen</a></li>
 			</ul>
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Account löschen</h3>
+		<h3>Account lÃ¶schen</h3>
 		<div class="part">
 			<?=$error;?>
-			<p>Bitte beachte: Eine Löschung kann nicht rückgängig gemacht werden! Bitte achte auch darauf, dass die von dir kontrollierten Bots NICHT gelöscht werden! Solltest du noch Master eines Bots sein, musst du den Bot entweder abgeben oder löschen.</p>
+			<p>Bitte beachte: Eine LÃ¶schung kann nicht rÃ¼ckgÃ¤ngig gemacht werden! Bitte achte auch darauf, dass die von dir kontrollierten Bots NICHT gelÃ¶scht werden! Solltest du noch Master eines Bots sein, musst du den Bot entweder abgeben oder lÃ¶schen.</p>
 			<form method="post" action="/delete">
 				<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
-				<input type="submit" name="submit" value="Ja, ich möchte mich löschen" />
+				<input type="submit" name="submit" value="Ja, ich mÃ¶chte mich lÃ¶schen" />
 			</form>
 		</div>
 	</div>

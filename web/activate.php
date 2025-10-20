@@ -2,7 +2,7 @@
 require("includes/func.php");
 $result_user=dbquery("SELECT `u_id` FROM `users` WHERE MD5(CONCAT_WS('%',`u_nick`,`u_mail`))='".$_GET['code']."'");
 if (dbrows($result_user)!=1){
-	$content='<div class="error note">Der Code ist ungültig.</div>';
+	$content='<div class="error note">Der Code ist ungÃ¼ltig.</div>';
 }else{
 	$active=dbquery("UPDATE `users` SET `u_active`=1 WHERE (MD5(CONCAT_WS('%',`u_nick`,`u_mail`))='".$_GET['code']."')");
 	if ($active){

@@ -24,7 +24,7 @@ switch (count($_POST)){
 				unset($tmpwords[$key]);
 			}elseif (preg_match("/[^\pL ]/i",$value)==1){
 				unset($tmpwords[$key]);
-				$error.='<div class="warning note">Das Wort "'.$value.'" enthielt ungültige Zeichen und wurde entfernt!</div>';
+				$error.='<div class="warning note">Das Wort "'.$value.'" enthielt ungÃ¼ltige Zeichen und wurde entfernt!</div>';
 			}else{
 				$newwords[]=$value;
 			}
@@ -80,22 +80,22 @@ if ($botConfig['b_hmout'] == "text"){
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Hangman-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Hangman-Einstellungen fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/hangman/<?=$_GET['id'];?>">
 					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach dem Spielende die richtige Lösung angezeigt.&lt;/p&gt;');">
-						<label for="hmshow">Lösungsanzeige:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_hmshow'])?"checked='checked'":""?> name="hmshow" id="hmshow" /></span>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach dem Spielende die richtige LÃ¶sung angezeigt.&lt;/p&gt;');">
+						<label for="hmshow">LÃ¶sungsanzeige:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_hmshow'])?"checked='checked'":""?> name="hmshow" id="hmshow" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Gib hier die Hangman-Wörter ein. Pro Zeile ein Begriff, es sind nur die 26 Buchstaben des Alphabets und Leerzeichen IM BEGRIFF erlaubt, am Anfang oder Ende jedoch nicht!&lt;/p&gt;');">
-						<label for="hmwords">Wörter:</label><span class="formw"><textarea name="hmwords" rows="10" cols="30" id="hmwords" wrap="off"><?=$botConfig['b_hmwords'];?></textarea></span>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Gib hier die Hangman-WÃ¶rter ein. Pro Zeile ein Begriff, es sind nur die 26 Buchstaben des Alphabets und Leerzeichen IM BEGRIFF erlaubt, am Anfang oder Ende jedoch nicht!&lt;/p&gt;');">
+						<label for="hmwords">WÃ¶rter:</label><span class="formw"><textarea name="hmwords" rows="10" cols="30" id="hmwords" wrap="off"><?=$botConfig['b_hmwords'];?></textarea></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wie soll die Ausgabe des Hangman-Spiels aussehen?&lt;/p&gt;&lt;p&gt;Damit der Bot Bilder ausgeben kann, muss er Admin sein!&lt;/p&gt;');">
 						<label for="imgSet">Ausgabeart:</label><span class="formw"><select class="formfield" id="imgSet" name="imgSet"><option value="text"<?=($val == "text")?" selected='selected'":""?>>Text</option><optgroup label="Bilder"><option value="gerade"<?php if ($val == "gerade"){echo " selected='selected'";}?>>Gerade</option><option value="handgemalt"<?php if ($val == "handgemalt"){echo " selected='selected'";}?>>Handgemalt</option><option value="strichliste"<?php if ($val == "strichliste"){echo " selected='selected'";}?>>Strichliste</option></optgroup></select></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Das hier musst du nur ausfüllen, wenn du bei Ausgabeart nicht \'Text\' gewählt hast! Erlaubt sind 6-stellige Hexadezimalcodes.&lt;/p&gt;');">
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Das hier musst du nur ausfÃ¼llen, wenn du bei Ausgabeart nicht \'Text\' gewÃ¤hlt hast! Erlaubt sind 6-stellige Hexadezimalcodes.&lt;/p&gt;');">
 						<label for="imgColor">Ausgabefarbe:</label><span class="formw"><input class="formfield" type="text" name="imgColor" id="imgColor" value="<?=$color;?>" /></span>
 					</div>
 					<div class="row">
@@ -111,7 +111,7 @@ if ($botConfig['b_hmout'] == "text"){
 	<div id="right-sidebar">
 		<h3 class="headline">Info</h3>
 		<div class="part" id="infobox">
-			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
+			<p>Fahre mit der Maus Ã¼ber die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
 		</div>
 	</div>
 	<div class="clear">&nbsp;</div>

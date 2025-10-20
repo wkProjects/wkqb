@@ -59,7 +59,7 @@ echo "Detect failing Bots...\n";
 $failingBots = getFailingBots();
 foreach ($failingBots as $bot) {
 	dbquery("UPDATE `bots` SET `b_autostart`=0 WHERE `b_id`='{$bot}'");
-	botLog($bot, "ERROR", "Statusprüfung", "Bot konnte nicht erfolgreich starten.");
+	botLog($bot, "ERROR", "StatusprÃ¼fung", "Bot konnte nicht erfolgreich starten.");
 	doBotLogout($bot);
 }
 $times['fail_detection'] = hrtime(true);

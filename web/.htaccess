@@ -1,5 +1,5 @@
 #AddDefaultCharset utf-8
-AddDefaultCharset ISO-8859-1
+#AddDefaultCharset ISO-8859-1
 RewriteEngine On
 
 RewriteRule ^start/?(.+)?$ index.php [NC]

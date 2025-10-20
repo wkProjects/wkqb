@@ -36,7 +36,7 @@ foreach ($runningBots as $id => $bot){
 			$timeparts = explode(" ",$taction[1]);
 			$cron = new CronParser();
 			$cron->calcLastRan($timeparts[0]." ".$timeparts[1]." ".$timeparts[2]." ".$timeparts[3]." ".$timeparts[4]);
-			$lastdue=$cron->getLastRanUnix();	#Wann h‰tte der Cron das letzte Mal laufen m¸ssen (Timestamp)
+			$lastdue=$cron->getLastRanUnix();	#Wann h√§tte der Cron das letzte Mal laufen m√ºssen (Timestamp)
 			if ($lastdue <= time() && $lastdue >= intval($taction[2]) && (date("Y") == $timeparts[5] || $timeparts[5] == "*")){
 				$message = preg_replace("/%time%/i",strftime("%H:%M"),$taction[0]);
 				//$chat->sendeText($message);

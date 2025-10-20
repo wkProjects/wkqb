@@ -14,12 +14,12 @@
 	<div id="right-content">
 		<h3>Nutzungsbedingungen</h3>
 		<div class="part">
-			<p>Diese Nutzungsbedingungen gelten, sobald ihr euch angemeldet habt, also lest sie sorgfältig, es steht ja nicht viel drin ;-)</p> 
+			<p>Diese Nutzungsbedingungen gelten, sobald ihr euch angemeldet habt, also lest sie sorgfÃ¤ltig, es steht ja nicht viel drin ;-)</p> 
 			<ul>
-				<li>Ihr seid selbst für die Sprüche, die euer Bot beherrscht, verantwortlich. Selbiges gilt für die eigenen Befehle, Begrüßungen und KI-Einträge. Dennoch dürfen diese nicht gegen geltendes Recht verstoßen.</li> 
-				<li>Ihr dürft Bots nur für euren eigenen Chat anmelden bzw. mit der Genehmigung des Hauptadmins. Sollte dieser seine Genehmigung widerrufen, seid ihr verpflichtet, den Bot wieder aus dem Chat zu entfernen!</li>
-				<li>Sollten Meldungen über Bots eingehen, die z.B. die User beleidigen, unerlaubt Werbung posten o.ä. wird dies zunächst überprüft. Sollten sich die Vorwürfe als wahr herausstellen, kann der Bot gesperrt werden!</li>
-				<li>Versuche, Schwachstellen in der Programmierung des Bots bzw. dieser Seite in schädigender Weise (Datenklau, Manipulation des Servers, Beeinträchtigung dieses Dienstes etc.) auszunutzen, sind verboten und führen zum sofortigen Ausschluss des jeweiligen Users!</li>
+				<li>Ihr seid selbst fÃ¼r die SprÃ¼che, die euer Bot beherrscht, verantwortlich. Selbiges gilt fÃ¼r die eigenen Befehle, BegrÃ¼ÃŸungen und KI-EintrÃ¤ge. Dennoch dÃ¼rfen diese nicht gegen geltendes Recht verstoÃŸen.</li> 
+				<li>Ihr dÃ¼rft Bots nur fÃ¼r euren eigenen Chat anmelden bzw. mit der Genehmigung des Hauptadmins. Sollte dieser seine Genehmigung widerrufen, seid ihr verpflichtet, den Bot wieder aus dem Chat zu entfernen!</li>
+				<li>Sollten Meldungen Ã¼ber Bots eingehen, die z.B. die User beleidigen, unerlaubt Werbung posten o.Ã¤. wird dies zunÃ¤chst Ã¼berprÃ¼ft. Sollten sich die VorwÃ¼rfe als wahr herausstellen, kann der Bot gesperrt werden!</li>
+				<li>Versuche, Schwachstellen in der Programmierung des Bots bzw. dieser Seite in schÃ¤digender Weise (Datenklau, Manipulation des Servers, BeeintrÃ¤chtigung dieses Dienstes etc.) auszunutzen, sind verboten und fÃ¼hren zum sofortigen Ausschluss des jeweiligen Users!</li>
 			</ul>
 		</div>
 	</div>

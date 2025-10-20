@@ -1,5 +1,4 @@
 <?php
-ini_set("default_charset","ISO-8859-1");
 require_once __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
 $dotenv->safeLoad();
@@ -22,7 +21,7 @@ if (session_status() == PHP_SESSION_NONE) {
     session_set_cookie_params(0, "/", DOMAIN, true, true);
 }
 require("api.php");
-setlocale (LC_ALL, 'de_DE ISO-8859-1', 'de_DE', 'de_DE.UTF8', 'ge');
+setlocale (LC_TIME, 'de_DE.UTF-8', 'de_DE', 'de_DE.UTF8', 'ge');
 //$options = explode("\n",$globconf);
 define("BOTVERSION","5.0");
 
@@ -35,7 +34,7 @@ function dbconnect() {
         }
         $db_connect->real_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
 	//$db_connect = mysqli_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
-	$db_connect->set_charset("latin1");
+	$db_connect->set_charset("utf8mb4");
 	if (!$db_connect) {
 		die("<div style='font-family:Verdana;text-align:center;'><strong>Konnte keine Datenbankverbindung aufbauen</strong></div>");
 	} else {

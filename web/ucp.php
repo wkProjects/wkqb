@@ -59,16 +59,16 @@ $ud=dbarray($userdata);
 		<h3>Start</h3>
 		<div class="navi">
 			<ul id="sidebar">
-				<li><a href="/admin/addbot">Bot hinzufügen</a></li>
+				<li><a href="/admin/addbot">Bot hinzufÃ¼gen</a></li>
 				<li><a href="/changedata">Meine Daten</a></li>
 				<li><a href="/logout">Logout</a></li>
 				<li class="spacer"></li>
-				<li><a href="/delete">Account löschen</a></li>
+				<li><a href="/delete">Account lÃ¶schen</a></li>
 			</ul>
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Daten ändern</h3>
+		<h3>Daten Ã¤ndern</h3>
 		<div class="part">
 			<?=$error;?>
 			<p>Der Punkt "PM bei Update" hat nur einen Effekt, wenn ihr Bot-Hauptadmin eines Bots seid. Ist der Haken gesetzt, bekommt ihr eine PM, wenn der Bot sich aufgrund eines Updates neu startet.</p>

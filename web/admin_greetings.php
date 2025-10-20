@@ -85,20 +85,20 @@ if ($botConfig['b_greetname'] != ""){
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Begrüßungs-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>BegrÃ¼ÃŸungs-Einstellungen fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/greetings/<?=$_GET['id'];?>">
 					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll die Standard-Begrüßung sein?&lt;/p&gt;&lt;p&gt;Platzhalter:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;%USER% - Wird durch den Usernamen ersetzt&lt;/li&gt;&lt;/ul&gt;');">
-						<label for="hitext">Standard-Begrüßung:</label><span class="formw"><input class="formfield" type="text" name="hitext" id="hitext" value="<?=$botConfig['b_hitext'];?>" /></span>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll die Standard-BegrÃ¼ÃŸung sein?&lt;/p&gt;&lt;p&gt;Platzhalter:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;%USER% - Wird durch den Usernamen ersetzt&lt;/li&gt;&lt;/ul&gt;');">
+						<label for="hitext">Standard-BegrÃ¼ÃŸung:</label><span class="formw"><input class="formfield" type="text" name="hitext" id="hitext" value="<?=$botConfig['b_hitext'];?>" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll die Standard-\'Willkommen zurück\'-Nachricht sein?&lt;/p&gt;&lt;p&gt;Platzhalter:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;%USER% - Wird durch den Usernamen ersetzt&lt;/li&gt;&lt;/ul&gt;');">
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll die Standard-\'Willkommen zurÃ¼ck\'-Nachricht sein?&lt;/p&gt;&lt;p&gt;Platzhalter:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;%USER% - Wird durch den Usernamen ersetzt&lt;/li&gt;&lt;/ul&gt;');">
 						<label for="wbtext">Standard-WB:</label><span class="formw"><input class="formfield" type="text" name="wbtext" id="wbtext" value="<?=$botConfig['b_wbtext'];?>" /></span>
 					</div>
 					<fieldset>
-						<legend onmouseover="showInfo('&lt;p&gt;Ins erste Feld kommt der Name des Users, ins zweite die Nachricht beim ersten Einloggen, ins dritte die Nachricht beim erneuten Einloggen.&lt;/p&gt;');">Besondere Begrüßungen</legend>
+						<legend onmouseover="showInfo('&lt;p&gt;Ins erste Feld kommt der Name des Users, ins zweite die Nachricht beim ersten Einloggen, ins dritte die Nachricht beim erneuten Einloggen.&lt;/p&gt;');">Besondere BegrÃ¼ÃŸungen</legend>
 						<div class="row" onmouseover="showInfo('&lt;p&gt;Ins erste Feld kommt der Name des Users, ins zweite die Nachricht beim ersten Einloggen, ins dritte die Nachricht beim erneuten Einloggen.&lt;/p&gt;');">
 							<span class="formw"><input class="formfield" type="text" name="greetname[]" /> <input class="formfield" type="text" name="greethello[]" /> <input class="formfield" type="text" name="greetwb[]" /></span>
 						</div>
@@ -123,7 +123,7 @@ if ($botConfig['b_greetname'] != ""){
 	<div id="right-sidebar">
 		<h3 class="headline">Info</h3>
 		<div class="part" id="infobox">
-			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
+			<p>Fahre mit der Maus Ã¼ber die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
 		</div>
 	</div>
 	<div class="clear">&nbsp;</div>

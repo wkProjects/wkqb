@@ -23,7 +23,7 @@ $botConfig=dbarray($result);
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Spruchliste für <?=$botdata["name"];?></h3>
+		<h3>Spruchliste fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<ol style="height:350px;overflow:scroll;">
 				<?php

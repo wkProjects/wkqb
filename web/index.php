@@ -14,13 +14,13 @@
 	<div id="right-content">
 		<h3 class="headline">Was ist der wkQB</h3>
 		<div class="part">
-			<p>wkQB ist die Kurzform von wkQuoteBot. Dieser Bot ist in der Lage, zu selbst festlegbaren Zeiten Sprüche in den Chat zu senden, auf Befehl bestimmte Sprüche auszugeben sowie die User zu begrüßen und ihnen "Willkommen zurück" zu sagen, wenn sie sich wieder einloggen.</p> 
-			<p>Außerdem besitzt dieser Bot eine KI, die sich sogar mit Hilfe von Regulären ausdrücken (RegExp) bedienen lässt! Zudem könnt ihr dem Bot auch eigene Befehle beibringen sowie besondere Begrüßungen für bestimmte User.</p>
-			<p>Diese 3 Features machen den wkQB wohl zum derzeit variabelsten Bot für Webkicks-Chats, was zusammen mit der Tatsache, dass dieser Bot auf einem Server läuft und dadurch keinerlei Programme auf eurem PC benötigt werden, zu einer sehr mächtigen Kombination wird.</p>
-			<p>Natürlich sind auch Spiele (mit zugehörigem Punktesystem) im Bot enthalten, darunter zwei einzigartige Spiele, die ihr bei keinem anderen Bot findet. Diese heißen "Zeitbombe" und "Heiße Kartoffel", ausführliche Anleitungen dazu gibt euch sowohl der Bot selbst als auch das wkForum.</p> 
-			<p>Die Konfiguration dieser Features erfolgt über eine Web-Oberfläche, wo ihr den Bot z.B. einfach ein- und ausloggen könnt, seine Zitate verändern oder die KI steuern könnt. Ihr könnt den Bot also von überall, wo es Internet gibt, steuern ;-)</p>
-			<p>Zum Teil erfolgt die Konfiguration auch über Chatbefehle, die möglichen Befehle und deren Effekte findet ihr ebenfalls im wkForum!</p>
-			<p>Solltet ihr noch weitere Fragen haben, könnt ihr diese selbstverständlich im wkForum stellen, oder in unserem Chat.</p>
+			<p>wkQB ist die Kurzform von wkQuoteBot. Dieser Bot ist in der Lage, zu selbst festlegbaren Zeiten SprÃ¼che in den Chat zu senden, auf Befehl bestimmte SprÃ¼che auszugeben sowie die User zu begrÃ¼ÃŸen und ihnen "Willkommen zurÃ¼ck" zu sagen, wenn sie sich wieder einloggen.</p> 
+			<p>AuÃŸerdem besitzt dieser Bot eine KI, die sich sogar mit Hilfe von RegulÃ¤ren ausdrÃ¼cken (RegExp) bedienen lÃ¤sst! Zudem kÃ¶nnt ihr dem Bot auch eigene Befehle beibringen sowie besondere BegrÃ¼ÃŸungen fÃ¼r bestimmte User.</p>
+			<p>Diese 3 Features machen den wkQB wohl zum derzeit variabelsten Bot fÃ¼r Webkicks-Chats, was zusammen mit der Tatsache, dass dieser Bot auf einem Server lÃ¤uft und dadurch keinerlei Programme auf eurem PC benÃ¶tigt werden, zu einer sehr mÃ¤chtigen Kombination wird.</p>
+			<p>NatÃ¼rlich sind auch Spiele (mit zugehÃ¶rigem Punktesystem) im Bot enthalten, darunter zwei einzigartige Spiele, die ihr bei keinem anderen Bot findet. Diese heiÃŸen "Zeitbombe" und "HeiÃŸe Kartoffel", ausfÃ¼hrliche Anleitungen dazu gibt euch sowohl der Bot selbst als auch das wkForum.</p> 
+			<p>Die Konfiguration dieser Features erfolgt Ã¼ber eine Web-OberflÃ¤che, wo ihr den Bot z.B. einfach ein- und ausloggen kÃ¶nnt, seine Zitate verÃ¤ndern oder die KI steuern kÃ¶nnt. Ihr kÃ¶nnt den Bot also von Ã¼berall, wo es Internet gibt, steuern ;-)</p>
+			<p>Zum Teil erfolgt die Konfiguration auch Ã¼ber Chatbefehle, die mÃ¶glichen Befehle und deren Effekte findet ihr ebenfalls im wkForum!</p>
+			<p>Solltet ihr noch weitere Fragen haben, kÃ¶nnt ihr diese selbstverstÃ¤ndlich im wkForum stellen, oder in unserem Chat.</p>
 			<p>Die Anmeldung findet ihr <a href="/register">hier</a>!</p>
 		</div>
 	</div>

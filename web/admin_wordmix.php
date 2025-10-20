@@ -24,7 +24,7 @@ switch (count($_POST)){
 				unset($tmpwords[$key]);
 			}elseif (preg_match("/[^\pL]/i",$value)==1){
 				unset($tmpwords[$key]);
-				$error.='<div class="warning note">Das Wort "'.$value.'" enthielt ungültige Zeichen und wurde entfernt!</div>';
+				$error.='<div class="warning note">Das Wort "'.$value.'" enthielt ungÃ¼ltige Zeichen und wurde entfernt!</div>';
 			}elseif (strlen($value) < 6){
 				unset($tmpwords[$key]);
 				$error.='<div class="warning note">Das Wort "'.$value.'"ist zu kurz!</div>';
@@ -63,20 +63,20 @@ $botConfig=dbarray($result);
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Wordmix-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Wordmix-Einstellungen fÃ¼r <?=$botdata["name"];?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/wordmix/<?=$_GET['id'];?>">
 					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach dem Spielende die richtige Lösung angezeigt.&lt;/p&gt;');">
-						<label for="wmshow">Lösungsanzeige:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_wmshow'])?"checked='checked'":""?> name="wmshow" id="wmshow" /></span>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach dem Spielende die richtige LÃ¶sung angezeigt.&lt;/p&gt;');">
+						<label for="wmshow">LÃ¶sungsanzeige:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_wmshow'])?"checked='checked'":""?> name="wmshow" id="wmshow" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach der Hälfte der Spielzeit ein Tipp angezeigt sowie nach 4 Minuten ein zweiter. Jeder angezeigte Hinweis reduziert die Gesamtpunkte!&lt;/p&gt;');">
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach der HÃ¤lfte der Spielzeit ein Tipp angezeigt sowie nach 4 Minuten ein zweiter. Jeder angezeigte Hinweis reduziert die Gesamtpunkte!&lt;/p&gt;');">
 						<label for="wmhint">Hinweis:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_wmhint'])?"checked='checked'":""?> name="wmhint" id="wmhint" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Gib hier die Wordmix-Wörter ein. Pro Zeile ein Begriff, es sind nur die 26 Buchstaben des Alphabets erlaubt!&lt;/p&gt;&lt;p&gt;Die minimale Wortlänge ist 6 Zeichen!&lt;/p&gt;');">
-						<label for="wmwords">Wörter:</label><span class="formw"><textarea name="wmwords" rows="10" cols="30" id="wmwords" wrap="off"><?=$botConfig['b_wmwords'];?></textarea></span>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Gib hier die Wordmix-WÃ¶rter ein. Pro Zeile ein Begriff, es sind nur die 26 Buchstaben des Alphabets erlaubt!&lt;/p&gt;&lt;p&gt;Die minimale WortlÃ¤nge ist 6 Zeichen!&lt;/p&gt;');">
+						<label for="wmwords">WÃ¶rter:</label><span class="formw"><textarea name="wmwords" rows="10" cols="30" id="wmwords" wrap="off"><?=$botConfig['b_wmwords'];?></textarea></span>
 					</div>
 					<div class="row">
 						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>
@@ -92,7 +92,7 @@ $botConfig=dbarray($result);
 	<div id="right-sidebar">
 		<h3 class="headline">Info</h3>
 		<div class="part" id="infobox">
-			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
+			<p>Fahre mit der Maus Ã¼ber die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
 		</div>
 	</div>
 	<div class="clear">&nbsp;</div>

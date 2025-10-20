@@ -106,12 +106,12 @@ function createSubNav($myID,$bot_id){
 	$masterdesc = ($userbots[$bot_id]["master"]==$myID)?'Master':'Bot abgeben';
 	return [
 		'Allgemein' => '/admin/config/'.$bot_id,
-		'Spr�che' => '/admin/quotes/'.$bot_id,
+		'Sprüche' => '/admin/quotes/'.$bot_id,
 		'Spruchliste' => '/admin/quotelist/'.$bot_id,
 		'Hangman' => '/admin/hangman/'.$bot_id,
 		'Quiz' => '/admin/quiz/'.$bot_id,
 		'Wordmix' => '/admin/wordmix/'.$bot_id,
-		'Begr��ungen' => '/admin/greetings/'.$bot_id,
+		'Begrüßungen' => '/admin/greetings/'.$bot_id,
 		'Eigene Befehle' => '/admin/cmds/'.$bot_id,
 		'KI' => '/admin/ki/'.$bot_id,
 		'Umfragen' => '/admin/polls/'.$bot_id,

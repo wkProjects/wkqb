@@ -32,10 +32,10 @@ switch (count($_POST)){
 		$nachricht = "Du hast für den wkQB-Dienst ein neues Passwort angefordert. Dieses lautet \n\n\"$newpass\".\n\nMit diesem kannst du dich nun einloggen.";
 		$headers = "From: passwort@wkqb.de\r\nContent-Type: text/plain; charset=UTF-8;";
 		$sent=sendMail($data_pw['u_mail'], $betreff, $nachricht);
-//		if (!$sent){
-//			$error.='<div class="note error">Beim Mailversand ist ein Fehler aufgetreten. Wende dich an den Support.</div>';
-//			break;
-//		}
+		if (!$sent){
+			$error.='<div class="note error">Beim Mailversand ist ein Fehler aufgetreten. Wende dich an den Support.</div>';
+			break;
+		}
 		$error.='<div class="note success">Es hat alles geklappt! Rufe nun deine Mails ab.</div>';
 	break;
 }

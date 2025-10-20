@@ -24,7 +24,10 @@ $message = (new Email())
   ;
 
 // Send the message
-$result = $mailer->send($message);
-return $result;
+    try {
+        $mailer->send($message);
+    } catch (Exception $e) {
+        return false;
+    }
+    return true;
 }
-

@@ -11,14 +11,12 @@ $twig->addFilter(
 	new \Twig\TwigFilter('base64_encode', 'base64_encode')
 );
 if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
-  define("URL", $_SERVER['HTTP_X_FORWARDED_PROTO'] . "://" . $_SERVER['HTTP_X_FORWARDED_HOST']."/");
-  define("DOMAIN", $_SERVER['HTTP_X_FORWARDED_HOST']);
+  define("URL", $_SERVER['HTTP_X_FORWARDED_PROTO'] . "://" . $_SERVER['HTTP_X_FORWARDED_HOST']);
 } else {
-  define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']."/");
-  define("DOMAIN", $_SERVER['HTTP_HOST']);
+  define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']);
 }
-if (session_status() == PHP_SESSION_NONE) {
-    session_set_cookie_params(0, "/", DOMAIN, true, true);
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params(0, "/", $_SERVER['SERVER_NAME'], true, true);
 }
 require("api.php");
 setlocale (LC_TIME, 'de_DE.UTF-8', 'de_DE', 'de_DE.UTF8', 'ge');

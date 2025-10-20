@@ -141,6 +141,7 @@ function doBotLogin($bot_id){
 
                 $secret_template = $twig->load('secret.yaml.twig');
                 $secret_yaml = $secret_template->render([
+                        "base_url" => URL,
                         "bot" => [
                                 "id" => $bot_id,
                                 "server" => "server" . $bdata['b_server'],

@@ -25,7 +25,7 @@ switch (count($_POST)){
 		if (!empty($error)){
 			break;
 		}
-		$entry=dbquery("INSERT INTO `users` (`u_nick`,`u_pass`,`u_mail`) VALUES ('".dbescape(trim($_POST['username']))."','".dbescape(hashPassword($_POST['userpass']))."','".dbescape($_POST['usermail'])."')");
+		$entry=false; //dbquery("INSERT INTO `users` (`u_nick`,`u_pass`,`u_mail`) VALUES ('".dbescape(trim($_POST['username']))."','".dbescape(hashPassword($_POST['userpass']))."','".dbescape($_POST['usermail'])."')");
 		if (!$entry){
 			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
 			break;

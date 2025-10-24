@@ -8,6 +8,7 @@ $result = dbquery('SELECT `b_cid`,`b_server`,`b_name`,`b_jointext`,`b_canstartga
 $botConfig=dbarray($result);
 
 $tokenName="config";
+$pwstring="";
 $tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
 $_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){

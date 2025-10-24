@@ -66,10 +66,10 @@ function getFailingBots() {
                         if ($condition["type"] === "Progressing" && $condition["status"] === "False") {
                                 $bots[] = $deployment->getLabels()["id"];
                         }
-                        if ($condition["type"] === "Available" && $condition["status"] === "False" && $conditon["reason"] !== "MinimumReplicasUnavailable") {
+                        if ($condition["type"] === "Available" && $condition["status"] === "False" && $condition["reason"] !== "MinimumReplicasUnavailable") {
                                 $bots[] = $deployment->getLabels()["id"];
                         }
-                        if ($condition["type"] === "Available" && $condition["status"] === "False" && $conditon["reason"] === "MinimumReplicasUnavailable") {
+                        if ($condition["type"] === "Available" && $condition["status"] === "False" && $condition["reason"] === "MinimumReplicasUnavailable") {
                                 if (new DateTimeImmutable($condition["lastUpdateTime"]) < new DateTimeImmutable("now - 2 hours")) {
                                         $bots[] = $deployment->getLabels()["id"];
                                 }

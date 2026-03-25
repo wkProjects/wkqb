@@ -10,11 +10,11 @@ $cluster = KubernetesCluster::fromUrl($_ENV['KUBE_API_ENDPOINT'])
   ->withCaCertificate(__DIR__ . '/../../' . $_ENV['KUBE_CA_CERT']);
 
 function getSid($server, $cid, $user, $pass) {
-    $result=dbquery("SELECT `b_sid`,`b_sid_nonce` FROM `bots` WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
-    $d=dbarray($result);
-    if (!empty($d['b_sid_nonce']) && !empty($d['b_sid'])) {
-        return decryptSodiumPw($d['b_sid_nonce'],$d['b_sid']);
-    }
+//    $result=dbquery("SELECT `b_sid`,`b_sid_nonce` FROM `bots` WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
+//    $d=dbarray($result);
+//    if (!empty($d['b_sid_nonce']) && !empty($d['b_sid'])) {
+//        return decryptSodiumPw($d['b_sid_nonce'],$d['b_sid']);
+//    }
 
     try {
         $chat = new Chat("server".$server,$cid,$user,$pass);
@@ -25,10 +25,10 @@ function getSid($server, $cid, $user, $pass) {
 
     $api_sid = $chat->getApiSid();
 
-    if (!empty($api_sid) && $result->num_rows > 0) {
-        $sid = encryptSodiumPw($api_sid);
-        dbquery("UPDATE bots SET b_sid='".dbescape($sid['password'])."', b_sid_nonce='".dbescape($sid['nonce'])."' WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
-    }
+//    if (!empty($api_sid) && $result->num_rows > 0) {
+//        $sid = encryptSodiumPw($api_sid);
+//        dbquery("UPDATE bots SET b_sid='".dbescape($sid['password'])."', b_sid_nonce='".dbescape($sid['nonce'])."' WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
+//    }
 
     return $api_sid;
 }

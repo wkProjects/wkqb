@@ -1,0 +1,10 @@
+# Lets the web container reach the local minikube API server at https://minikube:8443.
+# Requires a running minikube (docker driver), otherwise `ddev start` fails because the network is missing.
+services:
+  web:
+    networks:
+      - minikube
+
+networks:
+  minikube:
+    external: true

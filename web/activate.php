@@ -1,15 +1,10 @@
 <?php
 require("includes/func.php");
-$result_user=dbquery("SELECT `u_id` FROM `users` WHERE MD5(CONCAT_WS('%',`u_nick`,`u_mail`))='".dbescape($_GET['code'])."'");
-if (dbrows($result_user)!=1){
+if (!$db->exists("SELECT `u_id` FROM `users` WHERE MD5(CONCAT_WS('%',`u_nick`,`u_mail`))=?", [$_GET['code']])){
 	$content='<div class="error note">Der Code ist ungültig.</div>';
 }else{
-	$active=dbquery("UPDATE `users` SET `u_active`=1 WHERE (MD5(CONCAT_WS('%',`u_nick`,`u_mail`))='".$_GET['code']."')");
-	if ($active){
-		$content='<div class="success note">Deine Freischaltung war erfolgreich!</div>';
-	}else{
-		$content='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-	}
+	$db->run("UPDATE `users` SET `u_active`=1 WHERE (MD5(CONCAT_WS('%',`u_nick`,`u_mail`))=?)", [$_GET['code']]);
+	$content='<div class="success note">Deine Freischaltung war erfolgreich!</div>';
 }
 include("_header_nologin.inc.php");
 ?>

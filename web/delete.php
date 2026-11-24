@@ -11,18 +11,13 @@ switch (count($_POST)){
                         $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
                         break;
                 }
-		$bmaster = dbquery("SELECT `b_name` FROM `bots` WHERE `b_master`='$myID'");
-		if (dbrows($bmaster)>0){
+		if ($db->exists("SELECT `b_name` FROM `bots` WHERE `b_master`=?", [$myID])){
 			$error.='<div class="note error">Du bist noch Master von mind. einem Bot! Du musst ihn entweder abgeben oder löschen.</div>';
 			break;
 		}
-		$remuser=dbquery("DELETE FROM `users` WHERE `u_id`='$myID'");
-		$rembots=dbquery("DELETE FROM `user_bots` WHERE `u_id`='$myID'");
-		if (!$rembots || !$remuser){
-			$error.='<div class="note error">Ein Datenbankfehler ist aufgetreten!</div>';
-		}else{
-			redirect("/logout");
-		}
+		$db->run("DELETE FROM `users` WHERE `u_id`=?", [$myID]);
+		$db->run("DELETE FROM `user_bots` WHERE `u_id`=?", [$myID]);
+		redirect("/logout");
 	break;
 }
 ?>

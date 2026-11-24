@@ -26,39 +26,33 @@ switch (count($_POST)){
 				$error.='<div class="error note">Der Bot kann keine neue ID bekommen, solange er eingeloggt ist!</div>';
 			}else{
 				$botid=genBID();
-				$update1=dbquery("UPDATE `bots` SET `b_id`='$botid' WHERE `b_id`='".$botdata["id"]."'");
-				$update2=dbquery("UPDATE `user_bots` SET `b_id`='$botid' WHERE `b_id`='".$botdata["id"]."'");
+				$db->transaction(function ($db) use ($botid, $botdata) {
+					$db->run("UPDATE `bots` SET `b_id`=? WHERE `b_id`=?", [$botid, $botdata["id"]]);
+					$db->run("UPDATE `user_bots` SET `b_id`=? WHERE `b_id`=?", [$botid, $botdata["id"]]);
+					$db->run("UPDATE `system_logs` SET `bot`=? WHERE `bot`=?", [$botid, $botdata["id"]]);
+				});
 				if (is_file("log/bot_".$botdata["id"].".log")){
 					$update3=rename("log/bot_".$botdata["id"].".log","log/bot_".$botid.".log");
 				}
-				if (!$update1 || !$update2){
-					$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-				}else{
-					$botdata["id"] = $botid;
-				}
+				$botdata["id"] = $botid;
 			}
 		}
 		if (isset($_POST['managers']) && count($_POST['managers'] > 0)){
 			foreach ($_POST['managers'] as $manager){
-				dbquery("DELETE FROM `user_bots` WHERE `u_name`='".dbescape($manager)."' AND `b_id`='".$botdata["id"]."'");
+				$db->run("DELETE FROM `user_bots` WHERE `u_name`=? AND `b_id`=?", [$manager, $botdata["id"]]);
 				$error.='<div class="success note">Der User '.$manager.' ist kein Verwalter mehr!</div>';
 			}
 		}
 
 		if (!empty($_POST['newmaster'])){
-			$user=dbquery("SELECT `u_id` FROM `users` WHERE `u_nick`='".dbescape($_POST['newmaster'])."'");
-			if (dbrows($user)!=1){
+			$d=$db->fetch("SELECT `u_id` FROM `users` WHERE `u_nick`=?", [$_POST['newmaster']]);
+			if ($d === null){
 				$error.='<div class="error note">Der Nick des neuen Masters ist ungültig!</div>';
 			}else{
-				$d=dbarray($user);
-				$manager=dbquery("SELECT `u_id` FROM `user_bots` WHERE `b_id`='".$botdata["id"]."' AND `u_id`='{$d['u_id']}'");
-				if (dbrows($manager)!=1){
+				if (!$db->exists("SELECT `u_id` FROM `user_bots` WHERE `b_id`=? AND `u_id`=?", [$botdata["id"], $d['u_id']])){
 					$error.='<div class="error note">Der neue Master ist kein Verwalter des Bots!</div>';
 				}else{
-					$newmaster=dbquery("UPDATE `bots` SET `b_master`='{$d['u_id']}' WHERE `b_id`='".$botdata["id"]."'");
-					if (!$newmaster){
-						$error.="<div class='error note'>Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>";
-					}
+					$db->run("UPDATE `bots` SET `b_master`=? WHERE `b_id`=?", [$d['u_id'], $botdata["id"]]);
 				}
 			}
 		}
@@ -66,25 +60,22 @@ switch (count($_POST)){
 			if (isBotRunning($botdata["id"])){
 				$error.='<div class="error note">Der Bot kann nicht gelöscht werden, solange er eingeloggt ist!</div>';
 			}else{
-				$delete1=dbquery("DELETE FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
-				$delete2=dbquery("DELETE FROM `user_bots` WHERE `b_id`='".$botdata["id"]."'");
-				if (!$delete1 || !$delete2){
-					$error.="<div class='error note'>Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>";
-				}
+				$db->transaction(function ($db) use ($botdata) {
+					$db->run("DELETE FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
+					$db->run("DELETE FROM `user_bots` WHERE `b_id`=?", [$botdata["id"]]);
+				});
 				redirect("/admin/start");
 			}
 		}
-		$update=dbquery("UPDATE `bots` SET `b_chatmaster`='".dbescape($_POST['botha'])."',`b_admins`='',`b_mods`='' WHERE `b_id`='".$botdata["id"]."'");
+		$db->run("UPDATE `bots` SET `b_chatmaster`=?,`b_admins`='',`b_mods`='' WHERE `b_id`=?", [$_POST['botha'], $botdata["id"]]);
 		if (strlen($error) > 0){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 			break;
 		}
 	break;
 }
-$result = dbquery('SELECT `b_chatmaster`,`b_admins`,`b_mods` FROM `bots` WHERE `b_id`="'.$botdata["id"].'"');
-$botConfig=dbarray($result);
-$managers = dbquery('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`="'.$botdata["id"].'" ORDER BY `u_name`');
-while ($mdata = dbarray($managers)){
+$botConfig=$db->fetch('SELECT `b_chatmaster`,`b_admins`,`b_mods` FROM `bots` WHERE `b_id`=?', [$botdata["id"]]);
+foreach ($db->fetchAll('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`=? ORDER BY `u_name`', [$botdata["id"]]) as $mdata){
 	if ($mdata['u_name'] != $myNick){
 		$users[] = array($mdata['u_name'],$mdata['type']);
 	}

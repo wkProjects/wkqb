@@ -12,20 +12,14 @@ switch (count($_POST)){
                         break;
                 }
 		if(!empty($_POST['botid'])){
-			$result=dbquery("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_id`='".dbescape($_POST['botid'])."'");
-			$d=dbarray($result);
-			if (dbrows($result)==1){
-				$ismine=dbquery("SELECT `b_id` FROM `user_bots` WHERE `u_id`='".$myID."' AND `b_id`='{$d['b_id']}'");
-				if (dbrows($ismine)==1){
+			$d=$db->fetch("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_id`=?", [$_POST['botid']]);
+			if ($d !== null){
+				if ($db->exists("SELECT `b_id` FROM `user_bots` WHERE `u_id`=? AND `b_id`=?", [$myID, $d['b_id']])){
 					$error.='<div class="note error">Dieser Bot ist dir bereits zugeordnet.</div>';
 					break;
 				}
-				$setbot=dbquery("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES ('{$d['b_id']}','".$myID."','".$myNick."','{$d['b_name']}','id')");
-				if ($setbot){
-					$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
-				}else{
-					$error.='<div class="note error">Beim Zuordnen ist ein Fehler aufgetreten.</div>';
-				}
+				$db->run("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES (?,?,?,?,'id')", [$d['b_id'], $myID, $myNick, $d['b_name']]);
+				$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
 			}
 		}else{
 			if(empty($_POST['chatserver']) || empty($_POST['chatname']) || empty($_POST['passwort']) || empty($_POST['botname'])){
@@ -43,33 +37,23 @@ switch (count($_POST)){
 				$error.="<div class='note error'>Diese Bot-Daten stimmen nicht! Der Bot muss bereits im Chat registriert sein.</div>";
 				break;
 			}
-			$result=dbquery("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_name`='".dbescape($_POST['botname'])."' AND `b_server`='".dbescape($_POST['chatserver'])."' AND `b_cid`='".dbescape(str_replace("/","",strtolower($_POST['chatname'])))."'");
-			$d=dbarray($result);
-			if (dbrows($result)!=0){
-				$ismine=dbquery("SELECT `b_id` FROM `user_bots` WHERE `u_id`='".$myID."' AND `b_id`='{$d['b_id']}'");
-				if (dbrows($ismine)==1){
+			$d=$db->fetch("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_name`=? AND `b_server`=? AND `b_cid`=?", [$_POST['botname'], (string) $_POST['chatserver'], str_replace("/","",strtolower($_POST['chatname']))]);
+			if ($d !== null){
+				if ($db->exists("SELECT `b_id` FROM `user_bots` WHERE `u_id`=? AND `b_id`=?", [$myID, $d['b_id']])){
 					$error.='<div class="note error">Dieser Bot ist dir bereits zugeordnet.</div>';
 					break;
 				}
-				$setbot=dbquery("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES ('{$d['b_id']}','".$myID."','".$myNick."','{$d['b_name']}','data')");
-				if ($setbot){
-					$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
-				}else{
-					$error.='<div class="note error">Beim Zuordnen ist ein Fehler aufgetreten.</div>';
-				}
+				$db->run("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES (?,?,?,?,'data')", [$d['b_id'], $myID, $myNick, $d['b_name']]);
+				$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
 			}else{
 				$botid=genBID();
 				$cryptedPass = encryptSodiumPw($_POST['passwort']);
 				$cryptedSid = encryptSodiumPw(getSid($_POST['chatserver'],$_POST['chatname'],$_POST['botname'],$_POST['passwort']));
-				$entry1=dbquery("INSERT INTO `bots` (`b_id`,`b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_sid`,`b_sid_nonce`,`b_master`) VALUES ('".$botid."',".dbescape($_POST['chatserver']).",'".dbescape(str_replace("/","",strtolower($_POST['chatname'])))."','".dbescape($_POST['botname'])."','".dbescape($cryptedPass["password"])."','".dbescape($cryptedPass["nonce"])."','".dbescape($cryptedSid["password"])."','".dbescape($cryptedSid["nonce"])."','".$myID."')");
-				if ($entry1) {
-					$entry2=dbquery("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES ('".$botid."','".$myID."','".$myNick."','".dbescape($_POST['botname'])."','data')");
-				}
-				if (!$entry1 || !$entry2){
-					$error.='<div class="note error">Ein Datenbankfehler ist aufgetreten!</div>';
-				}else{
-					$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
-				}
+				$db->transaction(function ($db) use ($botid, $cryptedPass, $cryptedSid, $myID, $myNick) {
+					$db->run("INSERT INTO `bots` (`b_id`,`b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_sid`,`b_sid_nonce`,`b_master`) VALUES (?,?,?,?,?,?,?,?,?)", [$botid, (string) $_POST['chatserver'], str_replace("/","",strtolower($_POST['chatname'])), $_POST['botname'], $cryptedPass["password"], $cryptedPass["nonce"], $cryptedSid["password"], $cryptedSid["nonce"], $myID]);
+					$db->run("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES (?,?,?,?,'data')", [$botid, $myID, $myNick, $_POST['botname']]);
+				});
+				$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
 			}
 		}
 	break;

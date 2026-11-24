@@ -4,8 +4,7 @@ if (!isset($myBots[$_GET['id']])){
 	redirect("/admin/start");
 }
 $botdata = $myBots[$_GET['id']];
-$result = dbquery('SELECT `b_quotes` FROM `bots` WHERE `b_id`="'.$botdata["id"].'"');
-$botConfig=dbarray($result);
+$botConfig=$db->fetch('SELECT `b_quotes` FROM `bots` WHERE `b_id`=?', [$botdata["id"]]);
 ?>
 <div id="content-container">
 	<div id="left-sidebar">

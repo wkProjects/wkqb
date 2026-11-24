@@ -17,8 +17,7 @@ switch (count($_POST)){
                         break;
                 }
 		//array_map("trim",$_POST);
-		$r=dbquery("SELECT `b_polltitles`,`b_polloptions`,`b_pollvotes` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
-		$botConfig=dbarray($r);
+		$botConfig=$db->fetch("SELECT `b_polltitles`,`b_polloptions`,`b_pollvotes` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 		$pollarray=array();
 		$newpolldata = [];
 		if ($botConfig['b_polltitles'] != ""){
@@ -47,18 +46,11 @@ switch (count($_POST)){
 			$newoptionstr .=  trim(str_replace(array("\r\n", "\r", "\n", "\t"),"%SEP%",$newpoll[1]))."\n";
 			$newvotestr .= $newpoll[2]."\n";
 		}
-		$update=dbquery("UPDATE `bots` SET `b_polltitles`='".dbescape(trim($newpollstr))."',`b_polloptions`='".dbescape(trim($newoptionstr))."',`b_pollvotes`='".dbescape(trim($newvotestr))."' WHERE `b_id`='".$botdata["id"]."'");
-		if ($update){
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-			break;
-		}else{
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}
-	break;
+		$db->run("UPDATE `bots` SET `b_polltitles`=?,`b_polloptions`=?,`b_pollvotes`=? WHERE `b_id`=?", [trim($newpollstr), trim($newoptionstr), trim($newvotestr), $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
+		break;
 }
-$r=dbquery("SELECT `b_polltitles`,`b_polloptions`,`b_pollvotes`,`b_cmdsign` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
-$botConfig=dbarray($r);
+$botConfig=$db->fetch("SELECT `b_polltitles`,`b_polloptions`,`b_pollvotes`,`b_cmdsign` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 $pollarray=array();
 if ($botConfig['b_polltitles'] != ""){
 	$polltitles = explode("\n",trim($botConfig['b_polltitles']));

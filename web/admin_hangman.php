@@ -34,7 +34,7 @@ switch (count($_POST)){
 		preg_match_all("/#?([0-9a-f]{6})$/i", $_POST['imgColor'], $m);
 		$imgColor1=strtolower($m[1][0]);
 		if (!in_array($_POST['imgSet'],array("handgemalt","gerade","strichliste"))){
-			$hmdb = ", `b_hmout`='text'";
+			$hmout = "text";
 		}else{
 			if (empty($imgColor1)){
 				$imgColor1="ff6600";
@@ -42,20 +42,13 @@ switch (count($_POST)){
 			//if(!is_dir("hangman/".$_POST['imgSet']."/".$imgColor1)){ 
 			//	createImagesFolder("hangman/".$_POST['imgSet']."/", $imgColor1);
 			//}
-			$hmdb = ", `b_hmout`='".dbescape(strtolower($_POST['imgSet'])).":".dbescape(strtolower($imgColor1))."'";
+			$hmout = strtolower($_POST['imgSet']).":".strtolower($imgColor1);
 		}
-		$update=dbquery("UPDATE `bots` SET `b_hmwords`='".dbescape(trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)))."',`b_hmshow`='".dbescape($_POST['hmshow'] ? 1 : 0)."'".$hmdb." WHERE `b_id`='".$botdata["id"]."'");
-		if ($update){
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-			break;
-		}else{	
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}
-	break;
+		$db->run("UPDATE `bots` SET `b_hmwords`=?,`b_hmshow`=?,`b_hmout`=? WHERE `b_id`=?", [trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)), $_POST['hmshow'] ? 1 : 0, $hmout, $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
+		break;
 }
-$result = dbquery('SELECT `b_hmwords`,`b_hmshow`,`b_hmout` FROM `bots` WHERE `b_id`="'.$botdata["id"].'"');
-$botConfig=dbarray($result);
+$botConfig=$db->fetch('SELECT `b_hmwords`,`b_hmshow`,`b_hmout` FROM `bots` WHERE `b_id`=?', [$botdata["id"]]);
 if ($botConfig['b_hmout'] == "text"){
 	$val = "text";
 }else{

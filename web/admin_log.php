@@ -5,11 +5,7 @@ if (!isset($myBots[$_GET['id']])){
 }
 $botdata = $myBots[$_GET['id']];
 
-$query = $dblink->prepare("SELECT `timestamp`, `level`, `logger`, `message` FROM `system_logs` WHERE `bot`=? ORDER BY `timestamp` DESC");
-
-$query->bind_param('s', $botdata["id"]);
-$query->execute();
-$result = $query->get_result();
+$logs = $db->fetchAll("SELECT `timestamp`, `level`, `logger`, `message` FROM `system_logs` WHERE `bot`=? ORDER BY `timestamp` DESC", [$botdata["id"]]);
 
 ?>
 <div id="content-container">
@@ -38,14 +34,14 @@ $result = $query->get_result();
 						<th>Quelle</th>
 						<th>Nachricht</th>
 					</tr>
-					<?php while($log = $result->fetch_assoc()): ?>
+					<?php foreach($logs as $log): ?>
 					<tr class="logging-<?=strtolower($log['level'])?>">
 						<td><time><?=$log['timestamp']?></time></td>
 						<td><?=$log['level']?></td>
 						<td><?=$log['logger']?></td>
 						<td><?=$log['message']?></td>
 					</tr>
-				<?php endwhile; ?>
+				<?php endforeach; ?>
 				</table>
 			</div>
 		</div>

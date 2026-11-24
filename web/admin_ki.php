@@ -37,18 +37,11 @@ switch (count($_POST)){
 			$error.="<div class='error note'>Ein Fehler ist aufgetreten, bitte wende dich an den Support!</div>";
 			break;
 		}
-		$update=dbquery("UPDATE `bots` SET `b_kireg`='".dbescape(trim(html_entity_decode(implode("\n",$newkireg),ENT_QUOTES,"UTF-8")))."',`b_kiout`='".dbescape(trim(html_entity_decode(implode("\n",$newkiout),ENT_QUOTES,"UTF-8")))."',`b_kimode`='".dbescape(trim(html_entity_decode(implode("\n",$newkimode),ENT_QUOTES)))."',`b_kibname`='".dbescape(trim(html_entity_decode(implode("\n",$newkibname),ENT_QUOTES)))."',`b_kigmode`='".dbescape(trim(html_entity_decode(implode("\n",$newkigmode),ENT_QUOTES)))."',`b_kifluest`='".dbescape($_POST['kifluest'])."' WHERE `b_id`='".$botdata["id"]."'");
-		if ($update){
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-			break;
-		}else{	
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}
-	break;
+		$db->run("UPDATE `bots` SET `b_kireg`=?,`b_kiout`=?,`b_kimode`=?,`b_kibname`=?,`b_kigmode`=?,`b_kifluest`=? WHERE `b_id`=?", [trim(html_entity_decode(implode("\n",$newkireg),ENT_QUOTES,"UTF-8")), trim(html_entity_decode(implode("\n",$newkiout),ENT_QUOTES,"UTF-8")), trim(html_entity_decode(implode("\n",$newkimode),ENT_QUOTES)), trim(html_entity_decode(implode("\n",$newkibname),ENT_QUOTES)), trim(html_entity_decode(implode("\n",$newkigmode),ENT_QUOTES)), !empty($_POST['kifluest']) ? 1 : 0, $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
+		break;
 }
-$r=dbquery("SELECT `b_kireg`,`b_kiout`,`b_kimode`,`b_kibname`,`b_kigmode`,`b_kifluest` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
-$botConfig=dbarray($r);
+$botConfig=$db->fetch("SELECT `b_kireg`,`b_kiout`,`b_kimode`,`b_kibname`,`b_kigmode`,`b_kifluest` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 $greetarray=array();
 if ($botConfig['b_kireg'] != ""){
 	$kiregs = explode("\n",trim($botConfig['b_kireg']));

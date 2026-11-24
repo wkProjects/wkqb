@@ -31,18 +31,11 @@ switch (count($_POST)){
 				$newlasts[]=time();
 			}
 		}
-		$update=dbquery("UPDATE `bots` SET `b_tactiontexts`='".dbescape(trim(implode("\n",$newtexts)))."',`b_tactiontimes`='".dbescape(trim(implode("\n",$newtimes)))."',`b_tactionlasts`='".dbescape(trim(implode("\n",$newlasts)))."' WHERE `b_id`='".$botdata["id"]."'");
-		if ($update){
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-			break;
-		}else{
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}
-	break;
+		$db->run("UPDATE `bots` SET `b_tactiontexts`=?,`b_tactiontimes`=?,`b_tactionlasts`=? WHERE `b_id`=?", [trim(implode("\n",$newtexts)), trim(implode("\n",$newtimes)), trim(implode("\n",$newlasts)), $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
+		break;
 }
-$r=dbquery("SELECT `b_tactiontexts`,`b_tactiontimes` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
-$botConfig=dbarray($r);
+$botConfig=$db->fetch("SELECT `b_tactiontexts`,`b_tactiontimes` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 $tactionarray=array();
 if ($botConfig['b_tactiontexts'] != ""){
 	$texts = explode("\n",trim($botConfig['b_tactiontexts']));

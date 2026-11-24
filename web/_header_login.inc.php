@@ -9,7 +9,7 @@ if (!array_key_exists('login', $_SESSION) || !$_SESSION['login'] || empty($_SESS
 	redirect("/start");
 }else{
 	$myID = $_SESSION['u_id'];
-	$myNick = dbescape($_SESSION['u_nick']);
+	$myNick = $_SESSION['u_nick'];
 	$error = '';
 }
 ?>

@@ -7,12 +7,11 @@ switch (count($_POST)){
 	case 0:
 	break;
 	default:
-		$username=dbescape(trim($_POST['username']));
+		$username=trim($_POST['username']);
 		$passwort=$_POST['password'];
-		$result_user=dbquery("SELECT `u_id`,`u_pass`,`u_nick` FROM `users` WHERE `u_nick`='".$username."'");
-		$data = dbarray($result_user);
+		$data = $db->fetch("SELECT `u_id`,`u_pass`,`u_nick` FROM `users` WHERE `u_nick`=?", [$username]);
 		//Existiert der User?
-		if (dbrows($result_user)!=1){
+		if ($data === null){
 			$error.='<div class="error note">Dieser Username existiert nicht!</div>';
 		}else{
 			if (!password_verify($passwort, $data['u_pass'])){
@@ -20,14 +19,13 @@ switch (count($_POST)){
 			}
 		}
 		if (empty($error)){
-			session_set_cookie_params(0, "/", "wkqb.de", true, true);
 			session_start();
 			$_SESSION['u_id']=$data['u_id'];
 			$_SESSION['u_nick']=$data['u_nick'];
 			$_SESSION['login']=true;
 			header("Location: /admin/start");
 			if (password_needs_rehash($data['u_pass'], PASSWORD_ARGON2ID, ARGON_PARAMS)){
-				dbquery("UPDATE `users` SET `u_pass` = '".dbescape(hashPassword($passwort))."' WHERE `u_id` = '".$data['u_id']."'");
+				$db->run("UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?", [hashPassword($passwort), $data['u_id']]);
 			}
 			die();
 	}

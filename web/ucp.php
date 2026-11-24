@@ -12,8 +12,7 @@ switch (count($_POST)){
                         $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
                         break;
                 }
-		$userdata=dbquery("SELECT * FROM `users` WHERE `u_id`='$myID'");
-		$ud=dbarray($userdata);
+		$ud=$db->fetch("SELECT * FROM `users` WHERE `u_id`=?", [$myID]);
 		if(empty($_POST['username'])){
 			$error.="<div class='note error'>Es wurden nicht alle Felder ausgef&uuml;llt.</div>";
 			break;
@@ -23,8 +22,7 @@ switch (count($_POST)){
 			break;
 		}
 		if (strtolower($_POST['username'])!=strtolower($ud['u_nick'])){
-			$result1=dbquery("SELECT `u_id` FROM `users` WHERE `u_nick`='".dbescape($_POST['username'])."'");
-			if (dbrows($result1)!=0){
+			if ($db->exists("SELECT `u_id` FROM `users` WHERE `u_nick`=?", [$_POST['username']])){
 				$error.="<div class='note error'>Dieser Username ist leider schon vergeben.</div>";
 				break;
 			}
@@ -33,27 +31,20 @@ switch (count($_POST)){
 			$username_sql = $ud['u_nick'];
 		}
 		if (!empty($_POST['usermail']) && $_POST['usermail']!=$ud['u_mail']){
-			$result2=dbquery("SELECT `u_id` FROM `users` WHERE `u_mail`='".dbescape($_POST['usermail'])."'");
-			if (dbrows($result2)!=0){
+			if ($db->exists("SELECT `u_id` FROM `users` WHERE `u_mail`=?", [$_POST['usermail']])){
 				$error.="<div class='note error'>Diese eMail-Adresse wird bereits benutzt.</div>";
 				break;
 			}
 		}
 		$newpass = (!empty($_POST['userpass'])) ? hashPassword($_POST['userpass']) : $ud['u_pass'];
         $_POST['updatenote'] = !empty($_POST['updatenote']) ? $_POST['updatenote'] : 0;
- 		$entry1=dbquery("UPDATE `users` SET `u_nick`='".dbescape($username_sql)."',`u_pass`='".$newpass."',`u_mail`='".dbescape($_POST['usermail'])."', `u_updatenote`='".dbescape($_POST['updatenote'])."' WHERE `u_id`='".$myID."'");
-		$entry2=dbquery("UPDATE `user_bots` SET `u_name`='".dbescape($_POST['username'])."' WHERE `u_id`='".$myID."'");
-		if (!$entry1 || !$entry2){
-			$error.="<div class='note error'>Ein Datenbankfehler ist aufgetreten!</div>";
-			break;
-		}else{
-			$error.="<div class='note success'>Die Einstellungen wurden gespeichert!</div>";
-			$myNick = $_POST['username'];
-		}
+ 		$db->run("UPDATE `users` SET `u_nick`=?,`u_pass`=?,`u_mail`=?, `u_updatenote`=? WHERE `u_id`=?", [$username_sql, $newpass, $_POST['usermail'], $_POST['updatenote'], $myID]);
+		$db->run("UPDATE `user_bots` SET `u_name`=? WHERE `u_id`=?", [$_POST['username'], $myID]);
+		$error.="<div class='note success'>Die Einstellungen wurden gespeichert!</div>";
+		$myNick = $_POST['username'];
 	break;
 }
-$userdata=dbquery("SELECT * FROM `users` WHERE `u_id`='$myID'");
-$ud=dbarray($userdata);
+$ud=$db->fetch("SELECT * FROM `users` WHERE `u_id`=?", [$myID]);
 ?>
 <div id="content-container">
 	<div id="left-sidebar">

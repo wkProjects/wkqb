@@ -20,23 +20,18 @@ switch (count($_POST)){
 			$error .= '<div class="error note">Du musst ein Intervall angeben!</div>';
 		}
 		if (!empty($error)){break;}
-		$setsettings=dbquery("UPDATE `bots` SET 
-		`b_interval`='".dbescape($_POST['interval'])."',
-		`b_hours`='".dbescape($_POST['hours'])."',
-		`b_quotes`='".dbescape($_POST['quotes'])."',
-		`b_prefix`='".dbescape($_POST['prefix'])."',
-		`b_suffix`='".dbescape($_POST['suffix'])."'
-		WHERE `b_id`='".$botdata["id"]."'
-		");
-		if (!$setsettings){
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-		}else{
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-		}
+		$db->run("UPDATE `bots` SET 
+		`b_interval`=?,
+		`b_hours`=?,
+		`b_quotes`=?,
+		`b_prefix`=?,
+		`b_suffix`=?
+		WHERE `b_id`=?
+		", [$_POST['interval'], $_POST['hours'], $_POST['quotes'], $_POST['prefix'], $_POST['suffix'], $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 	break;
 }
-$result = dbquery('SELECT `b_interval`,`b_hours`,`b_quotes`,`b_prefix`,`b_suffix` FROM `bots` WHERE `b_id`="'.$botdata["id"].'"');
-$botConfig=dbarray($result);
+$botConfig=$db->fetch('SELECT `b_interval`,`b_hours`,`b_quotes`,`b_prefix`,`b_suffix` FROM `bots` WHERE `b_id`=?', [$botdata["id"]]);
 ?>
 <div id="content-container">
 	<div id="left-sidebar">

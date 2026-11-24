@@ -17,8 +17,7 @@ switch (count($_POST)){
                         break;
                 }
 		//array_map("trim",$_POST);
-		$r=dbquery("SELECT `b_cmdsign` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
-		$d=dbarray($r);
+		$d=$db->fetch("SELECT `b_cmdsign` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 		foreach ($_POST["cmdname"] AS $key=>$value){
 			if (empty($_POST['cmdname'][$key]) || empty($_POST['cmdout'][$key])){
 				unset($_POST["cmdname"][$key]);
@@ -32,18 +31,11 @@ switch (count($_POST)){
 				$newlevels[]=$_POST["cmdlevel"][$key];
 			}
 		}
-		$update=dbquery("UPDATE `bots` SET `b_owncmds`='".dbescape(trim(implode("\n",$newcmds)))."',`b_cmdout`='".dbescape(trim(implode("\n",$newouts)))."',`b_cmdfluest`='".dbescape(trim(implode("\n",$newfluests)))."',`b_cmdlevel`='".dbescape(trim(implode("\n",$newlevels)))."' WHERE `b_id`='".$botdata["id"]."'");
-		if ($update){
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-			break;
-		}else{
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}
-	break;
+		$db->run("UPDATE `bots` SET `b_owncmds`=?,`b_cmdout`=?,`b_cmdfluest`=?,`b_cmdlevel`=? WHERE `b_id`=?", [trim(implode("\n",$newcmds)), trim(implode("\n",$newouts)), trim(implode("\n",$newfluests)), trim(implode("\n",$newlevels)), $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
+		break;
 }
-$r=dbquery("SELECT `b_cmdsign`,`b_owncmds`,`b_cmdout`,`b_cmdfluest`,`b_cmdlevel` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
-$botConfig=dbarray($r);
+$botConfig=$db->fetch("SELECT `b_cmdsign`,`b_owncmds`,`b_cmdout`,`b_cmdfluest`,`b_cmdlevel` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 $cmdarray=array();
 if ($botConfig['b_owncmds'] != ""){
 	$owncmds = explode("\n",trim($botConfig['b_owncmds']));

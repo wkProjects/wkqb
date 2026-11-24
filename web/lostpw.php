@@ -8,12 +8,11 @@ switch (count($_POST)){
 
 	break;
 	default:
-		$result_pw=dbquery("SELECT `u_id`,`u_mail`,`u_nick` FROM `users` WHERE `u_nick`='".dbescape($_POST['username'])."'");
-		if (dbrows($result_pw)!=1){
+		$data_pw=$db->fetch("SELECT `u_id`,`u_mail`,`u_nick` FROM `users` WHERE `u_nick`=?", [$_POST['username']]);
+		if ($data_pw === null){
 			$error.='<div class="note error">Dieser User existiert nicht!</div>';
 			break;
 		}
-		$data_pw=dbarray($result_pw);
 		if (empty($data_pw['u_mail'])){
 			$error.='<div class="note error">Dieser Nutzer hat keine E-Mail-Adresse hinterlegt!</div>';
 			break;
@@ -23,11 +22,7 @@ switch (count($_POST)){
 			break;
 		}
 		$newpass=random_str(20);
-		$newpw=dbquery("UPDATE `users` SET `u_pass`='".hashPassword($newpass)."' WHERE `u_id`={$data_pw['u_id']}");
-		if (!$newpw){
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}
+		$db->run("UPDATE `users` SET `u_pass`=? WHERE `u_id`=?", [hashPassword($newpass), $data_pw['u_id']]);
 		$betreff = "Dein neues Passwort für wkQuoteBot";
 		$nachricht = "Du hast für den wkQB-Dienst ein neues Passwort angefordert. Dieses lautet \n\n\"$newpass\".\n\nMit diesem kannst du dich nun einloggen.";
 		$headers = "From: passwort@wkqb.de\r\nContent-Type: text/plain; charset=UTF-8;";

@@ -34,18 +34,11 @@ switch (count($_POST)){
 		}
 		natcasesort($newwords);
 		$newwords = array_iunique($newwords);
-		$update=dbquery("UPDATE `bots` SET `b_wmwords`='".dbescape(trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)))."',`b_wmshow`='".dbescape($_POST['wmshow'] ?? 0)."',`b_wmhint`='".dbescape($_POST['wmhint'] ?? 0)."' WHERE `b_id`='".$botdata["id"]."'");
-		if ($update){
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-			break;
-		}else{
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}
-	break;
+		$db->run("UPDATE `bots` SET `b_wmwords`=?,`b_wmshow`=?,`b_wmhint`=? WHERE `b_id`=?", [trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)), $_POST['wmshow'] ?? 0, $_POST['wmhint'] ?? 0, $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
+		break;
 }
-$result = dbquery('SELECT `b_wmwords`,`b_wmshow`,`b_wmhint` FROM `bots` WHERE `b_id`="'.$botdata["id"].'"');
-$botConfig=dbarray($result);
+$botConfig=$db->fetch('SELECT `b_wmwords`,`b_wmshow`,`b_wmhint` FROM `bots` WHERE `b_id`=?', [$botdata["id"]]);
 ?>
 <div id="content-container">
 	<div id="left-sidebar">

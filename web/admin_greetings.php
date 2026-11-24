@@ -45,18 +45,11 @@ switch (count($_POST)){
 			$error.='<div class="error note">Ein Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
 			break;
 		}
-		$update=dbquery("UPDATE `bots` SET `b_greetname`='".dbescape(trim(html_entity_decode(implode("\n",$newgreets),ENT_QUOTES)))."',`b_greethello`='".dbescape(trim(html_entity_decode(implode("\n",$newhellos),ENT_QUOTES)))."',`b_greetwb`='".dbescape(trim(implode("\n",$newwbs)))."',`b_hitext`='".dbescape($_POST['hitext'])."',`b_wbtext`='".dbescape($_POST['wbtext'])."' WHERE `b_id`='".$botdata["id"]."'");
-		if ($update){
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-			break;
-		}else{
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}
-	break;
+		$db->run("UPDATE `bots` SET `b_greetname`=?,`b_greethello`=?,`b_greetwb`=?,`b_hitext`=?,`b_wbtext`=? WHERE `b_id`=?", [trim(html_entity_decode(implode("\n",$newgreets),ENT_QUOTES)), trim(html_entity_decode(implode("\n",$newhellos),ENT_QUOTES)), trim(implode("\n",$newwbs)), $_POST['hitext'], $_POST['wbtext'], $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
+		break;
 }
-$r=dbquery("SELECT `b_hitext`,`b_wbtext`,`b_greetname`,`b_greethello`,`b_greetwb` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
-$botConfig=dbarray($r);
+$botConfig=$db->fetch("SELECT `b_hitext`,`b_wbtext`,`b_greetname`,`b_greethello`,`b_greetwb` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 $greetarray=array();
 if ($botConfig['b_greetname'] != ""){
 	$greetnames = explode("\n",trim($botConfig['b_greetname']));

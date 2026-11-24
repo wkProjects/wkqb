@@ -14,18 +14,16 @@ switch (count($_POST)){
 		if (!empty($_POST['usermail']) && !preg_match("/^[0-9a-zA-Z\-_\.\+]+@[0-9A-Za-z\-_\.]+\.[a-zA-Z]{2,4}$/i",$_POST['usermail'])){
 			$error.='<div class="note error">Die eMail-Adresse hat kein g&uuml;ltiges Format.</div>';
 		}
-		$result1=dbquery("SELECT `u_id` FROM `users` WHERE `u_nick`='".dbescape($_POST['username'])."'");
-		if (dbrows($result1)!=0){
+		if ($db->exists("SELECT `u_id` FROM `users` WHERE `u_nick`=?", [$_POST['username']])){
 			$error.='<div class="note error">Dieser Username ist leider schon vergeben.</div>';
 		}
-		$result2=dbquery("SELECT `u_id` FROM `users` WHERE `u_mail`!='' AND `u_mail`='".dbescape($_POST['usermail'])."'");
-		if (dbrows($result2)!=0){
+		if ($db->exists("SELECT `u_id` FROM `users` WHERE `u_mail`!='' AND `u_mail`=?", [$_POST['usermail']])){
 			$error.='<div class="note error">Diese eMail-Adresse wird bereits benutzt.</div>';
 		}
 		if (!empty($error)){
 			break;
 		}
-		$entry=false; //dbquery("INSERT INTO `users` (`u_nick`,`u_pass`,`u_mail`) VALUES ('".dbescape(trim($_POST['username']))."','".dbescape(hashPassword($_POST['userpass']))."','".dbescape($_POST['usermail'])."')");
+		$entry=false; //$db->run("INSERT INTO `users` (`u_nick`,`u_pass`,`u_mail`) VALUES (?,?,?)", [trim($_POST['username']), hashPassword($_POST['userpass']), $_POST['usermail']]);
 		if (!$entry){
 			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
 			break;

@@ -4,11 +4,11 @@ if (!isset($myBots[$_GET['id']])){
 	redirect("/admin/start");
 }
 $botdata = $myBots[$_GET['id']];
-$result = dbquery('SELECT `b_cid`,`b_server`,`b_name`,`b_jointext`,`b_canstartgames`,`b_cmdsign`,`b_guestmode`,`b_autostart` FROM `bots` WHERE `b_id`="'.dbescape($botdata["id"]).'"');
-$botConfig=dbarray($result);
+$botConfig=$db->fetch('SELECT `b_cid`,`b_server`,`b_name`,`b_jointext`,`b_canstartgames`,`b_cmdsign`,`b_guestmode`,`b_autostart` FROM `bots` WHERE `b_id`=?', [$botdata["id"]]);
 
 $tokenName="config";
 $pwstring="";
+$pwparams=[];
 $tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
 $_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
@@ -38,23 +38,20 @@ switch (count($_POST)){
 			}
 			$newPass = encryptSodiumPw($_POST['newpw']);
 			$newSid = encryptSodiumPw($sid);
-			$pwstring="`b_sodium_pw`='".dbescape($newPass["password"])."', `b_sodium_nonce`='".dbescape($newPass["nonce"])."', `b_sid`='".dbescape($newSid['password'])."', `b_sid_nonce`='".dbescape($newSid['nonce'])."', ";
+			$pwstring="`b_sodium_pw`=?, `b_sodium_nonce`=?, `b_sid`=?, `b_sid_nonce`=?, ";
+			$pwparams=[$newPass["password"], $newPass["nonce"], $newSid['password'], $newSid['nonce']];
 		}
 		if (!empty($error)){break;}
-		$setsettings=dbquery("UPDATE `bots` SET
+		$db->run("UPDATE `bots` SET
 		$pwstring
-		`b_jointext`='".dbescape($_POST['jointext'])."',
-		`b_canstartgames`='".dbescape($_POST['canstartgames'])."',
-		`b_cmdsign`='".dbescape($_POST['cmdsign'])."',
-		`b_guestmode`='".dbescape($_POST['guestmode'])."',
-		`b_autostart`='".dbescape($_POST['autostart'])."'
-		WHERE `b_id`='".$botdata["id"]."'
-		");
-		if (!$setsettings){
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-		}else{
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-		}
+		`b_jointext`=?,
+		`b_canstartgames`=?,
+		`b_cmdsign`=?,
+		`b_guestmode`=?,
+		`b_autostart`=?
+		WHERE `b_id`=?
+		", [...$pwparams, $_POST['jointext'], $_POST['canstartgames'], $_POST['cmdsign'], $_POST['guestmode'], $_POST['autostart'], $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 	break;
 }
 ?>

@@ -19,13 +19,8 @@ switch (count($_POST)){
                         $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
                         break;
                 }
-		$rembot=dbquery("DELETE FROM `user_bots` WHERE `b_id`='".$botdata["id"]."' AND `u_id`='$myID'");
-		if (!$rembot){
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}else{
-			redirect("/admin/start");
-		}
+		$db->run("DELETE FROM `user_bots` WHERE `b_id`=? AND `u_id`=?", [$botdata["id"], $myID]);
+		redirect("/admin/start");
 	break;
 }
 ?>

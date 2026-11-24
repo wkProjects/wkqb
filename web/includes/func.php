@@ -23,63 +23,8 @@ setlocale (LC_TIME, 'de_DE.UTF-8', 'de_DE', 'de_DE.UTF8', 'ge');
 //$options = explode("\n",$globconf);
 define("BOTVERSION","5.0");
 
-function dbconnect() {
-	global $dbuser,$dbname;
-        $db_connect = mysqli_init();
-        if (intval($_ENV["DB_USE_SSL"]) === 1 && !in_array($_ENV["DB_HOST"], ["127.0.0.1", "localhost"])) {
-                $db_connect->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
-                $db_connect->ssl_set(NULL, NULL, $_ENV["DB_SSL_CA_FILE"], NULL, NULL);
-        }
-        $db_connect->real_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
-	//$db_connect = mysqli_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
-	$db_connect->set_charset("utf8mb4");
-	if (!$db_connect) {
-		die("<div style='font-family:Verdana;text-align:center;'><strong>Konnte keine Datenbankverbindung aufbauen</strong></div>");
-	} else {
-		return $db_connect;
-	}
-}
-$dblink = dbconnect();
-// PDO connection; replaces $dblink once all queries are migrated
+// PDO connection, the only database connection
 $db = \Wkqb\Database::fromEnv($_ENV);
-function dbclose(){
-	global $dblink;
-	mysqli_close($dblink);
-}
-
-function dbquery($query) {
-	global $dblink;
-	$result = mysqli_query($dblink, $query);
-	if (!$result) {
-		echo mysqli_error($dblink);
-		return false;
-	} else {
-		return $result;
-	}
-}
-
-function dbrows($query) {
-	global $dblink;
-	$result = mysqli_num_rows($query);
-	return $result;
-}
-
-function dbarray($query) {
-	global $dblink;
-	$result = mysqli_fetch_array($query);
-	if (!$result) {
-		echo mysqli_error($dblink);
-		return false;
-	} else {
-		return $result;
-	}
-}
-
-function dbescape($query) {
-	global $dblink;
-	$result=mysqli_real_escape_string($dblink, $query);
-	return $result;
-}
 
 function redirect($location, $script = false) {
 	if (!$script) {
@@ -144,10 +89,6 @@ function getBase64Image($imageFile, $color, $oldColor="ff6600"){
     $fileCont = pack("H*" , $fileCont);
     //file_put_contents("$topFolder$oldColor/$color.gif", $fileCont, FILE_BINARY);
     return base64_encode($fileCont);
-}
-
-function addQuotes($str) {
-  return "'" . dbescape($str) . "'";
 }
 
 require_once __DIR__ . '/mail.php';

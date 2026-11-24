@@ -3,8 +3,7 @@ include("../includes/func.php");
 if (strlen($_GET['b_id']) != 10 || preg_match("/[^a-f0-9]/",$_GET['b_id'])){
     die();
 }
-$result = dbquery("SELECT * FROM `bots` WHERE `b_id` = '".dbescape($_GET['b_id'])."'");
-$data = dbarray($result);
+$data = $db->fetch("SELECT * FROM `bots` WHERE `b_id` = ?", [$_GET['b_id']]);
 
 //$data = array_map("utf8_encode", $data);
 

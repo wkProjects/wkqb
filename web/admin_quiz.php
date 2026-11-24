@@ -34,18 +34,11 @@ switch (count($_POST)){
 				}
 			}
 		}
-		$update=dbquery("UPDATE `bots` SET `b_quiztitles`='".dbescape(trim(html_entity_decode(implode("\n",$newquiztitles),ENT_QUOTES)))."',`b_quizquestions`='".dbescape(trim(html_entity_decode(implode("\n",$newquizquestions),ENT_QUOTES)))."',`b_quizanswers`='".dbescape(trim(implode("\n",$newquizanswers)))."',`b_quizshow`='".dbescape($_POST['quizshow'] ?? 0)."' WHERE `b_id`='".$botdata["id"]."'");
-		if ($update){
-			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-			break;
-		}else{
-			$error.='<div class="error note">Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!</div>';
-			break;
-		}
-	break;
+		$db->run("UPDATE `bots` SET `b_quiztitles`=?,`b_quizquestions`=?,`b_quizanswers`=?,`b_quizshow`=? WHERE `b_id`=?", [trim(html_entity_decode(implode("\n",$newquiztitles),ENT_QUOTES)), trim(html_entity_decode(implode("\n",$newquizquestions),ENT_QUOTES)), trim(implode("\n",$newquizanswers)), $_POST['quizshow'] ?? 0, $botdata["id"]]);
+		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
+		break;
 }
-$r=dbquery("SELECT `b_quiztitles`,`b_quizquestions`,`b_quizanswers`,`b_quizshow`,`b_cmdsign` FROM `bots` WHERE `b_id`='".$botdata["id"]."'");
-$botConfig=dbarray($r);
+$botConfig=$db->fetch("SELECT `b_quiztitles`,`b_quizquestions`,`b_quizanswers`,`b_quizshow`,`b_cmdsign` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 $quizarray=array();
 if ($botConfig['b_quiztitles'] != ""){
 	$quiztitles = explode("\n",trim($botConfig['b_quiztitles']));

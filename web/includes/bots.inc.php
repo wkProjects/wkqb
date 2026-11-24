@@ -10,8 +10,7 @@ $cluster = KubernetesCluster::fromUrl($_ENV['KUBE_API_ENDPOINT'])
   ->withCaCertificate(__DIR__ . '/../../' . $_ENV['KUBE_CA_CERT']);
 
 function getSid($server, $cid, $user, $pass) {
-//    $result=dbquery("SELECT `b_sid`,`b_sid_nonce` FROM `bots` WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
-//    $d=dbarray($result);
+//    $d=$db->fetch("SELECT `b_sid`,`b_sid_nonce` FROM `bots` WHERE b_server=? AND b_cid=? AND b_name=?", [(string) $server, $cid, $user]);
 //    if (!empty($d['b_sid_nonce']) && !empty($d['b_sid'])) {
 //        return decryptSodiumPw($d['b_sid_nonce'],$d['b_sid']);
 //    }
@@ -25,19 +24,19 @@ function getSid($server, $cid, $user, $pass) {
 
     $api_sid = $chat->getApiSid();
 
-//    if (!empty($api_sid) && $result->num_rows > 0) {
+//    if (!empty($api_sid) && $d !== null) {
 //        $sid = encryptSodiumPw($api_sid);
-//        dbquery("UPDATE bots SET b_sid='".dbescape($sid['password'])."', b_sid_nonce='".dbescape($sid['nonce'])."' WHERE b_server='".dbescape($server)."' AND b_cid='".dbescape($cid)."' AND b_name='".dbescape($user)."'");
+//        $db->run("UPDATE bots SET b_sid=?, b_sid_nonce=? WHERE b_server=? AND b_cid=? AND b_name=?", [$sid['password'], $sid['nonce'], (string) $server, $cid, $user]);
 //    }
 
     return $api_sid;
 }
 
 function genBID(){
+        global $db;
         $random=mt_rand(0,time());
         $botid=substr(sha1($random),3,10);
-        $result = dbquery("SELECT `b_id` FROM `bots` WHERE `b_id` = '".$botid."'");
-        if (dbrows($result)>0){
+        if ($db->exists("SELECT `b_id` FROM `bots` WHERE `b_id` = ?", [$botid])){
                 $retval = genBID();
         }else{
                 $retval = $botid;
@@ -92,15 +91,13 @@ function isBotRunning($bid) {
 }
 
 function botLog($bot_id, $level = "INFO", $logger = "system", $message = "") {
-        global $dblink;
+        global $db;
         $level = strtoupper($level);
         if (!in_array(strtoupper($level), ['DEBUG', 'INFO', 'WARN', 'ERROR'])) {
                 throw new \InvalidArgumentException("Invalid log level '{$level}'.");
         }
 
-        $query = $dblink->prepare("INSERT INTO system_logs (`bot`, `logger`, `level`, `message`) VALUES (?, ?, ?, ?)");
-        $query->bind_param('ssss', $bot_id, $logger, $level, $message);
-        $query->execute();
+        $db->run("INSERT INTO system_logs (`bot`, `logger`, `level`, `message`) VALUES (?, ?, ?, ?)", [$bot_id, $logger, $level, $message]);
 
 }
 
@@ -108,25 +105,23 @@ function getOwnBots($myID){
         if (empty($myID)){
                 return [];
         }
+        global $db;
         $botarray = [];
-        $bots=dbquery('SELECT `b_id` FROM `user_bots` WHERE `u_id`="'.dbescape($myID).'" ORDER BY `b_name`');
-//      $bots=dbquery('(SELECT `b_id`,`b_name` AS `name` FROM `user_bots` WHERE `user_bots`.`u_id`="'.dbescape($myID).'") UNION (SELECT `b_id`,`b_name` AS `name` FROM `bots` WHERE `bots`.`b_master`="'.dbescape($myID).'")  ORDER BY `name`');
-        while ($bdata=dbarray($bots)){
-                $thisbot=dbquery('SELECT `b_id`,`b_server`,`b_cid`,`b_name`,`b_master` FROM `bots` WHERE `b_id`="'.dbescape($bdata['b_id']).'"');
-                $botdata=dbarray($thisbot);
+        $bots=$db->fetchAll('SELECT b.`b_id`,b.`b_server`,b.`b_cid`,b.`b_name`,b.`b_master` FROM `user_bots` ub JOIN `bots` b ON b.`b_id`=ub.`b_id` WHERE ub.`u_id`=? ORDER BY ub.`b_name`,ub.`b_id`', [$myID]);
+        foreach ($bots as $botdata){
                 $botarray[]=array("server" => $botdata['b_server'], "cid" => $botdata['b_cid'], "name" => $botdata['b_name'], "id" => $botdata['b_id'], "master" => $botdata['b_master']);
         }
         return $botarray;
 }
 
 function doBotLogin($bot_id){
+        global $db;
         global $cluster;
         global $twig;
-        $bot=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_debug`,`b_branch` FROM `bots` WHERE `b_id`='".$bot_id."'");
-        if (dbrows($bot) != 1){
+        $bdata=$db->fetch("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_debug`,`b_branch` FROM `bots` WHERE `b_id`=?", [$bot_id]);
+        if ($bdata === null){
                 return "nobot";
         }
-        $bdata=dbarray($bot);
         try {
           $chat2 = new Chat("server".$bdata['b_server'],$bdata['b_cid'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
         } catch (\Exception $e) {
@@ -175,11 +170,11 @@ function doBotLogin($bot_id){
 }
 
 function doBotSay($bot_id,$message){
-        $bot=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce` FROM `bots` WHERE `b_id`='".$bot_id."'");
-        if (dbrows($bot) != 1){
+        global $db;
+        $bdata=$db->fetch("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce` FROM `bots` WHERE `b_id`=?", [$bot_id]);
+        if ($bdata === null){
                 return "nobot";
         }
-        $bdata=dbarray($bot);
         $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
         if ($chat->checkUser()){
                 $send = $chat->sendeText($message);
@@ -194,12 +189,12 @@ function doBotSay($bot_id,$message){
 }
 
 function doBotLogout($bot_id){
+        global $db;
         global $cluster;
-        $bot=dbquery("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce` FROM `bots` WHERE `b_id`='".$bot_id."'");
-        if (dbrows($bot) != 1){
+        $bdata=$db->fetch("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce` FROM `bots` WHERE `b_id`=?", [$bot_id]);
+        if ($bdata === null){
                 return "nobot";
         }
-        $bdata=dbarray($bot);
         $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
         if (!isBotRunning($bot_id)){
                 return "notloggedin";

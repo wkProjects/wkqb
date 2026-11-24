@@ -1,42 +1,4 @@
-#AddDefaultCharset utf-8
-#AddDefaultCharset ISO-8859-1
+# Static files are served directly, everything else goes to the front controller (see config/routes.php).
 RewriteEngine On
-
-RewriteRule ^start/?(.+)?$ index.php [NC]
-RewriteRule ^changelog/?(.*)$ https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805 [R,NC,L]
-
-################################
-#          AdminSektion        #
-################################
-RewriteRule ^admin/start/?(.+)?$ admin_start.php [NC]
-RewriteRule ^admin/config/(\d+)/?(.+)?$ admin_config.php?id=$1 [NC]
-RewriteRule ^admin/quotes/(\d+)/?(.+)?$ admin_quotes.php?id=$1 [NC]
-RewriteRule ^admin/hangman/(\d+)/?(.+)?$ admin_hangman.php?id=$1 [NC]
-RewriteRule ^admin/wordmix/(\d+)/?(.+)?$ admin_wordmix.php?id=$1 [NC]
-RewriteRule ^admin/quiz/(\d+)/?(.+)?$ admin_quiz.php?id=$1 [NC]
-RewriteRule ^admin/greetings/(\d+)/?(.+)?$ admin_greetings.php?id=$1 [NC]
-RewriteRule ^admin/ki/(\d+)/?(.+)?$ admin_ki.php?id=$1 [NC]
-RewriteRule ^admin/cmds/(\d+)/?(.+)?$ admin_cmds.php?id=$1 [NC]
-RewriteRule ^admin/polls/(\d+)/?(.+)?$ admin_polls.php?id=$1 [NC]
-RewriteRule ^admin/calendar/(\d+)/?(.+)?$ admin_calendar.php?id=$1 [NC]
-RewriteRule ^admin/quotelist/(\d+)/?(.+)?$ admin_quotelist.php?id=$1 [NC]
-RewriteRule ^admin/log/(\d+)/?(.+)?$ admin_log.php?id=$1 [NC]
-RewriteRule ^admin/master/(\d+)/?(.+)?$ admin_master.php?id=$1 [NC]
-RewriteRule ^admin/removebot/(\d+)/?(.+)?$ admin_removebot.php?id=$1 [NC]
-RewriteRule ^admin/addbot/?(.+)?$ admin_addbot.php [NC]
-RewriteRule ^admin/(config|quotes|hangman|wordmix|quiz|greetings|ki|cmds|polls|calendar|quotelist|master|removebot)/?(\D*)/?(.+)?$ /admin/start [R,NC]
-
-################################
-#         Other Sektion        #
-################################
-RewriteRule ^impressum/?(.+)?$ impressum.php [NC]
-RewriteRule ^nutzungsbedingungen/?(.+)?$ nutzungsbedingungen.php [NC]
-RewriteRule ^datenschutz/?(.*)$ datenschutz.php [NC]
-RewriteRule ^activate/(.+)/?(.*)$ activate.php?code=$1 [NC]
-RewriteRule ^login/?(.+)?$ login.php [NC]
-RewriteRule ^logout/?(.+)?$ logout.php [NC]
-RewriteRule ^lostpw/?(.+)?$ lostpw.php [NC]
-RewriteRule ^register/?(.+)?$ register.php [NC]
-RewriteRule ^changedata/?(.+)?$ ucp.php [NC]
-RewriteRule ^delete/?(.+)?$ delete.php [NC]
-RewriteRule ^style/style_[a-f0-9]{32}.css style/style.css [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L,QSA]

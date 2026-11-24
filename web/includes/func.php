@@ -40,6 +40,8 @@ function dbconnect() {
 	}
 }
 $dblink = dbconnect();
+// PDO connection; replaces $dblink once all queries are migrated
+$db = \Wkqb\Database::fromEnv($_ENV);
 function dbclose(){
 	global $dblink;
 	mysqli_close($dblink);

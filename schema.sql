@@ -1,0 +1,157 @@
+/*M!999999\- enable the sandbox mode */ 
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
+DROP TABLE IF EXISTS `actions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `actions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `b_id` varchar(10) NOT NULL,
+  `action` text NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `b_id` (`b_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `bots`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `bots` (
+  `b_id` varchar(10) NOT NULL,
+  `b_server` enum('1','2','3','4') NOT NULL,
+  `b_cid` varchar(20) DEFAULT NULL,
+  `b_name` varchar(20) NOT NULL,
+  `b_sodium_pw` text NOT NULL,
+  `b_sodium_nonce` text NOT NULL,
+  `b_sid` text NOT NULL,
+  `b_sid_nonce` text NOT NULL,
+  `b_master` int(11) NOT NULL DEFAULT 0,
+  `b_hitext` varchar(600) NOT NULL DEFAULT 'Hallo %USER%!',
+  `b_wbtext` varchar(600) NOT NULL DEFAULT 'wb %USER%!',
+  `b_prefix` varchar(100) NOT NULL DEFAULT '',
+  `b_suffix` varchar(100) NOT NULL DEFAULT '[%THIS%/%TOTAL%]',
+  `b_jointext` varchar(800) NOT NULL DEFAULT 'Hallo Leute, hier bin ich!',
+  `b_canstartgames` tinyint(4) NOT NULL DEFAULT 0,
+  `b_quotes` longtext DEFAULT NULL,
+  `b_interval` varchar(100) NOT NULL DEFAULT '0,10,20,30,40,50',
+  `b_hours` varchar(100) NOT NULL DEFAULT '*',
+  `b_cmdsign` varchar(5) NOT NULL DEFAULT '!',
+  `b_greetname` text DEFAULT NULL,
+  `b_greethello` text DEFAULT NULL,
+  `b_greetwb` text DEFAULT NULL,
+  `b_owncmds` text DEFAULT NULL,
+  `b_cmdout` text DEFAULT NULL,
+  `b_cmdfluest` text DEFAULT NULL,
+  `b_cmdlevel` text DEFAULT NULL,
+  `b_kireg` text DEFAULT NULL,
+  `b_kiout` text DEFAULT NULL,
+  `b_kimode` text DEFAULT NULL,
+  `b_kibname` text DEFAULT NULL,
+  `b_kigmode` text DEFAULT NULL,
+  `b_kifluest` tinyint(1) NOT NULL DEFAULT 1,
+  `b_hmwords` mediumtext DEFAULT NULL,
+  `b_hmshow` tinyint(1) NOT NULL DEFAULT 0,
+  `b_hmout` varchar(30) NOT NULL DEFAULT 'text',
+  `b_polltitles` longtext DEFAULT NULL,
+  `b_polloptions` longtext DEFAULT NULL,
+  `b_pollvotes` longtext DEFAULT NULL,
+  `b_quiztitles` longtext DEFAULT NULL,
+  `b_quizquestions` longtext DEFAULT NULL,
+  `b_quizanswers` longtext DEFAULT NULL,
+  `b_quizshow` tinyint(1) NOT NULL DEFAULT 0,
+  `b_wmwords` mediumtext DEFAULT NULL,
+  `b_wmshow` tinyint(1) NOT NULL DEFAULT 0,
+  `b_wmhint` tinyint(1) NOT NULL DEFAULT 0,
+  `b_points` text DEFAULT NULL,
+  `b_pointsactive` tinyint(1) NOT NULL DEFAULT 1,
+  `b_tactiontimes` text DEFAULT NULL,
+  `b_tactiontexts` text DEFAULT NULL,
+  `b_tactionlasts` text DEFAULT NULL,
+  `b_lastran` int(11) NOT NULL DEFAULT 0,
+  `b_lastquote` text DEFAULT NULL,
+  `b_chatmaster` varchar(20) DEFAULT '',
+  `b_admins` text DEFAULT NULL,
+  `b_mods` text DEFAULT NULL,
+  `b_ignored` text DEFAULT NULL,
+  `b_guestmode` tinyint(1) NOT NULL DEFAULT 1,
+  `b_lastinput` int(11) NOT NULL DEFAULT 0,
+  `b_autostart` tinyint(1) NOT NULL DEFAULT 0,
+  `b_version` varchar(10) DEFAULT '',
+  `b_debug` tinyint(1) NOT NULL DEFAULT 0,
+  `b_branch` varchar(32) DEFAULT '',
+  PRIMARY KEY (`b_id`),
+  KEY `b_autostart` (`b_autostart`),
+  KEY `b_version` (`b_version`),
+  KEY `b_cid` (`b_cid`),
+  KEY `b_server` (`b_server`),
+  KEY `b_name` (`b_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `quotelogs`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `quotelogs` (
+  `bot` varchar(10) NOT NULL,
+  `timestamp` timestamp NOT NULL DEFAULT current_timestamp(),
+  `quote` text NOT NULL,
+  UNIQUE KEY `bot` (`bot`,`timestamp`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `system_logs`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `system_logs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `timestamp` timestamp NOT NULL DEFAULT current_timestamp(),
+  `bot` varchar(10) NOT NULL,
+  `level` enum('DEBUG','INFO','WARN','ERROR') NOT NULL,
+  `logger` varchar(64) NOT NULL,
+  `message` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `bot` (`bot`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `user_bots`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `user_bots` (
+  `u_id` int(11) NOT NULL,
+  `u_name` varchar(20) NOT NULL,
+  `b_id` varchar(10) NOT NULL,
+  `b_name` varchar(20) NOT NULL,
+  `type` enum('id','data') NOT NULL DEFAULT 'id',
+  PRIMARY KEY (`u_id`,`b_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `users` (
+  `u_id` int(11) NOT NULL AUTO_INCREMENT,
+  `u_nick` varchar(20) NOT NULL,
+  `u_pass` varchar(255) NOT NULL,
+  `u_mail` varchar(100) NOT NULL,
+  `u_active` tinyint(1) NOT NULL DEFAULT 1,
+  `u_updatenote` tinyint(1) NOT NULL DEFAULT 1,
+  `u_reg` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`u_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
+

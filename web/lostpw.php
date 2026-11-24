@@ -8,7 +8,7 @@ switch (count($_POST)){
 
 	break;
 	default:
-		$result_pw=dbquery("SELECT `u_id`,`u_mail`,`u_nick` FROM `users` WHERE `u_nick`='{$_POST['username']}'");
+		$result_pw=dbquery("SELECT `u_id`,`u_mail`,`u_nick` FROM `users` WHERE `u_nick`='".dbescape($_POST['username'])."'");
 		if (dbrows($result_pw)!=1){
 			$error.='<div class="note error">Dieser User existiert nicht!</div>';
 			break;

@@ -1,6 +1,6 @@
 <?php
 require("includes/func.php");
-$result_user=dbquery("SELECT `u_id` FROM `users` WHERE MD5(CONCAT_WS('%',`u_nick`,`u_mail`))='".$_GET['code']."'");
+$result_user=dbquery("SELECT `u_id` FROM `users` WHERE MD5(CONCAT_WS('%',`u_nick`,`u_mail`))='".dbescape($_GET['code'])."'");
 if (dbrows($result_user)!=1){
 	$content='<div class="error note">Der Code ist ungültig.</div>';
 }else{

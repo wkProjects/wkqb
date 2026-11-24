@@ -1,11 +1,40 @@
 {
+  "name": "wkprojects/wkqb-web",
+  "description": "Web interface for the wkQB (Webkicks Quote Bot)",
+  "type": "project",
+  "license": "proprietary",
   "require": {
+    "php": ">=8.5",
     "ext-mysqli": "*",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*",
     "ext-sodium": "*",
     "vlucas/phpdotenv": "^5.0",
     "renoki-co/php-k8s": "^3.0",
     "twig/twig": "^3.0",
     "wkprojects/wkapi": "3.x-dev",
     "symfony/mailer": "^7.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^12.0",
+    "phpstan/phpstan": "^2.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "Wkqb\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Wkqb\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "test:unit": "phpunit --testsuite unit",
+    "analyse": "phpstan analyse"
+  },
+  "config": {
+    "sort-packages": true
   }
 }

@@ -26,7 +26,10 @@ $router->page('/datenschutz', 'datenschutz.php');
 $router->page('/activate/(?<code>[^/]+)', 'activate.php');
 $router->page('/login', 'login.php');
 $router->page('/logout', 'logout.php');
-$router->page('/lostpw', 'lostpw.php');
+// the link route first: routes also match longer paths, the first match wins
+$router->page('/passwort/(?<token>[^/]+)', 'password.php');
+$router->page('/passwort', 'password.php');
+$router->redirect('/lostpw', '/passwort');
 $router->page('/register', 'register.php');
 $router->redirect('/changelog', 'https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805');
 
@@ -53,6 +56,8 @@ $router->add(['POST'], '/js/botreload\.php', 'js/botreload.php', $auth);
 $router->add(['GET'], '/api/config\.php', 'api/config.php');
 $router->add(['GET'], '/countbots\.php', 'countbots.php');
 $router->add(['GET', 'POST'], '/cronscripts/job\.php', 'cron/job.php', ['cron' => true]);
+// every minute: mails the links requested on /passwort
+$router->add(['GET', 'POST'], '/cronscripts/password_resets\.php', 'cron/password_resets.php', ['cron' => true]);
 
 // recoloured hangman images
 $router->add(

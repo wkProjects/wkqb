@@ -106,6 +106,16 @@ CREATE TABLE `quotelogs` (
   UNIQUE KEY `bot` (`bot`,`timestamp`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `reset_requests`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `reset_requests` (
+  `r_id` int(11) NOT NULL AUTO_INCREMENT,
+  `r_login` varchar(100) NOT NULL,
+  `r_time` int(11) NOT NULL,
+  PRIMARY KEY (`r_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `system_logs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -143,7 +153,10 @@ CREATE TABLE `users` (
   `u_active` tinyint(1) NOT NULL DEFAULT 1,
   `u_updatenote` tinyint(1) NOT NULL DEFAULT 1,
   `u_reg` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`u_id`)
+  `u_reset_hash` char(64) DEFAULT NULL,
+  `u_reset_expires` int(11) DEFAULT NULL,
+  PRIMARY KEY (`u_id`),
+  KEY `idx_reset_hash` (`u_reset_hash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

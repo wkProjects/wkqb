@@ -40,7 +40,7 @@ require __DIR__ . '/_header_nologin.inc.php';
 		<div class="navi">
 			<ul id="sidebar">
 				<li><a href="/login">Login</a></li>
-				<li><a href="/lostpw">Passwort vergessen</a></li>
+				<li><a href="/passwort">Passwort vergessen</a></li>
 				<li><a href="/register">Registrieren</a></li>
 			</ul>
 		</div>

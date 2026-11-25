@@ -1,24 +1,10 @@
 <?php
 
-const ARGON_PARAMS = [
-  "memory_cost" => 16384,
-  "time_cost" => 6,
-  "threads" => 4
-];
+const ARGON_PARAMS = \Wkqb\Password::ARGON_PARAMS;
 
-
-function random_str($length, $keyspace = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
-{
-    $pieces = [];
-    $max = mb_strlen($keyspace, '8bit') - 1;
-    for ($i = 0; $i < $length; ++$i) {
-        $pieces []= $keyspace[random_int(0, $max)];
-    }
-    return implode('', $pieces);
-}
 
 function hashPassword($password){
-    return password_hash($password, PASSWORD_ARGON2ID, ARGON_PARAMS);
+    return \Wkqb\Password::hash((string) $password);
 }
 
 function decryptSodiumPw($nonce, $input){

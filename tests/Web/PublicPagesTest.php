@@ -13,7 +13,7 @@ final class PublicPagesTest extends WebTestCase
     /** @return iterable<string, array{string}> */
     public static function pages(): iterable
     {
-        foreach (['/', '/start', '/index.php', '/impressum', '/datenschutz', '/nutzungsbedingungen', '/login', '/lostpw'] as $path) {
+        foreach (['/', '/start', '/index.php', '/impressum', '/datenschutz', '/nutzungsbedingungen', '/login', '/passwort'] as $path) {
             yield $path => [$path];
         }
     }
@@ -95,12 +95,8 @@ final class PublicPagesTest extends WebTestCase
         $this->assertSame(200, $this->browser->get('/style/style.css')->status);
     }
 
-    public function testLostPasswordWithUnknownUser(): void
+    public function testOldPasswordPageRedirects(): void
     {
-        $response = $this->browser->post('/lostpw', ['username' => 'gibtsnicht', 'usermail' => 'a@example.org']);
-
-        $this->assertOk($response);
-        // the same answer as for a known nick, so the form doesn't tell which nicks exist
-        $this->assertStringContainsString('Falls Nick und E-Mail-Adresse zu einem Account gehören', $response->body);
+        $this->assertRedirect($this->browser->get('/lostpw'), '/passwort');
     }
 }

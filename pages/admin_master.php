@@ -7,18 +7,11 @@ $botdata = $myBots[$_GET['id']];
 if ($botdata["master"]!=$myID){
 	redirect("/admin/start");
 }
-$tokenName="master";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 
 
 		if ($_POST['newid']==1){
@@ -103,7 +96,7 @@ foreach ($db->fetchAll('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`=? O
 			<div class="note">Die Bot-ID ist <?=$botdata["id"];?></div>
 			<div class="formwrapper">
 				<form method="post" action="/admin/master/<?=$_GET['id'];?>">
-                                        <input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+                                        <input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wer soll der neue Master sein? Nur der Master kann diese Seite sehen!&lt;/p&gt;');">
 						<label for="newmaster">Master:</label><span class="formw"><input class="formfield" type="text" name="newmaster" id="newmaster" /></span>
 					</div>

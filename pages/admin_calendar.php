@@ -4,18 +4,11 @@ if (!isset($myBots[$_GET['id']])){
 	redirect("/admin/start");
 }
 $botdata = $myBots[$_GET['id']];
-$tokenName="calendar";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		foreach ($_POST["tactiontext"] AS $key=>$value){
 			if (empty($value)){
 				unset($_POST["tactiontext"][$key]);
@@ -66,7 +59,7 @@ if ($botConfig['b_tactiontexts'] != ""){
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/calendar/<?=$_GET['id'];?>">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row">
 						<span class="formw"><input name="tactionminute[]" class="sformfield" /> <input name="tactionhour[]" class="sformfield" /> <input name="tactionday[]" class="sformfield" /> <input name="tactionmonth[]" class="sformfield" /> <input name="tactionwday[]" class="sformfield" /> <input name="tactionyear[]" class="sformfield" /> <input name="tactiontext[]" class="formfield" /></span>
 					</div>

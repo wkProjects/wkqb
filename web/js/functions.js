@@ -7,6 +7,9 @@ function botlogin(id){
 	$("loginbutton").disable();
 	$("logoutbutton").disable();
 	new Ajax.Request('/js/botlogin.php?id='+id, {
+		method: 'post',
+		parameters: {token: csrfToken()},
+		onFailure: botActionFailed,
 		onSuccess: function(response) {
 			var r = response.responseText;
 			if (r == "isloggedin"){
@@ -32,6 +35,9 @@ function botlogout(id){
 	$("loginbutton").disable();
 	$("logoutbutton").disable();
 	new Ajax.Request('/js/botlogout.php?id='+id, {
+		method: 'post',
+		parameters: {token: csrfToken()},
+		onFailure: botActionFailed,
 		onSuccess: function(response) {
 			var r = response.responseText;
 			if (r == "notloggedin"){
@@ -55,6 +61,9 @@ function botreload(id){
 	$("loginbutton").disable();
 	$("logoutbutton").disable();
 	new Ajax.Request('/js/botreload.php?id='+id, {
+		method: 'post',
+		parameters: {token: csrfToken()},
+		onFailure: botActionFailed,
 		onSuccess: function(response) {
 			var r = response.responseText;
 			if (r == "notloggedin"){
@@ -69,4 +78,13 @@ function botreload(id){
 			$("logoutbutton").enable();
 		}
 	});
+}
+function csrfToken(){
+	var meta = document.querySelector('meta[name="csrf-token"]');
+	return meta ? meta.getAttribute("content") : "";
+}
+function botActionFailed(){
+	$("actionstatus").innerHTML='<img src="style/error.png" /> Ein Fehler ist aufgetreten! Bitte lade die Seite neu.';
+	$("loginbutton").enable();
+	$("logoutbutton").enable();
 }

@@ -18,10 +18,7 @@ switch (count($_POST)){
 			}
 		}
 		if (empty($error)){
-			session_start();
-			$_SESSION['u_id']=$data['u_id'];
-			$_SESSION['u_nick']=$data['u_nick'];
-			$_SESSION['login']=true;
+			\Wkqb\Session::login(URL, (int) $data['u_id'], $data['u_nick']);
 			header("Location: /admin/start");
 			if (password_needs_rehash($data['u_pass'], PASSWORD_ARGON2ID, ARGON_PARAMS)){
 				$db->run("UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?", [hashPassword($passwort), $data['u_id']]);

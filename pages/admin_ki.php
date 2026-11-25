@@ -4,18 +4,11 @@ if (!isset($myBots[$_GET['id']])){
 	redirect("/admin/start");
 }
 $botdata = $myBots[$_GET['id']];
-$tokenName="ki";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		//var_dump($_POST);
 		//array_map("trim",$_POST);
 		foreach ($_POST["kireg"] AS $key=>$value){
@@ -75,7 +68,7 @@ if ($botConfig['b_kireg'] != ""){
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/ki/<?=$_GET['id'];?>">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
                     <div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot auch auf geflüsterte KI reagieren?&lt;/p&gt;');">
                         <label for="kifluest">Flüster-Reaktion:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_kifluest'])?'checked="checked" ':""?> name="kifluest" id="kifluest" /></span>
                     </div>

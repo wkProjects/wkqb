@@ -1,7 +1,5 @@
 <?php
-
-session_start();
-$myBots = getOwnBots($_SESSION['u_id']);
+$myBots = getOwnBots($_SESSION['u_id'] ?? null);
 
 if (!isset($myBots[$_GET['id']])){
 	die("false");

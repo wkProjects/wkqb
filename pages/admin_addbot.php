@@ -1,16 +1,9 @@
 <?php include __DIR__ . '/_header_login.inc.php';
-$tokenName="addbot";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		if(!empty($_POST['botid'])){
 			$d=$db->fetch("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_id`=?", [$_POST['botid']]);
 			if ($d !== null){
@@ -78,7 +71,7 @@ switch (count($_POST)){
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/addbot">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn du die ID des Bots hast, gibst du sie einfach hier ein. Die anderen Angaben sind dann überflüssig!&lt;/p&gt;&lt;p&gt;Solltest keine ID bekannt sein, füllst du einfach nur die anderen Felder aus!&lt;/p&gt;');">
 						<label for="botid">Bot-ID:</label><span class="formw"><input class="formfield" type="text" name="botid" id="botid" value="" /></span>
 					</div>

@@ -4,18 +4,11 @@ if (!isset($myBots[$_GET['id']])){
 	redirect("/admin/start");
 }
 $botdata = $myBots[$_GET['id']];
-$tokenName="polls";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		//array_map("trim",$_POST);
 		$botConfig=$db->fetch("SELECT `b_polltitles`,`b_polloptions`,`b_pollvotes` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 		$pollarray=array();
@@ -82,7 +75,7 @@ if ($botConfig['b_polltitles'] != ""){
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/polls/<?=$_GET['id'];?>">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row">
 						<span class="formw"><input class="formfield top" type="text" name="newpolltitle" /> <textarea rows="3" cols="35" name="newpolloptions"></textarea></span>
 					</div>

@@ -4,18 +4,11 @@ if (!isset($myBots[$_GET['id']])){
 	redirect("/admin/start");
 }
 $botdata = $myBots[$_GET['id']];
-$tokenName="wordmix";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		$tmpwords = explode("\n",$_POST['wmwords']);
 		$newwords=array();
 		$tmpwords = array_map("trim",$tmpwords);
@@ -61,7 +54,7 @@ $botConfig=$db->fetch('SELECT `b_wmwords`,`b_wmshow`,`b_wmhint` FROM `bots` WHER
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/wordmix/<?=$_GET['id'];?>">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach dem Spielende die richtige Lösung angezeigt.&lt;/p&gt;');">
 						<label for="wmshow">Lösungsanzeige:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_wmshow'])?"checked='checked'":""?> name="wmshow" id="wmshow" /></span>
 					</div>

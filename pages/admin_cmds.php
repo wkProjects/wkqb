@@ -4,18 +4,11 @@ if (!isset($myBots[$_GET['id']])){
 	redirect("/admin/start");
 }
 $botdata = $myBots[$_GET['id']];
-$tokenName="cmds";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		//array_map("trim",$_POST);
 		$d=$db->fetch("SELECT `b_cmdsign` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 		foreach ($_POST["cmdname"] AS $key=>$value){
@@ -68,7 +61,7 @@ if ($botConfig['b_owncmds'] != ""){
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/cmds/<?=$_GET['id'];?>">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row">
 						<span class="formw"><input class="formfield" type="text" name="cmdname[]" /> <input class="formfield" type="text" name="cmdout[]" /> <select name="cmdfluest[]"><option value="0">Keine Aktion beim Fl&uuml;stern</option><option value="1">Kann nur gefl&uuml;stert werden</option><option value="2">Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0">Gast</option><option value="1">Registriert</option><option value="2">Mod</option><option value="3">Admin</option><option value="4">Master</option></select></span>
 					</div>

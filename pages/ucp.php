@@ -1,17 +1,10 @@
 <?php
 include __DIR__ . '/_header_login.inc.php';
-$tokenName="ucp";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		$ud=$db->fetch("SELECT * FROM `users` WHERE `u_id`=?", [$myID]);
 		if(empty($_POST['username'])){
 			$error.="<div class='note error'>Es wurden nicht alle Felder ausgef&uuml;llt.</div>";
@@ -42,6 +35,7 @@ switch (count($_POST)){
 		$db->run("UPDATE `user_bots` SET `u_name`=? WHERE `u_id`=?", [$_POST['username'], $myID]);
 		$error.="<div class='note success'>Die Einstellungen wurden gespeichert!</div>";
 		$myNick = $_POST['username'];
+		$_SESSION['u_nick'] = $username_sql;
 	break;
 }
 $ud=$db->fetch("SELECT * FROM `users` WHERE `u_id`=?", [$myID]);
@@ -66,7 +60,7 @@ $ud=$db->fetch("SELECT * FROM `users` WHERE `u_id`=?", [$myID]);
 			<p>Der Punkt "PM bei Update" hat nur einen Effekt, wenn ihr Bot-Hauptadmin eines Bots seid. Ist der Haken gesetzt, bekommt ihr eine PM, wenn der Bot sich aufgrund eines Updates neu startet.</p>
 			<div class="formwrapper">
 				<form method="post" action="/changedata">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row">
 						<label for="username">Name:</label><span class="formw"><input type="text" size="25" maxlength="20" name="username" id="username" value="<?=$ud['u_nick'];?>" /></span>
 					</div>

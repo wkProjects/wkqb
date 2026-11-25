@@ -7,18 +7,11 @@ $botdata = $myBots[$_GET['id']];
 if ($botdata["master"]==$myID){
 	redirect("/admin/start");
 }
-$tokenName="removebot";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		$db->run("DELETE FROM `user_bots` WHERE `b_id`=? AND `u_id`=?", [$botdata["id"], $myID]);
 		redirect("/admin/start");
 	break;
@@ -46,7 +39,7 @@ switch (count($_POST)){
 		<div class="part">
 		<?=$error;?>
 			<form method="post" action="/admin/removebot/<?=$_GET['id'];?>">
-				<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+				<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 				<input type="submit" name="submit" value="Ja, ich möchte den Bot abgeben" />
 			</form>
 		</div>          

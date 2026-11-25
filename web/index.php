@@ -58,6 +58,18 @@ if (($route['options']['bootstrap'] ?? true) === true) {
     require __DIR__ . '/../includes/func.php';
 }
 
+if (($route['options']['auth'] ?? false) === true
+    && $_SERVER['REQUEST_METHOD'] === 'POST'
+    && !\Wkqb\Session::isValidCsrfToken($_POST['token'] ?? null)) {
+    http_response_code(403);
+    header('Content-Type: text/html; charset=UTF-8');
+    echo '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Ungültige Anfrage | wkqb.de</title></head>'
+        . '<body style="font-family:Verdana,sans-serif;text-align:center;"><h1>Ungültige Anfrage</h1>'
+        . '<p>Die Anfrage konnte nicht überprüft werden, eventuell ist deine Sitzung abgelaufen. Bitte lade die Seite neu und versuche es erneut.</p>'
+        . '<p><a href="/admin/start">Zurück</a></p></body></html>';
+    exit;
+}
+
 if (($route['options']['cron'] ?? false) === true && !\Wkqb\CronAccess::isAllowed($_SERVER, $_GET, $_ENV)) {
     http_response_code(403);
     exit('Forbidden');

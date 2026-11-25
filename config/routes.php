@@ -11,6 +11,7 @@ use Wkqb\Router;
  * Options:
  *   bootstrap: false  - page doesn't need includes/func.php (DB, session config, k8s)
  *   cron: true        - only callable by the cron runner (see Wkqb\CronAccess)
+ *   auth: true        - logged-in area: POST requests need the session's CSRF token
  */
 
 $router = new Router();
@@ -30,22 +31,23 @@ $router->page('/register', 'register.php');
 $router->redirect('/changelog', 'https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805');
 
 // account
-$router->page('/changedata', 'ucp.php');
-$router->page('/delete', 'delete.php');
+$auth = ['auth' => true];
+$router->page('/changedata', 'ucp.php', $auth);
+$router->page('/delete', 'delete.php', $auth);
 
 // bot administration; {id} is the position of the bot in the user's bot list
-$router->page('/admin/start', 'admin_start.php');
-$router->page('/admin/addbot', 'admin_addbot.php');
+$router->page('/admin/start', 'admin_start.php', $auth);
+$router->page('/admin/addbot', 'admin_addbot.php', $auth);
 $botPages = ['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'quiz', 'greetings', 'ki', 'cmds', 'polls', 'calendar', 'log', 'master', 'removebot'];
 foreach ($botPages as $botPage) {
-    $router->page('/admin/' . $botPage . '/(?<id>\d+)', 'admin_' . $botPage . '.php');
+    $router->page('/admin/' . $botPage . '/(?<id>\d+)', 'admin_' . $botPage . '.php', $auth);
 }
 $router->redirect('/admin/(?:' . implode('|', $botPages) . ')', '/admin/start');
 
-// AJAX endpoints of the bot buttons
-$router->page('/js/botlogin\.php', 'js/botlogin.php');
-$router->page('/js/botlogout\.php', 'js/botlogout.php');
-$router->page('/js/botreload\.php', 'js/botreload.php');
+// AJAX endpoints of the bot buttons; POST only, as they change state
+$router->add(['POST'], '/js/botlogin\.php', 'js/botlogin.php', $auth);
+$router->add(['POST'], '/js/botlogout\.php', 'js/botlogout.php', $auth);
+$router->add(['POST'], '/js/botreload\.php', 'js/botreload.php', $auth);
 
 // machine endpoints: bot config (URL is baked into the bots' k8s secrets), stats, cron
 $router->add(['GET'], '/api/config\.php', 'api/config.php');

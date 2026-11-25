@@ -6,20 +6,13 @@ if (!isset($myBots[$_GET['id']])){
 $botdata = $myBots[$_GET['id']];
 $botConfig=$db->fetch('SELECT `b_cid`,`b_server`,`b_name`,`b_jointext`,`b_canstartgames`,`b_cmdsign`,`b_guestmode`,`b_autostart` FROM `bots` WHERE `b_id`=?', [$botdata["id"]]);
 
-$tokenName="config";
 $pwstring="";
 $pwparams=[];
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		if (empty($_POST['autostart'])){
 			$_POST['autostart']=0;
 		}
@@ -76,7 +69,7 @@ switch (count($_POST)){
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/config/<?=$_GET['id'];?>">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn du hier einen Haken setzt, wird der Bot automatisch gestartet, wenn er einmal ausgeloggt ist.&lt;/p&gt;');">
 						<label for="autostart">Autostart:</label><span class="formw"><input type="checkbox" name="autostart" id="autostart" value="1" <?=($botConfig['b_autostart'])?'checked="checked" ':""?>/> Aktiv</span>
 					</div>

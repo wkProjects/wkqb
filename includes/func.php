@@ -11,9 +11,7 @@ $twig->addFilter(
 	new \Twig\TwigFilter('base64_encode', 'base64_encode')
 );
 define("URL", \Wkqb\BaseUrl::fromEnvironment($_SERVER, $_ENV));
-if (session_status() === PHP_SESSION_NONE) {
-    session_set_cookie_params(0, "/", $_SERVER['SERVER_NAME'], true, true);
-}
+\Wkqb\Session::resume(URL);
 require __DIR__ . "/api.php";
 setlocale (LC_TIME, 'de_DE.UTF-8', 'de_DE', 'de_DE.UTF8', 'ge');
 //$options = explode("\n",$globconf);

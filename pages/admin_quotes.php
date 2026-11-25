@@ -4,18 +4,11 @@ if (!isset($myBots[$_GET['id']])){
 	redirect("/admin/start");
 }
 $botdata = $myBots[$_GET['id']];
-$tokenName="quotes";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		if ($_POST['interval'] == "" || $_POST['hours'] == ""){
 			$error .= '<div class="error note">Du musst ein Intervall angeben!</div>';
 		}
@@ -54,7 +47,7 @@ $botConfig=$db->fetch('SELECT `b_interval`,`b_hours`,`b_quotes`,`b_prefix`,`b_su
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/quotes/<?=$_GET['id'];?>">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;In welchen Minuten soll der Bot seine Sprüche senden?&lt;/p&gt;&lt;p&gt;Die Syntax entspricht der von crontab (bis auf */5 o.ä.), bitte evtl. googlen.&lt;/p&gt;&lt;p&gt;Hier ein paar Kurzformen:&lt;/p&gt;&lt;div&gt;&lt;a href=&quot;#&quot; onclick=&quot;document.getElementById(\'interval\').value=\'0,5,10,15,20,25,30,35,40,45,50,55\';return false;&quot;&gt;Alle 5 Minuten&lt;/a&gt;&lt;/div&gt;&lt;div&gt;&lt;a href=&quot;#&quot; onclick=&quot;document.getElementById(\'interval\').value=\'0,10,20,30,40,50\';return false;&quot;&gt;Alle 10 Minuten&lt;/a&gt;&lt;/div&gt;&lt;div&gt;&lt;a href=&quot;#&quot; onclick=&quot;document.getElementById(\'interval\').value=\'0,30\';return false;&quot;&gt;Jede halbe Stunde&lt;/a&gt;&lt;/div&gt;&lt;div&gt;&lt;a href=&quot;#&quot; onclick=&quot;document.getElementById(\'interval\').value=\'0\';return false;&quot;&gt;Nur um xx:00&lt;/a&gt;&lt;/div&gt;');">
 						<label for="interval">Minuten:</label><span class="formw"><input class="formfield" type="text" name="interval" id="interval" value="<?=$botConfig['b_interval'];?>" /></span>
 					</div>

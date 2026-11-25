@@ -4,18 +4,11 @@ if (!isset($myBots[$_GET['id']])){
 	redirect("/admin/start");
 }
 $botdata = $myBots[$_GET['id']];
-$tokenName="greetings";
-$tokenCorrect = @(strlen($_POST["token"]) > 0 && $_SESSION["token_$tokenName"] != $_POST["token"]);
-$_SESSION["token_$tokenName"] = hash('sha256', uniqid());
 switch (count($_POST)){
         case 0:
         break;
         default:
                 $error = "";
-                if ($tokenCorrect){
-                        $error .= '<div class="error note">Ein Fehler ist aufgetreten, bitte versuche es erneut</div>';
-                        break;
-                }
 		//array_map("trim",$_POST);
 		foreach ($_POST["greetname"] AS $key=>$value){
 			if (empty($value)){
@@ -83,7 +76,7 @@ if ($botConfig['b_greetname'] != ""){
 			<?=$error;?>
 			<div class="formwrapper">
 				<form method="post" action="/admin/greetings/<?=$_GET['id'];?>">
-					<input type="hidden" name="token" value="<?=$_SESSION["token_$tokenName"];?>" />
+					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll die Standard-Begrüßung sein?&lt;/p&gt;&lt;p&gt;Platzhalter:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;%USER% - Wird durch den Usernamen ersetzt&lt;/li&gt;&lt;/ul&gt;');">
 						<label for="hitext">Standard-Begrüßung:</label><span class="formw"><input class="formfield" type="text" name="hitext" id="hitext" value="<?=$botConfig['b_hitext'];?>" /></span>
 					</div>

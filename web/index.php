@@ -75,5 +75,16 @@ if (($route['options']['cron'] ?? false) === true && !\Wkqb\CronAccess::isAllowe
     exit('Forbidden');
 }
 
+if (is_array($route['target'])) {
+    // a controller: the logged-in area redirects visitors to the start page, as the legacy pages did
+    if (($route['options']['auth'] ?? false) === true && !\Wkqb\Session::isLoggedIn()) {
+        \Wkqb\Http\Response::redirect('/start')->send();
+        exit;
+    }
+    [$class, $method] = $route['target'];
+    (new $class($app))->$method($route['params'])->send();
+    exit;
+}
+
 unset($router, $requestPath);
 require __DIR__ . '/../pages/' . $route['target'];

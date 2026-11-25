@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Wkqb\Controller\PasswordController;
+use Wkqb\Controller\QuotesController;
 use Wkqb\Router;
 
 /*
@@ -27,8 +29,10 @@ $router->page('/activate/(?<code>[^/]+)', 'activate.php');
 $router->page('/login', 'login.php');
 $router->page('/logout', 'logout.php');
 // the link route first: routes also match longer paths, the first match wins
-$router->page('/passwort/(?<token>[^/]+)', 'password.php');
-$router->page('/passwort', 'password.php');
+$router->get('/passwort/(?<token>[^/]+)', [PasswordController::class, 'resetForm']);
+$router->post('/passwort/(?<token>[^/]+)', [PasswordController::class, 'reset']);
+$router->get('/passwort', [PasswordController::class, 'request']);
+$router->post('/passwort', [PasswordController::class, 'sendLink']);
 $router->redirect('/lostpw', '/passwort');
 $router->page('/register', 'register.php');
 $router->redirect('/changelog', 'https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805');
@@ -41,11 +45,14 @@ $router->page('/delete', 'delete.php', $auth);
 // bot administration; {id} is the position of the bot in the user's bot list
 $router->page('/admin/start', 'admin_start.php', $auth);
 $router->page('/admin/addbot', 'admin_addbot.php', $auth);
-$botPages = ['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'quiz', 'greetings', 'ki', 'cmds', 'polls', 'calendar', 'log', 'master', 'removebot'];
-foreach ($botPages as $botPage) {
+$router->get('/admin/quotes/(?<id>\d+)', [QuotesController::class, 'show'], $auth);
+$router->post('/admin/quotes/(?<id>\d+)', [QuotesController::class, 'save'], $auth);
+// not yet moved to controllers
+$legacyBotPages = ['config', 'quotelist', 'hangman', 'wordmix', 'quiz', 'greetings', 'ki', 'cmds', 'polls', 'calendar', 'log', 'master', 'removebot'];
+foreach ($legacyBotPages as $botPage) {
     $router->page('/admin/' . $botPage . '/(?<id>\d+)', 'admin_' . $botPage . '.php', $auth);
 }
-$router->redirect('/admin/(?:' . implode('|', $botPages) . ')', '/admin/start');
+$router->redirect('/admin/(?:quotes|' . implode('|', $legacyBotPages) . ')', '/admin/start');
 
 // AJAX endpoints of the bot buttons; POST only, as they change state
 $router->add(['POST'], '/js/botlogin\.php', 'js/botlogin.php', $auth);

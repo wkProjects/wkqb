@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Wkqb\Controller;
+
+use Wkqb\App;
+use Wkqb\Http\Response;
+use Wkqb\Session;
+
+/**
+ * Base of the controllers. A controller method gets the route parameters and returns a Response.
+ * Login, CSRF and cron access are checked by the front controller (web/index.php) from the route options.
+ */
+abstract class Controller
+{
+    public function __construct(protected readonly App $app)
+    {
+    }
+
+    /**
+     * @param array<string, mixed> $vars
+     */
+    protected function page(string $template, array $vars = [], int $status = 200): Response
+    {
+        return $this->app->view()->page($template, $vars, $status);
+    }
+
+    /** A text field of the submitted form ('' if missing or not a string, e.g. name[]). */
+    protected static function post(string $name): string
+    {
+        return is_string($_POST[$name] ?? null) ? $_POST[$name] : '';
+    }
+
+    /** Id of the logged-in user (only in routes with the auth option). */
+    protected function userId(): int
+    {
+        if (!Session::isLoggedIn()) {
+            throw new \LogicException('Not logged in');
+        }
+        return (int) $_SESSION['u_id'];
+    }
+
+    protected function userNick(): string
+    {
+        return (string) ($_SESSION['u_nick'] ?? '');
+    }
+
+    /**
+     * A bot of the logged-in user by its position in the navigation ({id} in /admin/<page>/{id}).
+     *
+     * @return array{index: int, server: string, cid: string, name: string, id: string, master: int}|null
+     */
+    protected function ownBot(mixed $index): ?array
+    {
+        if (!is_string($index) || preg_match('/^\d+$/', $index) !== 1) {
+            return null;
+        }
+        $bot = $this->app->ownBots($this->userId())[(int) $index] ?? null;
+        return $bot === null ? null : ['index' => (int) $index] + $bot;
+    }
+
+    /**
+     * A page of the bot settings, with the sidebar (settings navigation, chat, login/logout buttons).
+     *
+     * @param array{index: int, server: string, cid: string, name: string, id: string, master: int} $bot
+     * @param array<string, mixed> $vars
+     */
+    protected function botPage(string $template, array $bot, array $vars = []): Response
+    {
+        return $this->page($template, $vars + ['bot' => $bot, 'botNav' => $this->botNav($bot)]);
+    }
+
+    /**
+     * @param array{index: int, master: int} $bot
+     * @return array<string, string> link text => URL
+     */
+    private function botNav(array $bot): array
+    {
+        $i = $bot['index'];
+        $isMaster = $bot['master'] === $this->userId();
+        return [
+            'Allgemein' => "/admin/config/{$i}",
+            'Sprüche' => "/admin/quotes/{$i}",
+            'Spruchliste' => "/admin/quotelist/{$i}",
+            'Hangman' => "/admin/hangman/{$i}",
+            'Quiz' => "/admin/quiz/{$i}",
+            'Wordmix' => "/admin/wordmix/{$i}",
+            'Begrüßungen' => "/admin/greetings/{$i}",
+            'Eigene Befehle' => "/admin/cmds/{$i}",
+            'KI' => "/admin/ki/{$i}",
+            'Umfragen' => "/admin/polls/{$i}",
+            'Kalender' => "/admin/calendar/{$i}",
+            'Log' => "/admin/log/{$i}",
+            ($isMaster ? 'Master' : 'Bot abgeben') => $isMaster ? "/admin/master/{$i}" : "/admin/removebot/{$i}",
+        ];
+    }
+}

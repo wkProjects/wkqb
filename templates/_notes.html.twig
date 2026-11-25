@@ -1,0 +1,2 @@
+{#- Messages after saving: notes = list of {type: 'success'|'warning'|'error', text} -#}
+{% for note in notes %}<div class="note {{ note.type }}">{{ note.text }}</div>{% endfor %}

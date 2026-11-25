@@ -1,0 +1,57 @@
+{#- The frame of every page (formerly pages/_header_login.inc.php, _header_nologin.inc.php, _footer.inc.php) -#}
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="de" lang="de">
+	<head>
+		<title>wkQuoteBot | wkqb.de</title>
+		<meta http-equiv="content-type" content="text/html" />
+		<meta name="description" content="" />
+		<meta name="author" content="" />
+		<meta name="keywords" content="" />
+{% if layout.csrfToken %}
+		<meta name="csrf-token" content="{{ layout.csrfToken }}" />
+{% endif %}
+		<base href="{{ base_url }}/" />
+		<link href="{{ asset('style/style.css') }}" type="text/css" rel="stylesheet" />
+{% if layout.user %}
+		<script type="text/javascript" src="{{ asset('js/prototype.js') }}"></script>
+		<script type="text/javascript" src="{{ asset('js/functions.js') }}"></script>
+{% endif %}
+{% block meta %}{% endblock %}
+	</head>
+	<body>
+		<div id="container">
+			<div id="top">
+				<div id="tabs">
+					<ul id="top-navi">
+{% if layout.user %}
+						<li><a href="/admin/start">Start</a></li>
+{% if layout.bots %}
+						<li class="spacer"></li>
+{% endif %}
+{% for bot in layout.bots %}
+						<li><a id="bot{{ bot.index }}" style="{{ bot.running ? 'color:#090;' : 'color:#900;' }}" href="/admin/config/{{ bot.index }}">{{ bot.name }}</a></li>
+{% endfor %}
+{% else %}
+						<li><a href="/start">Start</a></li>
+						<li><a href="/login">Login</a></li>
+{% endif %}
+						<li class="spacer"></li>
+						<li><a href="https://webkicks.de/forum/viewforum.php?f=29">Support &amp; Dokumentation</a></li>
+						<li><a href="https://wkprojects.org/chat">Chat</a></li>
+					</ul>
+				</div>
+				<div id="header">
+					<img src="/style/banner.png" alt="Banner wkQB.de" />
+				</div>
+				<div class="clear"></div>
+			</div>
+{% block content %}{% endblock %}
+<div id="footer">
+	&copy; 2011-{{ 'now'|date('Y') }} by wkqb.de - <a href="/impressum">Impressum</a> - <a href="/datenschutz">Datenschutz & Cookies</a> - <a href="/nutzungsbedingungen">Nutzungsbedingungen</a>
+	<div style="text-align:center;">Von den {{ layout.botCount }} registrierten Bots laufen im Moment {{ layout.runningCount }}!</div>
+	<br />
+	</div>
+</div>
+</div>
+</body>
+</html>

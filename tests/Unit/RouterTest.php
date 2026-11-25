@@ -6,6 +6,7 @@ namespace Wkqb\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Wkqb\Controller\PasswordController;
 use Wkqb\Router;
 
 final class RouterTest extends TestCase
@@ -136,5 +137,24 @@ final class RouterTest extends TestCase
         $router = (new Router())->page('/h/(?<mode>a|b)/(\d+)', 'h.php');
 
         self::assertSame(['mode' => 'a'], $router->match('GET', '/h/a/5')['params'] ?? null);
+    }
+
+    public function testControllerRoutesByMethod(): void
+    {
+        $router = (new Router())
+            ->get('/passwort/(?<token>[^/]+)', [PasswordController::class, 'resetForm'])
+            ->post('/passwort/(?<token>[^/]+)', [PasswordController::class, 'reset']);
+
+        $get = $router->match('GET', '/passwort/abc');
+        $post = $router->match('POST', '/passwort/abc');
+        $put = $router->match('PUT', '/passwort/abc');
+
+        self::assertNotNull($get);
+        self::assertSame([PasswordController::class, 'resetForm'], $get['target']);
+        self::assertSame(['token' => 'abc'], $get['params']);
+        self::assertNotNull($post);
+        self::assertSame([PasswordController::class, 'reset'], $post['target']);
+        self::assertNotNull($put);
+        self::assertFalse($put['allowed']);
     }
 }

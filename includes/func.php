@@ -80,3 +80,6 @@ function getBase64Image($imageFile, $color, $oldColor="ff6600"){
 require_once __DIR__ . '/mail.php';
 require_once __DIR__ . '/passwords.inc.php';
 require_once __DIR__ . '/bots.inc.php';
+
+// the services for the controllers (src/Controller)
+$app = new \Wkqb\App($db, $botController, $chatFactory, URL);

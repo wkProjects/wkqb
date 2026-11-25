@@ -1,0 +1,17 @@
+{#- Left sidebar of the bot settings pages (formerly the sub navigation and pages/_buttons.inc.php) -#}
+	<div id="left-sidebar">
+		<h3>Einstellungen</h3>
+		<div class="navi">
+			<ul id="sidebar">
+{% for text, url in botNav %}
+				<li><a href="{{ url }}">{{ text }}</a></li>
+{% endfor %}
+			</ul>
+			<div class="centertext">Chat: {{ bot.cid }} auf server{{ bot.server }}</div>
+			<div class="centertext">
+				<button type="button" id="loginbutton" onclick="botlogin({{ bot.index }});return false;"><span style="color:#080;font-weight:bold;">Login</span></button>
+				<button type="button" id="logoutbutton" onclick="botlogout({{ bot.index }});return false;"><span style="color:#800;font-weight:bold;">Logout</span></button>
+			</div>
+			<div id="actionstatus" style="display:none;"></div>
+		</div>
+	</div>

@@ -2,3 +2,4 @@
 log/
 vendor/
 k8s-ca.crt
+.phpunit.cache/

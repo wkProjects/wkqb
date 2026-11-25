@@ -1,0 +1,16 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'bots/_sidebar.html.twig' with {reload: true} %}
+	<div id="right-content">
+		<h3>{{ bot.name }} abgeben</h3>
+		<div class="part">
+			<form method="post" action="/admin/removebot/{{ bot.index }}">
+				<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
+				<input type="submit" name="submit" value="Ja, ich möchte den Bot abgeben" />
+			</form>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

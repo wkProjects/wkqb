@@ -1,0 +1,6 @@
+parameters:
+    # functions of the legacy includes that controllers still call (they are not autoloaded)
+    scanFiles:
+        - includes/func.php
+        - includes/bots.inc.php
+        - includes/passwords.inc.php

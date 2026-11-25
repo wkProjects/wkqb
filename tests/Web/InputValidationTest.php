@@ -127,4 +127,13 @@ final class InputValidationTest extends WebTestCase
         $this->assertSame("guten morgen\n\\d{3}\n(klammer", $this->bot()['b_kireg']);
         $this->assertSame("0\n1\n0", $this->bot()['b_kimode']);
     }
+
+    public function testTooLongCommandSignIsRejected(): void
+    {
+        $response = $this->browser->submit('admin/config/0', ['cmdsign' => '!!!!!!', 'jointext' => 'Hallo', 'guestmode' => '1', 'canstartgames' => '0']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Das Befehlszeichen darf höchstens 5 Zeichen lang sein', $response->body);
+        $this->assertSame('!', $this->bot()['b_cmdsign']);
+    }
 }

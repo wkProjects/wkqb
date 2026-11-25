@@ -1,0 +1,42 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'bots/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3>Eigene Befehle für {{ bot.name }}</h3>
+		<div class="part">
+			{% include '_notes.html.twig' %}
+			<div class="formwrapper">
+				<form method="post" action="/admin/cmds/{{ bot.index }}">
+					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
+					<div class="row">
+						<span class="formw"><input class="formfield" type="text" name="cmdname[]" /> <input class="formfield" type="text" name="cmdout[]" /> <select name="cmdfluest[]"><option value="0">Keine Aktion beim Fl&uuml;stern</option><option value="1">Kann nur gefl&uuml;stert werden</option><option value="2">Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0">Gast</option><option value="1">Registriert</option><option value="2">Mod</option><option value="3">Admin</option><option value="4">Master</option></select></span>
+					</div>
+					{% for cmd in commands %}
+					<div class="row"><span class="formw"><input class="formfield" type="text" name="cmdname[]" value="{{ cmd.name }}" /> <input class="formfield" type="text" name="cmdout[]" value="{{ cmd.output }}" /> <select name="cmdfluest[]"><option value="0" {% if cmd.whisper == 0 %}selected="selected"{% endif %}>Keine Aktion beim Fl&uuml;stern</option><option value="1" {% if cmd.whisper == 1 %}selected="selected"{% endif %}>Kann nur gefl&uuml;stert werden</option><option value="2" {% if cmd.whisper == 2 %}selected="selected"{% endif %}>Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0" {% if cmd.level == 0 %}selected="selected"{% endif %}>Gast</option><option value="1" {% if cmd.level == 1 %}selected="selected"{% endif %}>Registriert</option><option value="2" {% if cmd.level == 2 %}selected="selected"{% endif %}>Mod</option><option value="3" {% if cmd.level == 3 %}selected="selected"{% endif %}>Admin</option><option value="4" {% if cmd.level == 4 %}selected="selected"{% endif %}>Master</option></select></span></div>
+					{% endfor %}
+					<input type="submit" size="25" name="submit" id="submit" value="Absenden" />
+					<div class="spacer">
+						&nbsp;
+					</div>
+				</form>
+			</div>
+			<p>Anleitung:</p>
+			<p>Gebt ins erste Feld den Namen des Befehls ein, z.B. <code>image</code>. Ins zweite Feld muss die Ausgabe, in der folgende Platzhalter benutzt werden k&ouml;nnen:</p>
+			<ul>
+				<li>%USER% (Der Nutzer, der den Befehl gesendet hat)</li>
+				<li>%TIME% (Der Zeitstempel, zu dem der Befehl gesendet wurde (z.B. 15:24)</li>
+				<li>%RANDOM% (Eine Zufallszahl zwischen 0 und 1)</li>
+				<li>%PARAM% (alles, was nach dem Befehl gesendet wurde, bei !image http://URL w&auml;re es http://URL, bei !test 1 3 4 wäre es 1 3 4)</li>
+				<li>%NEW% (Jedes %NEW% entspricht einer neuen Chatzeile! Bei Bli%NEW%Bla%NEW%Blubb sendet der Bot also 3 Texte ab, einmal Bli, einmal Bla und einmal Blubb)</li>
+			</ul>
+			<p>Die letzten beiden Felder sollten selbsterkl&auml;rend sein!</p>
+			<p>Um einen Befehl zu l&ouml;schen, l&ouml;scht einfach dessen Namen oder die Ausgabe ;-)</p>
+			<p>HTML ist unbeschr&auml;nkt nutzbar, seid also vorsichtig, wem ihr welche Befehle freigebt!</p>
+			<p>Außerdem sind zufällige Reaktionen möglich! Dazu werden die Texte, zwischen denen der Bot wählen soll, in einen Block geschrieben und mit der Variable %OR% getrennt:<br />
+			<code><span style="color:#F00;">R{</span>Text1<span style="color:#F00;">%OR%</span>Text2<span style="color:#F00;">}/R</span></code>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

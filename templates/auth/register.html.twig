@@ -1,0 +1,35 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'auth/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3>Registrieren</h3>
+		<div class="part">
+			{% include '_notes.html.twig' %}
+			<div class="formwrapper">
+				<form method="post" action="/register">
+					<div class="row">
+						<label for="username">Name:</label><span class="formw"><input type="text" size="25" maxlength="20" name="username" id="username" /></span>
+					</div>
+					<div class="row">
+						<label for="userpass">Passwort:</label><span class="formw"><input type="password" size="25" name="userpass" id="userpass"/></span>
+					</div>
+					<div class="row">
+						<label for="usermail">eMail-Addresse (optional):</label><span class="formw"><input type="text" size="25" name="usermail" id="usermail" /></span>
+					</div>
+
+					<div class="row"><strong>Solltest du keine E-Mail-Adresse angeben kannst du dein Passwort nicht zur&uuml;cksetzen, falls du es vergisst!</strong></div>
+					<p><input type="checkbox" name="tos" id="tos" value="1" /><label for="tos">Ich habe die <a href="/nutzungsbedingungen">Nutzungsbedingungen</a> und die <a href="/datenschutz">Erl&auml;uterungen zum Datenschutz</a> gelesen und akzeptiere diese.</label></p>
+					<div class="row">
+						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Jetzt registrieren"/></span>
+					</div>
+					<div class="spacer">
+						&nbsp;
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

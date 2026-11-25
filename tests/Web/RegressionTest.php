@@ -31,7 +31,7 @@ final class RegressionTest extends WebTestCase
         $this->loginAs();
     }
 
-    // admin_master.php
+    // MasterController
 
     public function testMasterRemovesAManager(): void
     {
@@ -215,6 +215,6 @@ final class RegressionTest extends WebTestCase
 
     private function errorNote(string $body): string
     {
-        return preg_match('#<div class="error note">(.*?)</div>#s', $body, $m) === 1 ? $m[1] : '';
+        return preg_match('#<div class="note error">(.*?)</div>#s', $body, $m) === 1 ? $m[1] : '';
     }
 }

@@ -6,6 +6,7 @@ namespace Wkqb;
 
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Wkqb\Http\Response;
 
@@ -26,6 +27,13 @@ final class View
             'autoescape' => 'html',
         ]);
         $this->twig->addGlobal('base_url', $baseUrl);
+        // escaping for element content: like "html", but quotes stay quotes ({{ note.text|escape_text }});
+        // never use it for attribute values
+        $this->twig->addFilter(new TwigFilter(
+            'escape_text',
+            static fn (string $value): string => htmlspecialchars($value, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+            ['is_safe' => ['html']],
+        ));
         $this->twig->addFunction(new TwigFunction('asset', $this->asset(...)));
     }
 

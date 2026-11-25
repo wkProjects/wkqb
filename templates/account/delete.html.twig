@@ -1,0 +1,18 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'admin/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3>Account löschen</h3>
+		<div class="part">
+			{% include '_notes.html.twig' %}
+			<p>Bitte beachte: Eine Löschung kann nicht rückgängig gemacht werden! Bitte achte auch darauf, dass die von dir kontrollierten Bots NICHT gelöscht werden! Solltest du noch Master eines Bots sein, musst du den Bot entweder abgeben oder löschen.</p>
+			<form method="post" action="/delete">
+				<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
+				<input type="submit" name="submit" value="Ja, ich möchte mich löschen" />
+			</form>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

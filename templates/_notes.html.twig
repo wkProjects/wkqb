@@ -1,2 +1,3 @@
-{#- Messages after saving: notes = list of {type: 'success'|'warning'|'error', text} -#}
-{% for note in notes %}<div class="note {{ note.type }}">{{ note.text }}</div>{% endfor %}
+{#- Messages after saving: notes = list of {type: 'success'|'warning'|'error', text}. The text is element
+    content, so quotes around entered values stay readable ("…") and are still safe -#}
+{% for note in notes %}<div class="note {{ note.type }}">{{ note.text|escape_text }}</div>{% endfor %}

@@ -197,7 +197,7 @@ final class BotSettingsTest extends WebTestCase
 
         $this->assertOk($response);
         $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
-        $this->assertStringContainsString('"Haus"ist zu kurz', $response->body);
+        $this->assertStringContainsString('"Haus" ist zu kurz', $response->body);
         $this->assertStringContainsString('"Ab12cdefg" enthielt ungültige Zeichen', $response->body);
         $bot = $this->bot();
         $this->assertSame("Kartoffel\nSpaziergang", $bot['b_wmwords']);

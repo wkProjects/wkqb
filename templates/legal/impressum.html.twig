@@ -1,0 +1,25 @@
+{% extends 'layout.html.twig' %}
+{% block meta %}		<meta name="robots" content="noindex" />
+{% endblock %}
+{% block content %}
+<div id="content-container">
+{% include 'legal/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3 class="headline">Impressum</h3>
+		<div class="part">
+			<div id="impressum">
+				<strong>Inhaltlich Verantwortlicher und Administrator</strong>
+				<br>
+				<address>
+					Bastian Schwetzel<br>
+					Moerser Str. 33<br>
+					47475 Kamp-Lintfort<br>
+					<br>
+					E-Mail: bs@chainbear.de
+				</address>
+			</div>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

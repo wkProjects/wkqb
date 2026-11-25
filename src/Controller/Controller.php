@@ -11,6 +11,8 @@ use Wkqb\Session;
 /**
  * Base of the controllers. A controller method gets the route parameters and returns a Response.
  * Login, CSRF and cron access are checked by the front controller (web/index.php) from the route options.
+ *
+ * @phpstan-type Bot array{index: int, server: string, cid: string, name: string, id: string, master: int}
  */
 abstract class Controller
 {
@@ -30,6 +32,24 @@ abstract class Controller
     protected static function post(string $name): string
     {
         return is_string($_POST[$name] ?? null) ? $_POST[$name] : '';
+    }
+
+    /**
+     * An array field of the submitted form (name[]), elements that are not strings become ''. Keys are kept,
+     * so the fields of one row can be looked up by the key of another field.
+     *
+     * @return array<int|string, string>
+     */
+    protected static function postList(string $name): array
+    {
+        $value = $_POST[$name] ?? [];
+        return is_array($value) ? array_map(static fn (mixed $v): string => is_string($v) ? $v : '', $value) : [];
+    }
+
+    /** 1 if the checkbox was submitted as checked, else 0 (empty('') and empty('0') are false, as in the old pages). */
+    protected static function checked(string $name): int
+    {
+        return !empty(self::post($name)) ? 1 : 0;
     }
 
     /** Id of the logged-in user (only in routes with the auth option). */

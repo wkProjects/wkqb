@@ -1,0 +1,43 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'admin/_sidebar.html.twig' %}
+	<div id="right-content-forms">
+		<h3>Bot hinzufügen</h3>
+		<div class="part">
+			{% include '_notes.html.twig' %}
+			<div class="formwrapper">
+				<form method="post" action="/admin/addbot">
+					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn du die ID des Bots hast, gibst du sie einfach hier ein. Die anderen Angaben sind dann überflüssig!&lt;/p&gt;&lt;p&gt;Solltest keine ID bekannt sein, füllst du einfach nur die anderen Felder aus!&lt;/p&gt;');">
+						<label for="botid">Bot-ID:</label><span class="formw"><input class="formfield" type="text" name="botid" id="botid" value="" /></span>
+					</div>
+					<hr />
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wie ist die Chat-URL?&lt;/p&gt;');">
+						<label for="chatserver">Chat-URL:</label><span class="formw"><select id="chatserver" name="chatserver"><option value="1">server1</option><option value="2">server2</option><option value="3">server3</option><option value="4">server4</option></select>.webkicks.de/<input class="sformfield" type="text" name="chatname" id="chatname" value="" /></span>
+					</div>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wie heißt der Bot?&lt;/p&gt;');">
+						<label for="botname">Bot-Name:</label><span class="formw"><input class="formfield" type="text" name="botname" id="botname" value="" /></span>
+					</div>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Welches Passwort hat der Bot im Chat?&lt;/p&gt;');">
+						<label for="passwort">Passwort:</label><span class="formw"><input class="formfield" type="password" name="passwort" id="passwort" value="" /></span>
+					</div>
+					<div class="row">
+						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>
+					</div>
+					<div class="spacer">
+						&nbsp;
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+	<div id="right-sidebar">
+		<h3 class="headline">Info</h3>
+		<div class="part" id="infobox">
+			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

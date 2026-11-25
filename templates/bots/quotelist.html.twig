@@ -1,0 +1,17 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'bots/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3>Spruchliste für {{ bot.name }}</h3>
+		<div class="part">
+			<ol style="height:350px;overflow:scroll;">
+				{% for quote in quotes %}
+				<li>{{ quote }}</li>
+				{% endfor %}
+			</ol>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

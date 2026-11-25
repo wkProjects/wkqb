@@ -212,7 +212,8 @@ final class OutputEscapingTest extends WebTestCase
         $response = $this->browser->submit('admin/hangman/0', ['hmshow' => '1', 'hmwords' => '<b>x</b>&"', 'imgSet' => 'gerade', 'imgColor' => 'ff6600']);
 
         $this->assertOk($response);
-        $this->assertStringContainsString('Das Wort "&lt;b&gt;x&lt;/b&gt;&amp;&quot;" enthielt', $response->body);
+        // element content: tags and & are escaped, quotes need not be
+        $this->assertStringContainsString('Das Wort "&lt;b&gt;x&lt;/b&gt;&amp;"" enthielt', $response->body);
         $this->assertStringNotContainsString('&amp;lt;', $response->body);
     }
 

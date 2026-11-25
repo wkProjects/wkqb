@@ -1,0 +1,43 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'bots/_sidebar.html.twig' %}
+	<div id="right-content-forms">
+		<h3>Begrüßungs-Einstellungen für {{ bot.name }}</h3>
+		<div class="part">
+			{% include '_notes.html.twig' %}
+			<div class="formwrapper">
+				<form method="post" action="/admin/greetings/{{ bot.index }}">
+					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll die Standard-Begrüßung sein?&lt;/p&gt;&lt;p&gt;Platzhalter:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;%USER% - Wird durch den Usernamen ersetzt&lt;/li&gt;&lt;/ul&gt;');">
+						<label for="hitext">Standard-Begrüßung:</label><span class="formw"><input class="formfield" type="text" name="hitext" id="hitext" value="{{ form.hitext }}" /></span>
+					</div>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll die Standard-\'Willkommen zurück\'-Nachricht sein?&lt;/p&gt;&lt;p&gt;Platzhalter:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;%USER% - Wird durch den Usernamen ersetzt&lt;/li&gt;&lt;/ul&gt;');">
+						<label for="wbtext">Standard-WB:</label><span class="formw"><input class="formfield" type="text" name="wbtext" id="wbtext" value="{{ form.wbtext }}" /></span>
+					</div>
+					<fieldset>
+						<legend onmouseover="showInfo('&lt;p&gt;Ins erste Feld kommt der Name des Users, ins zweite die Nachricht beim ersten Einloggen, ins dritte die Nachricht beim erneuten Einloggen.&lt;/p&gt;');">Besondere Begrüßungen</legend>
+						<div class="row" onmouseover="showInfo('&lt;p&gt;Ins erste Feld kommt der Name des Users, ins zweite die Nachricht beim ersten Einloggen, ins dritte die Nachricht beim erneuten Einloggen.&lt;/p&gt;');">
+							<span class="formw"><input class="formfield" type="text" name="greetname[]" /> <input class="formfield" type="text" name="greethello[]" /> <input class="formfield" type="text" name="greetwb[]" /></span>
+						</div>
+						{% for greeting in greetings %}
+						<div class="row"><span class="formw"><input class="formfield" type="text" name="greetname[]" value="{{ greeting.name }}" /> <input class="formfield" type="text" name="greethello[]" value="{{ greeting.hello }}" /> <input class="formfield" type="text" name="greetwb[]" value="{{ greeting.welcomeBack }}" /></span></div>
+						{% endfor %}
+					</fieldset>
+					<input type="submit" size="25" name="submit" id="submit" value="Absenden" />
+					<div class="spacer">
+						&nbsp;
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+	<div id="right-sidebar">
+		<h3 class="headline">Info</h3>
+		<div class="part" id="infobox">
+			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

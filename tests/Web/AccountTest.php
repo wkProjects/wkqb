@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Web;
 
+use Wkqb\Password;
 use Wkqb\Tests\Support\Browser;
 use Wkqb\Tests\Support\TestDatabase;
 use Wkqb\Tests\Support\WebTestCase;
@@ -57,7 +58,7 @@ final class AccountTest extends WebTestCase
 
     public function testChangePassword(): void
     {
-        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'userpass' => 'neues-passwort']);
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'userpass' => 'neues-passwort', 'userpass2' => 'neues-passwort']);
 
         $this->assertOk($response);
         $hash = (string) $this->userValue('u_pass');
@@ -70,6 +71,55 @@ final class AccountTest extends WebTestCase
         $wrong = new Browser($this->server);
         $wrong->login('tester', TestDatabase::PASSWORD);
         $this->assertNull($wrong->cookie('PHPSESSID'));
+    }
+
+    public function testPasswordThatIsTooShortIsRejected(): void
+    {
+        $before = $this->userValue('u_pass');
+
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'userpass' => 'kurz123', 'userpass2' => 'kurz123']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Das Passwort muss mindestens ' . Password::MIN_LENGTH . ' Zeichen lang sein.', $response->body);
+        $this->assertSame($before, $this->userValue('u_pass'));
+        $this->assertSame('tester@example.org', $this->userValue('u_mail'), 'nothing is saved');
+    }
+
+    public function testPasswordConfirmationMustMatch(): void
+    {
+        $before = $this->userValue('u_pass');
+
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'userpass' => 'neues-passwort', 'userpass2' => 'anderes-passwort']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Die beiden Passwörter sind nicht identisch.', $response->body);
+        $this->assertSame($before, $this->userValue('u_pass'));
+        $this->assertSame('tester@example.org', $this->userValue('u_mail'), 'nothing is saved');
+    }
+
+    public function testPasswordWithoutConfirmationIsRejected(): void
+    {
+        $before = $this->userValue('u_pass');
+
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'userpass' => 'neues-passwort']);
+
+        $this->assertStringContainsString('Die beiden Passwörter sind nicht identisch.', $response->body);
+        $this->assertSame($before, $this->userValue('u_pass'));
+    }
+
+    public function testConfirmationAloneKeepsPassword(): void
+    {
+        $before = $this->userValue('u_pass');
+
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'userpass' => '', 'userpass2' => 'irgendwas']);
+
+        $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
+        $this->assertSame($before, $this->userValue('u_pass'));
+    }
+
+    public function testChangedataHasPasswordConfirmationField(): void
+    {
+        $this->assertStringContainsString('name="userpass2"', $this->browser->get('changedata')->body);
     }
 
     public function testMailIsOptional(): void
@@ -112,7 +162,7 @@ final class AccountTest extends WebTestCase
         $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'kein-mail']);
 
         $this->assertOk($response);
-        $this->assertStringContainsString('kein g&uuml;ltiges Format', $response->body);
+        $this->assertStringContainsString('kein gültiges Format', $response->body);
         $this->assertSame('tester@example.org', $this->userValue('u_mail'));
     }
 
@@ -211,5 +261,32 @@ final class AccountTest extends WebTestCase
     private function userValue(string $column): mixed
     {
         return ($this->user() ?? [])[$column] ?? null;
+    }
+
+    public function testNickIsTrimmedEverywhere(): void
+    {
+        $this->loginAs(TestDatabase::COMANAGER);
+        try {
+            $response = $this->browser->submit('changedata', ['username' => '  neuername  ', 'usermail' => ' comanager@example.org ', 'updatenote' => '1']);
+
+            $this->assertOk($response);
+            $this->assertSame('neuername', TestDatabase::row('SELECT `u_nick` FROM `users` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID])['u_nick'] ?? null);
+            $this->assertSame('comanager@example.org', TestDatabase::row('SELECT `u_mail` FROM `users` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID])['u_mail'] ?? null);
+            $this->assertSame('neuername', TestDatabase::row('SELECT `u_name` FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID])['u_name'] ?? null);
+        } finally {
+            TestDatabase::run('UPDATE `users` SET `u_nick` = ? WHERE `u_id` = ?', [TestDatabase::COMANAGER, TestDatabase::COMANAGER_ID]);
+            TestDatabase::run('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [TestDatabase::COMANAGER, TestDatabase::COMANAGER_ID]);
+        }
+    }
+
+    public function testTooLongNickIsRejected(): void
+    {
+        $this->loginAs(TestDatabase::COMANAGER);
+
+        $response = $this->browser->submit('changedata', ['username' => str_repeat('x', 21), 'usermail' => 'comanager@example.org']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('höchstens 20 Zeichen', $response->body);
+        $this->assertSame(TestDatabase::COMANAGER, TestDatabase::row('SELECT `u_nick` FROM `users` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID])['u_nick'] ?? null);
     }
 }

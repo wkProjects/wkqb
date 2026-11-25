@@ -14,7 +14,7 @@ $botConfig=$db->fetch('SELECT `b_quotes` FROM `bots` WHERE `b_id`=?', [$botdata[
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -22,13 +22,13 @@ $botConfig=$db->fetch('SELECT `b_quotes` FROM `bots` WHERE `b_id`=?', [$botdata[
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Spruchliste für <?=$botdata["name"];?></h3>
+		<h3>Spruchliste für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<ol style="height:350px;overflow:scroll;">
 				<?php
 					$quotes=array_map("stripslashes",explode("\n",$botConfig['b_quotes']));
 					foreach ($quotes AS $quote){
-						echo '<li>'.$quote.'</li>';
+						echo '<li>'.e($quote).'</li>';
 						echo "\n";
 					}
 				?>

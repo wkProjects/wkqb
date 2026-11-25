@@ -63,7 +63,7 @@ if ($botConfig['b_greetname'] != ""){
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -71,17 +71,17 @@ if ($botConfig['b_greetname'] != ""){
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Begrüßungs-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Begrüßungs-Einstellungen für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
-				<form method="post" action="/admin/greetings/<?=$_GET['id'];?>">
+				<form method="post" action="/admin/greetings/<?=e($_GET['id']);?>">
 					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll die Standard-Begrüßung sein?&lt;/p&gt;&lt;p&gt;Platzhalter:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;%USER% - Wird durch den Usernamen ersetzt&lt;/li&gt;&lt;/ul&gt;');">
-						<label for="hitext">Standard-Begrüßung:</label><span class="formw"><input class="formfield" type="text" name="hitext" id="hitext" value="<?=$botConfig['b_hitext'];?>" /></span>
+						<label for="hitext">Standard-Begrüßung:</label><span class="formw"><input class="formfield" type="text" name="hitext" id="hitext" value="<?=e($botConfig['b_hitext']);?>" /></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll die Standard-\'Willkommen zurück\'-Nachricht sein?&lt;/p&gt;&lt;p&gt;Platzhalter:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;%USER% - Wird durch den Usernamen ersetzt&lt;/li&gt;&lt;/ul&gt;');">
-						<label for="wbtext">Standard-WB:</label><span class="formw"><input class="formfield" type="text" name="wbtext" id="wbtext" value="<?=$botConfig['b_wbtext'];?>" /></span>
+						<label for="wbtext">Standard-WB:</label><span class="formw"><input class="formfield" type="text" name="wbtext" id="wbtext" value="<?=e($botConfig['b_wbtext']);?>" /></span>
 					</div>
 					<fieldset>
 						<legend onmouseover="showInfo('&lt;p&gt;Ins erste Feld kommt der Name des Users, ins zweite die Nachricht beim ersten Einloggen, ins dritte die Nachricht beim erneuten Einloggen.&lt;/p&gt;');">Besondere Begrüßungen</legend>
@@ -92,7 +92,7 @@ if ($botConfig['b_greetname'] != ""){
 							$i=0;
 							if (count($greetarray)>0){
 								foreach ($greetarray as $sgreet){
-									echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="greetname[]" value="'.htmlentities($sgreet[0],ENT_QUOTES).'" /> <input class="formfield" type="text" name="greethello[]" value="'.htmlentities($sgreet[1],ENT_QUOTES).'" /> <input class="formfield" type="text" name="greetwb[]" value="'.htmlentities($sgreet[2],ENT_QUOTES).'" /></span></div>';
+									echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="greetname[]" value="'.e($sgreet[0]).'" /> <input class="formfield" type="text" name="greethello[]" value="'.e($sgreet[1]).'" /> <input class="formfield" type="text" name="greetwb[]" value="'.e($sgreet[2]).'" /></span></div>';
 									$i++;
 								}
 							}

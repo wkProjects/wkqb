@@ -17,7 +17,7 @@ switch (count($_POST)){
 				unset($tmpwords[$key]);
 			}elseif (preg_match("/[^\pL ]/i",$value)==1){
 				unset($tmpwords[$key]);
-				$error.='<div class="warning note">Das Wort "'.$value.'" enthielt ungültige Zeichen und wurde entfernt!</div>';
+				$error.='<div class="warning note">Das Wort "'.e($value).'" enthielt ungültige Zeichen und wurde entfernt!</div>';
 			}else{
 				$newwords[]=$value;
 			}
@@ -58,7 +58,7 @@ if ($botConfig['b_hmout'] == "text"){
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -66,23 +66,23 @@ if ($botConfig['b_hmout'] == "text"){
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Hangman-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Hangman-Einstellungen für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
-				<form method="post" action="/admin/hangman/<?=$_GET['id'];?>">
+				<form method="post" action="/admin/hangman/<?=e($_GET['id']);?>">
 					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach dem Spielende die richtige Lösung angezeigt.&lt;/p&gt;');">
 						<label for="hmshow">Lösungsanzeige:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_hmshow'])?"checked='checked'":""?> name="hmshow" id="hmshow" /></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Gib hier die Hangman-Wörter ein. Pro Zeile ein Begriff, es sind nur die 26 Buchstaben des Alphabets und Leerzeichen IM BEGRIFF erlaubt, am Anfang oder Ende jedoch nicht!&lt;/p&gt;');">
-						<label for="hmwords">Wörter:</label><span class="formw"><textarea name="hmwords" rows="10" cols="30" id="hmwords" wrap="off"><?=$botConfig['b_hmwords'];?></textarea></span>
+						<label for="hmwords">Wörter:</label><span class="formw"><textarea name="hmwords" rows="10" cols="30" id="hmwords" wrap="off"><?=e($botConfig['b_hmwords']);?></textarea></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wie soll die Ausgabe des Hangman-Spiels aussehen?&lt;/p&gt;&lt;p&gt;Damit der Bot Bilder ausgeben kann, muss er Admin sein!&lt;/p&gt;');">
 						<label for="imgSet">Ausgabeart:</label><span class="formw"><select class="formfield" id="imgSet" name="imgSet"><option value="text"<?=($val == "text")?" selected='selected'":""?>>Text</option><optgroup label="Bilder"><option value="gerade"<?php if ($val == "gerade"){echo " selected='selected'";}?>>Gerade</option><option value="handgemalt"<?php if ($val == "handgemalt"){echo " selected='selected'";}?>>Handgemalt</option><option value="strichliste"<?php if ($val == "strichliste"){echo " selected='selected'";}?>>Strichliste</option></optgroup></select></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Das hier musst du nur ausfüllen, wenn du bei Ausgabeart nicht \'Text\' gewählt hast! Erlaubt sind 6-stellige Hexadezimalcodes.&lt;/p&gt;');">
-						<label for="imgColor">Ausgabefarbe:</label><span class="formw"><input class="formfield" type="text" name="imgColor" id="imgColor" value="<?=$color;?>" /></span>
+						<label for="imgColor">Ausgabefarbe:</label><span class="formw"><input class="formfield" type="text" name="imgColor" id="imgColor" value="<?=e($color);?>" /></span>
 					</div>
 					<div class="row">
 						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>

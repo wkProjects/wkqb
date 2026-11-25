@@ -62,7 +62,7 @@ if ($botConfig['b_polltitles'] != ""){
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -70,11 +70,11 @@ if ($botConfig['b_polltitles'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Umfragen für <?=$botdata["name"];?></h3>
+		<h3>Umfragen für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
-				<form method="post" action="/admin/polls/<?=$_GET['id'];?>">
+				<form method="post" action="/admin/polls/<?=e($_GET['id']);?>">
 					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row">
 						<span class="formw"><input class="formfield top" type="text" name="newpolltitle" /> <textarea rows="3" cols="35" name="newpolloptions"></textarea></span>
@@ -102,7 +102,7 @@ if ($botConfig['b_polltitles'] != ""){
 								if ($totalvotes[-1]){
 									$votestr = 'Keine Stimmen bisher!';
 								}
-								echo '<div class="row"><span class="formw"><input class="formfield top" type="text" name="poll[]" value="'.$pollentry[0].'" /> <textarea rows="3" cols="35" name="idontcare[]" readonly="readonly" wrap="off">'.$polloptionstr.'</textarea> <textarea rows="3" cols="35" name="ireallydontcare[]" readonly="readonly" wrap="off">'.$votestr.'</textarea></span></div>';
+								echo '<div class="row"><span class="formw"><input class="formfield top" type="text" name="poll[]" value="'.e($pollentry[0]).'" /> <textarea rows="3" cols="35" name="idontcare[]" readonly="readonly" wrap="off">'.e($polloptionstr).'</textarea> <textarea rows="3" cols="35" name="ireallydontcare[]" readonly="readonly" wrap="off">'.e($votestr).'</textarea></span></div>';
 								$i++;
 							}
 						}
@@ -117,7 +117,7 @@ if ($botConfig['b_polltitles'] != ""){
 			<p>In das erste Textfeld gebt ihr den Titel der Umfrage ein, in das zweite, größere, Textfeld kommen die Antwortmöglichkeiten, wobei pro Zeile eine Antwortmöglichkeit eingegeben werden muss.</p>
 			<p style="font-weight:bold;color:#F00;">Achtung: Ändert ihr den Titel einer vorhandenen Umfrage, wird diese Umfrage GELÖSCHT! Dies dient einfach der Verhinderung der Manipulation von Ergebnissen.</p>
 			<p>Bei den vorhandenen Umfragen stehen im 3. Textfeld die Ergebnisse.</p>
-			<p>Im Chat müsst ihr den Befehl "<?=$botConfig["b_cmdsign"];?>umfrage" benutzen, alles weitere erklärt euch dann der Bot ;-)</p>
+			<p>Im Chat müsst ihr den Befehl "<?=e($botConfig["b_cmdsign"]);?>umfrage" benutzen, alles weitere erklärt euch dann der Bot ;-)</p>
 		</div>
 	</div>
 	<div class="clear">&nbsp;</div>

@@ -62,13 +62,13 @@ $ud=$db->fetch("SELECT * FROM `users` WHERE `u_id`=?", [$myID]);
 				<form method="post" action="/changedata">
 					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row">
-						<label for="username">Name:</label><span class="formw"><input type="text" size="25" maxlength="20" name="username" id="username" value="<?=$ud['u_nick'];?>" /></span>
+						<label for="username">Name:</label><span class="formw"><input type="text" size="25" maxlength="20" name="username" id="username" value="<?=e($ud['u_nick']);?>" /></span>
 					</div>
 					<div class="row">
 						<label for="userpass">Passwort:</label><span class="formw"><input type="password" size="25" name="userpass" id="userpass" /></span>
 					</div>
 					<div class="row">
-						<label for="usermail">eMail-Addresse:</label><span class="formw"><input type="text" size="25" name="usermail" id="usermail" value="<?=$ud['u_mail'];?>"/></span>
+						<label for="usermail">eMail-Addresse:</label><span class="formw"><input type="text" size="25" name="usermail" id="usermail" value="<?=e($ud['u_mail']);?>"/></span>
 					</div>
 					<div class="row">
 						<label for="updatenote">PM bei Update:</label><span class="formw"><input type="checkbox" name="updatenote" id="updatenote" value="1" <?=($ud['u_updatenote']==1)?'checked="checked" ':""?>/></span>

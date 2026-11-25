@@ -16,7 +16,7 @@ $logs = $db->fetchAll("SELECT `timestamp`, `level`, `logger`, `message` FROM `sy
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -24,7 +24,7 @@ $logs = $db->fetchAll("SELECT `timestamp`, `level`, `logger`, `message` FROM `sy
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Log für <?=$botdata["name"];?></h3>
+		<h3>Log für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<div class="formwrapper">
 				<table>
@@ -35,11 +35,11 @@ $logs = $db->fetchAll("SELECT `timestamp`, `level`, `logger`, `message` FROM `sy
 						<th>Nachricht</th>
 					</tr>
 					<?php foreach($logs as $log): ?>
-					<tr class="logging-<?=strtolower($log['level'])?>">
-						<td><time><?=$log['timestamp']?></time></td>
-						<td><?=$log['level']?></td>
-						<td><?=$log['logger']?></td>
-						<td><?=$log['message']?></td>
+					<tr class="logging-<?=e(strtolower($log['level']));?>">
+						<td><time><?=e($log['timestamp']);?></time></td>
+						<td><?=e($log['level']);?></td>
+						<td><?=e($log['logger']);?></td>
+						<td><?=e($log['message']);?></td>
 					</tr>
 				<?php endforeach; ?>
 				</table>

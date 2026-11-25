@@ -33,7 +33,7 @@ switch (count($_POST)){
 		if (isset($_POST['managers']) && count($_POST['managers'] > 0)){
 			foreach ($_POST['managers'] as $manager){
 				$db->run("DELETE FROM `user_bots` WHERE `u_name`=? AND `b_id`=?", [$manager, $botdata["id"]]);
-				$error.='<div class="success note">Der User '.$manager.' ist kein Verwalter mehr!</div>';
+				$error.='<div class="success note">Der User '.e($manager).' ist kein Verwalter mehr!</div>';
 			}
 		}
 
@@ -82,7 +82,7 @@ foreach ($db->fetchAll('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`=? O
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -90,24 +90,24 @@ foreach ($db->fetchAll('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`=? O
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Master-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Master-Einstellungen für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<?=$error;?>
-			<div class="note">Die Bot-ID ist <?=$botdata["id"];?></div>
+			<div class="note">Die Bot-ID ist <?=e($botdata["id"]);?></div>
 			<div class="formwrapper">
-				<form method="post" action="/admin/master/<?=$_GET['id'];?>">
+				<form method="post" action="/admin/master/<?=e($_GET['id']);?>">
                                         <input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wer soll der neue Master sein? Nur der Master kann diese Seite sehen!&lt;/p&gt;');">
 						<label for="newmaster">Master:</label><span class="formw"><input class="formfield" type="text" name="newmaster" id="newmaster" /></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wer soll der neue Bot-Hauptadmin sein? Nur dieser kann alle Bot-Befehle nutzen!&lt;/p&gt;');">
-						<label for="botha">Bot-Hauptadmin:</label><span class="formw"><input class="formfield" type="text" name="botha" id="botha" value="<?=$botConfig['b_chatmaster'];?>" /></span>
+						<label for="botha">Bot-Hauptadmin:</label><span class="formw"><input class="formfield" type="text" name="botha" id="botha" value="<?=e($botConfig['b_chatmaster']);?>" /></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter sollen Bot-Admin sein?&lt;/p&gt;');">
-						<label for="admins">Admins:</label><span class="formw"><textarea name="admins" rows="5" cols="30" id="admins" wrap="off"><?=str_replace(":", PHP_EOL, $botConfig['b_admins']);?></textarea></span>
+						<label for="admins">Admins:</label><span class="formw"><textarea name="admins" rows="5" cols="30" id="admins" wrap="off"><?=e(str_replace(":", PHP_EOL, $botConfig['b_admins']));?></textarea></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter sollen Bot-Mod sein?&lt;/p&gt;');">
-						<label for="mods">Mods:</label><span class="formw"><textarea name="mods" rows="5" cols="30" id="mods" wrap="off"><?=str_replace(":", PHP_EOL, $botConfig['b_mods']);?></textarea></span>
+						<label for="mods">Mods:</label><span class="formw"><textarea name="mods" rows="5" cols="30" id="mods" wrap="off"><?=e(str_replace(":", PHP_EOL, $botConfig['b_mods']));?></textarea></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot eine neue ID bekommen?&lt;/p&gt;');">
 						<label for="newid">Neue ID erzeugen:</label><span class="formw"><input type="checkbox" name="newid" id="newid" value="1" /></span>
@@ -119,8 +119,8 @@ foreach ($db->fetchAll('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`=? O
 					if (isset($users) && count($users) > 0){
 						echo '<br /><fieldset><legend onmouseover="showInfo(\'&lt;p&gt;Wenn du bei einem Verwalter einen Haken setzt, entfernst du ihn aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">Verwalter</legend>';
 						foreach ($users as $manager){
-							echo '<div class="row" onmouseover="showInfo(\'&lt;p&gt;Wenn du diesen Haken setzt, entfernst du &quot;'.$manager[0].'&quot; aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">';
-							echo '<label for="manager_'.$manager[0].'">'.$manager[0].' ('.(($manager[1]=="id")?"ID":"Bot-Daten").'):</label><span class="formw"><input type="checkbox" name="managers[]" id="manager_'.$manager[0].'" value="'.$manager[0].'" /></span>';
+							echo '<div class="row" onmouseover="showInfo(\'&lt;p&gt;Wenn du diesen Haken setzt, entfernst du &quot;'.e(str_replace('\\', '\\\\', e($manager[0]))).'&quot; aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">';
+							echo '<label for="manager_'.e($manager[0]).'">'.e($manager[0]).' ('.(($manager[1]=="id")?"ID":"Bot-Daten").'):</label><span class="formw"><input type="checkbox" name="managers[]" id="manager_'.e($manager[0]).'" value="'.e($manager[0]).'" /></span>';
 							echo '</div>';
 						}
 						echo '</fieldset>';

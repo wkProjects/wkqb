@@ -48,7 +48,7 @@ if ($botConfig['b_owncmds'] != ""){
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -56,11 +56,11 @@ if ($botConfig['b_owncmds'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Eigene Befehle für <?=$botdata["name"];?></h3>
+		<h3>Eigene Befehle für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
-				<form method="post" action="/admin/cmds/<?=$_GET['id'];?>">
+				<form method="post" action="/admin/cmds/<?=e($_GET['id']);?>">
 					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row">
 						<span class="formw"><input class="formfield" type="text" name="cmdname[]" /> <input class="formfield" type="text" name="cmdout[]" /> <select name="cmdfluest[]"><option value="0">Keine Aktion beim Fl&uuml;stern</option><option value="1">Kann nur gefl&uuml;stert werden</option><option value="2">Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0">Gast</option><option value="1">Registriert</option><option value="2">Mod</option><option value="3">Admin</option><option value="4">Master</option></select></span>
@@ -77,7 +77,7 @@ if ($botConfig['b_owncmds'] != ""){
 								$selected6 = ($cmdarray[$i][3] == 2)?'selected="selected"':'';
 								$selected7 = ($cmdarray[$i][3] == 3)?'selected="selected"':'';
 								$selected8 = ($cmdarray[$i][3] == 4)?'selected="selected"':'';
-								echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="cmdname[]" value="'.htmlentities($scmd[0]).'" /> <input class="formfield" type="text" name="cmdout[]" value="'.htmlentities($scmd[1],ENT_COMPAT | ENT_HTML401,"UTF-8").'" /> <select name="cmdfluest[]"><option value="0" '.$selected1.'>Keine Aktion beim Fl&uuml;stern</option><option value="1" '.$selected2.'>Kann nur gefl&uuml;stert werden</option><option value="2" '.$selected3.'>Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0" '.$selected4.'>Gast</option><option value="1" '.$selected5.'>Registriert</option><option value="2" '.$selected6.'>Mod</option><option value="3" '.$selected7.'>Admin</option><option value="4" '.$selected8.'>Master</option></select></span></div>';
+								echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="cmdname[]" value="'.e($scmd[0]).'" /> <input class="formfield" type="text" name="cmdout[]" value="'.e($scmd[1]).'" /> <select name="cmdfluest[]"><option value="0" '.$selected1.'>Keine Aktion beim Fl&uuml;stern</option><option value="1" '.$selected2.'>Kann nur gefl&uuml;stert werden</option><option value="2" '.$selected3.'>Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0" '.$selected4.'>Gast</option><option value="1" '.$selected5.'>Registriert</option><option value="2" '.$selected6.'>Mod</option><option value="3" '.$selected7.'>Admin</option><option value="4" '.$selected8.'>Master</option></select></span></div>';
 								$i++;
 							}
 						}

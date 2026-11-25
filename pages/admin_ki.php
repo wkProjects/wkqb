@@ -55,7 +55,7 @@ if ($botConfig['b_kireg'] != ""){
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -63,11 +63,11 @@ if ($botConfig['b_kireg'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>KI-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>KI-Einstellungen für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
-				<form method="post" action="/admin/ki/<?=$_GET['id'];?>">
+				<form method="post" action="/admin/ki/<?=e($_GET['id']);?>">
 					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
                     <div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot auch auf geflüsterte KI reagieren?&lt;/p&gt;');">
                         <label for="kifluest">Flüster-Reaktion:</label><span class="formw"><input type="checkbox" value="1" <?=($botConfig['b_kifluest'])?'checked="checked" ':""?> name="kifluest" id="kifluest" /></span>
@@ -87,7 +87,7 @@ if ($botConfig['b_kireg'] != ""){
                                     $selected4 = ($kientry[3]==1)?'selected="selected"':'';
                                     $selected5 = ($kientry[4]==0)?'selected="selected"':'';
                                     $selected6 = ($kientry[4]==1)?'selected="selected"':'';
-                                    echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="kireg[]" value="'.htmlentities($kientry[0],ENT_COMPAT | ENT_HTML401,"UTF-8").'" /> <input class="formfield" type="text" name="kiout[]" value="'.htmlentities($kientry[1],ENT_COMPAT | ENT_HTML401,"UTF-8").'" /> <select name="kimode[]"><option value="0" '.$selected1.'>Normal</option><option value="1" '.$selected2.'>RegExp</option></select> <select name="kibname[]"><option value="0" '.$selected3.'>Der Botname muss nicht vorkommen</option><option value="1" '.$selected4.'>Der Botname muss vorkommen</option></select> <select name="kigmode[]"><option value="0" '.$selected5.'>Keine Reaktion bei Gästen</option><option value="1" '.$selected6.'>Reaktion bei Gästen</option></select></span></div>';
+                                    echo '<div class="row"><span class="formw"><input class="formfield" type="text" name="kireg[]" value="'.e($kientry[0]).'" /> <input class="formfield" type="text" name="kiout[]" value="'.e($kientry[1]).'" /> <select name="kimode[]"><option value="0" '.$selected1.'>Normal</option><option value="1" '.$selected2.'>RegExp</option></select> <select name="kibname[]"><option value="0" '.$selected3.'>Der Botname muss nicht vorkommen</option><option value="1" '.$selected4.'>Der Botname muss vorkommen</option></select> <select name="kigmode[]"><option value="0" '.$selected5.'>Keine Reaktion bei Gästen</option><option value="1" '.$selected6.'>Reaktion bei Gästen</option></select></span></div>';
                                     $i++;
                                 }
                             }

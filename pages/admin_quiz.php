@@ -19,7 +19,7 @@ switch (count($_POST)){
 				$newquestions = str_replace("\n","%SEP%",$_POST["quizquestions"][$key]);
 				$newanswers = str_replace("\n","%SEP%",$_POST["quizanswers"][$key]);
 				if (count(explode("%SEP%",$newquestions)) != count(explode("%SEP%",$newanswers))){
-					$error.='<div class="warning note">Die Anzahl von Fragen und Antworten stimmt im Quiz "'.$_POST["quiztitles"][$key].'" nicht überein!</div>';
+					$error.='<div class="warning note">Die Anzahl von Fragen und Antworten stimmt im Quiz "'.e($_POST["quiztitles"][$key]).'" nicht überein!</div>';
 				}else{
 					$newquiztitles[]=$_POST["quiztitles"][$key];
 					$newquizquestions[]=str_replace(array("\r\n", "\r", "\n", "\t"),"%SEP%",$_POST["quizquestions"][$key]);
@@ -50,7 +50,7 @@ if ($botConfig['b_quiztitles'] != ""){
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -58,11 +58,11 @@ if ($botConfig['b_quiztitles'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Quiz-Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Quiz-Einstellungen für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
-				<form method="post" action="/admin/quiz/<?=$_GET['id'];?>">
+				<form method="post" action="/admin/quiz/<?=e($_GET['id']);?>">
 					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row">
 						<span class="formw"><input class="formfield top" type="text" name="quiztitles[]" /> <textarea rows="3" cols="35" name="quizquestions[]" wrap="off"></textarea> <textarea rows="3" cols="35" name="quizanswers[]" wrap="off"></textarea></span>
@@ -75,7 +75,7 @@ if ($botConfig['b_quiztitles'] != ""){
 								$quizquestions = explode("\n",$quizquestionstr);
 								$quizanswerstr = str_replace("%SEP%","\n",$quiz[2]);
 								$quizanswers = explode("\n",$quizanswerstr);
-								echo '<div class="row"><span class="formw"><input class="formfield top" type="text" name="quiztitles[]" value="'.htmlentities($quiz[0],ENT_QUOTES).'" /> <textarea rows="3" cols="35" name="quizquestions[]" wrap="off">'.$quizquestionstr.'</textarea> <textarea rows="3" cols="35" name="quizanswers[]" wrap="off">'.$quizanswerstr.'</textarea></span></div>';
+								echo '<div class="row"><span class="formw"><input class="formfield top" type="text" name="quiztitles[]" value="'.e($quiz[0]).'" /> <textarea rows="3" cols="35" name="quizquestions[]" wrap="off">'.e($quizquestionstr).'</textarea> <textarea rows="3" cols="35" name="quizanswers[]" wrap="off">'.e($quizanswerstr).'</textarea></span></div>';
 								$i++;
 							}
 						}
@@ -90,7 +90,7 @@ if ($botConfig['b_quiztitles'] != ""){
 			</div>
 			<p>Anleitung:</p>
 			<p>Gebt ins erste Feld den Titel des Quizzes ein, in das zweite, größere, Textfeld gehören die Fragen, wobei jede Frage in eine eigene Zeile gehört. Die Antworten kommen ins dritte Textfeld, auch hier eine Antwort pro Zeile.</p>
-			<p>Die Liste aller Quizze bekommt ihr, indem ihr "<?=$botConfig["b_cmdsign"];?>quiz" im Chat absendet.</p>
+			<p>Die Liste aller Quizze bekommt ihr, indem ihr "<?=e($botConfig["b_cmdsign"]);?>quiz" im Chat absendet.</p>
 			<p>Wenn ihr dann ein Quiz startet, stellt der Bot die Fragen in zufälliger Reihenfolge, jedoch maximal 15 Fragen.</p>
 			<p>Die Quiz-Antworten könnt ihr einfach so in den Chat senden, es wird KEIN Befehl benötigt!</p>
 			<p>Jede richtige Antwort bringt 2 Punkte, derjenige, der die meisten Punkte in einem Quiz gesammelt hat, bekommt obendrein 10 Extrapunkte! Bei Gleichstand bekommt derjenige, der zuletzt eine Frage richtig beantwortet hat, die Extrapunkte.</p>

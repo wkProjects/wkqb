@@ -56,7 +56,7 @@ switch (count($_POST)){
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -64,11 +64,11 @@ switch (count($_POST)){
 		</div>
 	</div>
 	<div id="right-content-forms">
-		<h3>Allgemeine Einstellungen für <?=$botdata["name"];?></h3>
+		<h3>Allgemeine Einstellungen für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
-				<form method="post" action="/admin/config/<?=$_GET['id'];?>">
+				<form method="post" action="/admin/config/<?=e($_GET['id']);?>">
 					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn du hier einen Haken setzt, wird der Bot automatisch gestartet, wenn er einmal ausgeloggt ist.&lt;/p&gt;');">
 						<label for="autostart">Autostart:</label><span class="formw"><input type="checkbox" name="autostart" id="autostart" value="1" <?=($botConfig['b_autostart'])?'checked="checked" ':""?>/> Aktiv</span>
@@ -83,10 +83,10 @@ switch (count($_POST)){
 						<label for="newpw">Neues Passwort:</label><span class="formw"><input class="formfield" type="password" name="newpw" id="newpw" value="" /></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Mit welchem Zeichen sollen die Befehle beginnen?&lt;/p&gt;&lt;p&gt;&lt;span style=\'color: #F00; font-weight: bold;\'&gt;!&lt;/span&gt;ping&lt;/p&gt;');">
-						<label for="cmdsign">Befehlszeichen:</label><span class="formw"><input class="formfield" type="text" name="cmdsign" id="cmdsign" value="<?=$botConfig['b_cmdsign'];?>" /></span>
+						<label for="cmdsign">Befehlszeichen:</label><span class="formw"><input class="formfield" type="text" name="cmdsign" id="cmdsign" value="<?=e($botConfig['b_cmdsign']);?>" /></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll der Bot sagen, wenn er sich einloggt?&lt;/p&gt;');">
-						<label for="jointext">Logintext:</label><span class="formw"><input class="formfield" type="text" name="jointext" id="jointext" value="<?=$botConfig['b_jointext'];?>" /></span>
+						<label for="jointext">Logintext:</label><span class="formw"><input class="formfield" type="text" name="jointext" id="jointext" value="<?=e($botConfig['b_jointext']);?>" /></span>
 					</div>
 					<div class="row">
 						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>

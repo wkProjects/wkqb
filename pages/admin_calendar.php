@@ -46,7 +46,7 @@ if ($botConfig['b_tactiontexts'] != ""){
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>
@@ -54,11 +54,11 @@ if ($botConfig['b_tactiontexts'] != ""){
 		</div>
 	</div>
 	<div id="right-content">
-		<h3>Kalender für <?=$botdata["name"];?></h3>
+		<h3>Kalender für <?=e($botdata["name"]);?></h3>
 		<div class="part">
 			<?=$error;?>
 			<div class="formwrapper">
-				<form method="post" action="/admin/calendar/<?=$_GET['id'];?>">
+				<form method="post" action="/admin/calendar/<?=e($_GET['id']);?>">
 					<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 					<div class="row">
 						<span class="formw"><input name="tactionminute[]" class="sformfield" /> <input name="tactionhour[]" class="sformfield" /> <input name="tactionday[]" class="sformfield" /> <input name="tactionmonth[]" class="sformfield" /> <input name="tactionwday[]" class="sformfield" /> <input name="tactionyear[]" class="sformfield" /> <input name="tactiontext[]" class="formfield" /></span>
@@ -67,7 +67,7 @@ if ($botConfig['b_tactiontexts'] != ""){
 						if (count($tactionarray)>0){
 							foreach ($tactionarray as $taction){
 								$timeparts = explode(" ",$taction[1]);
-								echo '<div class="row"><span class="formw"><input name="tactionminute[]" class="sformfield" value="'.$timeparts[0].'" /> <input name="tactionhour[]" class="sformfield" value="'.$timeparts[1].'" /> <input name="tactionday[]" class="sformfield" value="'.$timeparts[2].'" /> <input name="tactionmonth[]" class="sformfield" value="'.$timeparts[3].'" /> <input name="tactionwday[]" class="sformfield" value="'.$timeparts[4].'" /> <input name="tactionyear[]" class="sformfield" value="'.$timeparts[5].'" /> <input name="tactiontext[]" class="formfield" value="'.htmlspecialchars($taction[0]).'" /></span></div>';
+								echo '<div class="row"><span class="formw"><input name="tactionminute[]" class="sformfield" value="'.e($timeparts[0]).'" /> <input name="tactionhour[]" class="sformfield" value="'.e($timeparts[1]).'" /> <input name="tactionday[]" class="sformfield" value="'.e($timeparts[2]).'" /> <input name="tactionmonth[]" class="sformfield" value="'.e($timeparts[3]).'" /> <input name="tactionwday[]" class="sformfield" value="'.e($timeparts[4]).'" /> <input name="tactionyear[]" class="sformfield" value="'.e($timeparts[5]).'" /> <input name="tactiontext[]" class="formfield" value="'.e($taction[0]).'" /></span></div>';
 							}
 						}
 					?>

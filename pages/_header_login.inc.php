@@ -28,7 +28,7 @@ if (!\Wkqb\Session::isLoggedIn()){
 <?php
   if (isset($metatags) && is_array($metatags)) {
     foreach ($metatags as $name => $content) {
-      printf('<meta name="%s" content="%s" />', $name, $content);
+      printf('<meta name="%s" content="%s" />', e($name), e($content));
     }
   }
 ?>
@@ -46,7 +46,7 @@ if (!\Wkqb\Session::isLoggedIn()){
 						$i = 0;
 						foreach ($myBots as $ownbot){
 							$style = (isBotRunning($ownbot["id"]))?"color:#090;":"color:#900;";
-							echo '<li><a id="bot'.$i.'" style="'.$style.'" href="/admin/config/'.$i.'">'.$ownbot["name"].'</a></li>';
+							echo '<li><a id="bot'.$i.'" style="'.$style.'" href="/admin/config/'.$i.'">'.e($ownbot["name"]).'</a></li>';
 							echo "\n";
 							$i++;
 						}

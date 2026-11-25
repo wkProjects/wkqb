@@ -18,7 +18,7 @@ header("X-XSS-Protection: 1; mode=block");
 <?php
   if (isset($metatags) && is_array($metatags)) {
     foreach ($metatags as $name => $content) {
-      printf('<meta name="%s" content="%s" />', $name, $content);
+      printf('<meta name="%s" content="%s" />', e($name), e($content));
     }
   }
 ?>

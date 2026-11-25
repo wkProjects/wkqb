@@ -25,20 +25,20 @@ switch (count($_POST)){
 				<?php
 				$navitems = createSubNav($myID,$_GET['id']);
 				foreach ($navitems AS $linkname => $linkaddr){
-					echo '<li><a href="'.$linkaddr.'">'.$linkname.'</a></li>';
+					echo '<li><a href="'.e($linkaddr).'">'.e($linkname).'</a></li>';
 				}
 				?>
 			</ul>   
-			<div class="centertext">Chat: <?=$botdata["cid"];?> auf server<?=$botdata["server"];?></div>
-			<div class="centertext"><button type="button" id="loginbutton" onclick="botlogin(<?=$_GET['id'];?>);return false;"><span style="color:#080;font-weight:bold;">Login</span></button> <button type="button" id="reloadbutton" onclick="botreload(<?=$_GET['id'];?>);return false;"><span style="color:#880;font-weight:bold;">Reload</span></button> <button type="button" id="logoutbutton" onclick="botlogout(<?=$_GET['id'];?>);return false;"><span style="color:#800;font-weight:bold;">Logout</span></button></div>
+			<div class="centertext">Chat: <?=e($botdata["cid"]);?> auf server<?=e($botdata["server"]);?></div>
+			<div class="centertext"><button type="button" id="loginbutton" onclick="botlogin(<?=e(json_encode($_GET['id'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP));?>);return false;"><span style="color:#080;font-weight:bold;">Login</span></button> <button type="button" id="reloadbutton" onclick="botreload(<?=e(json_encode($_GET['id'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP));?>);return false;"><span style="color:#880;font-weight:bold;">Reload</span></button> <button type="button" id="logoutbutton" onclick="botlogout(<?=e(json_encode($_GET['id'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP));?>);return false;"><span style="color:#800;font-weight:bold;">Logout</span></button></div>
 			<div id="actionstatus" style="display:none;"></div>
 		</div>
 	</div>
 	<div id="right-content">
-		<h3><?=$botdata["name"];?> abgeben</h3>
+		<h3><?=e($botdata["name"]);?> abgeben</h3>
 		<div class="part">
 		<?=$error;?>
-			<form method="post" action="/admin/removebot/<?=$_GET['id'];?>">
+			<form method="post" action="/admin/removebot/<?=e($_GET['id']);?>">
 				<input type="hidden" name="token" value="<?=\Wkqb\Session::csrfToken();?>" />
 				<input type="submit" name="submit" value="Ja, ich möchte den Bot abgeben" />
 			</form>

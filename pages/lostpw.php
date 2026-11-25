@@ -7,17 +7,14 @@ switch (count($_POST)){
 
 	break;
 	default:
-		$data_pw=$db->fetch("SELECT `u_id`,`u_mail`,`u_nick` FROM `users` WHERE `u_nick`=?", [$_POST['username']]);
-		if ($data_pw === null){
-			$error.='<div class="note error">Dieser User existiert nicht!</div>';
-			break;
-		}
-		if (empty($data_pw['u_mail'])){
-			$error.='<div class="note error">Dieser Nutzer hat keine E-Mail-Adresse hinterlegt!</div>';
-			break;
-		}
-		if ($data_pw['u_mail']!=$_POST['usermail']){
-			$error.='<div class="note error">Deine E-Mail-Addresse ist falsch!</div>';
+		// one answer whether or not the nick exists and the address matches, so the form doesn't
+		// tell which nicks exist or which address belongs to them
+		$done='<div class="note success">Falls Nick und E-Mail-Adresse zu einem Account gehören, haben wir dir ein neues Passwort geschickt. Rufe nun deine Mails ab.</div>';
+		$username=is_string($_POST['username'] ?? null) ? trim($_POST['username']) : '';
+		$usermail=is_string($_POST['usermail'] ?? null) ? trim($_POST['usermail']) : '';
+		$data_pw=$db->fetch("SELECT `u_id`,`u_mail`,`u_nick` FROM `users` WHERE `u_nick`=?", [$username]);
+		if ($data_pw === null || $usermail === '' || empty($data_pw['u_mail']) || strtolower($data_pw['u_mail']) !== strtolower($usermail)){
+			$error.=$done;
 			break;
 		}
 		$newpass=random_str(20);
@@ -30,7 +27,7 @@ switch (count($_POST)){
 			$error.='<div class="note error">Beim Mailversand ist ein Fehler aufgetreten. Wende dich an den Support.</div>';
 			break;
 		}
-		$error.='<div class="note success">Es hat alles geklappt! Rufe nun deine Mails ab.</div>';
+		$error.=$done;
 	break;
 }
 require __DIR__ . '/_header_nologin.inc.php';

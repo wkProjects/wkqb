@@ -25,7 +25,7 @@ final class CronAccess
     {
         $token = (string) ($env['CRON_TOKEN'] ?? '');
         if ($token !== '') {
-            $given = (string) ($query['token'] ?? '');
+            $given = is_string($query['token'] ?? null) ? $query['token'] : '';
             $authorization = (string) ($server['HTTP_AUTHORIZATION'] ?? '');
             if (str_starts_with($authorization, 'Bearer ')) {
                 $given = substr($authorization, 7);

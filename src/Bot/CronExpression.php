@@ -24,6 +24,15 @@ final class CronExpression
     private const DAYS_IN_MONTH = [1 => 31, 2 => 29, 3 => 31, 4 => 30, 5 => 31, 6 => 30,
         7 => 31, 8 => 31, 9 => 30, 10 => 31, 11 => 30, 12 => 31];
 
+    /**
+     * Cleans up one field as users type it: "0, 30" → "0,30", " 8 - 16 " → "8-16". Other
+     * whitespace stays, so "0 12" doesn't silently become "012" but remains invalid as one field.
+     */
+    public static function normalizeField(string $field): string
+    {
+        return (string) preg_replace('/\s*([,\/-])\s*/', '$1', trim($field));
+    }
+
     public static function isValid(string $expression): bool
     {
         $fields = preg_split('/\s+/', trim($expression));

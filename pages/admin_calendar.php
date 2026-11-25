@@ -9,7 +9,8 @@ switch (count($_POST)){
         break;
         default:
                 $error = "";
-		foreach ($_POST["tactiontext"] AS $key=>$value){
+		$newtexts = $newtimes = $newlasts = [];
+		foreach ((array) ($_POST["tactiontext"] ?? []) AS $key=>$value){
 			if (empty($value)){
 				unset($_POST["tactiontext"][$key]);
 				unset($_POST["tactionminute"][$key]);
@@ -19,8 +20,20 @@ switch (count($_POST)){
 				unset($_POST["tactionyear"][$key]);
 				unset($_POST["tactionwday"][$key]);
 			}else{
-				$newtexts[]=trim($_POST["tactiontext"][$key]);
-				$newtimes[]=trim(preg_replace("/[^0-9\*\,\-]/i","",$_POST["tactionminute"][$key]))." ".trim(preg_replace("/[^0-9\*\,\-]/i","",$_POST["tactionhour"][$key]))." ".trim(preg_replace("/[^0-9\*\,\-]/i","",$_POST["tactionday"][$key]))." ".trim(preg_replace("/[^0-9\*\,\-]/i","",$_POST["tactionmonth"][$key]))." ".trim(preg_replace("/[^0-9\*\,\-]/i","",$_POST["tactionwday"][$key]))." ".trim(preg_replace("/[^0-9\*]/i","",$_POST["tactionyear"][$key]));
+				// minute hour day month weekday (cron syntax, see Wkqb\Bot\CronExpression) and an optional year
+				$fields = [];
+				foreach (["tactionminute", "tactionhour", "tactionday", "tactionmonth", "tactionwday"] as $name){
+					$field = \Wkqb\Bot\CronExpression::normalizeField(is_string($_POST[$name][$key] ?? null) ? $_POST[$name][$key] : '');
+					$fields[] = $field === '' ? '*' : $field; // empty means "any"
+				}
+				$year = trim(is_string($_POST["tactionyear"][$key] ?? null) ? $_POST["tactionyear"][$key] : '');
+				$year = $year === '' ? '*' : $year;
+				if (!\Wkqb\Bot\CronExpression::isValid(implode(" ", $fields)) || preg_match('/^(\*|\d{4})$/', $year) !== 1){
+					$error.='<div class="warning note">Der Eintrag "'.e(trim($value)).'" hat eine ungültige Zeitangabe und wurde entfernt!</div>';
+					continue;
+				}
+				$newtexts[]=trim($value);
+				$newtimes[]=implode(" ", $fields)." ".$year;
 				$newlasts[]=time();
 			}
 		}

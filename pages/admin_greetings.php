@@ -10,6 +10,7 @@ switch (count($_POST)){
         default:
                 $error = "";
 		//array_map("trim",$_POST);
+		$newgreets = $newhellos = $newwbs = [];
 		foreach ($_POST["greetname"] AS $key=>$value){
 			if (empty($value)){
 				unset($_POST["greetname"][$key]);

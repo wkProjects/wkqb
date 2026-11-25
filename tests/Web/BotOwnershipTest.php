@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Wkqb\Tests\Web;
+
+use Wkqb\Tests\Support\FakeKubernetes;
+use Wkqb\Tests\Support\TestDatabase;
+use Wkqb\Tests\Support\WebTestCase;
+
+/**
+ * The master page (new master, new bot id, delete bot) and handing a bot back as a co-manager.
+ * Every test starts with a fresh database. All fields the form sends are posted, because the
+ * page needs them (see KnownBugsTest for what happens without), and removing a manager is in KnownBugsTest too.
+ */
+final class BotOwnershipTest extends WebTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        TestDatabase::reset();
+        $this->loginAs();
+    }
+
+    public function testMakeComanagerTheMaster(): void
+    {
+        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => 'comanager']));
+
+        $this->assertOk($response);
+        $this->assertSame(TestDatabase::COMANAGER_ID, (int) $this->botValue('b_master'));
+        // the former master is a plain manager now: no master page, but the option to hand the bot back
+        $this->assertRedirect($this->browser->get('admin/master/0'), '/admin/start');
+        $this->assertOk($this->browser->get('admin/removebot/0'));
+    }
+
+    public function testNewMasterMustExist(): void
+    {
+        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => 'gibtsnicht']));
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Der Nick des neuen Masters ist ungültig', $response->body);
+        $this->assertSame(TestDatabase::MASTER_ID, (int) $this->botValue('b_master'));
+    }
+
+    public function testNewMasterMustBeAManager(): void
+    {
+        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => 'outsider']));
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Der neue Master ist kein Verwalter des Bots', $response->body);
+        $this->assertSame(TestDatabase::MASTER_ID, (int) $this->botValue('b_master'));
+    }
+
+    public function testNewBotId(): void
+    {
+        $response = $this->browser->submit('admin/master/0', $this->form(['newid' => '1']));
+
+        $this->assertOk($response);
+        $this->assertSame(1, (int) (TestDatabase::row('SELECT COUNT(*) AS n FROM `bots`')['n'] ?? 0));
+        $newId = (string) (TestDatabase::row('SELECT `b_id` FROM `bots`')['b_id'] ?? '');
+        $this->assertNotSame(TestDatabase::BOT_ID, $newId);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{10}$/', $newId);
+        $this->assertSame(2, (int) (TestDatabase::row('SELECT COUNT(*) AS n FROM `user_bots` WHERE `b_id` = ?', [$newId])['n'] ?? 0));
+        $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID]));
+        $this->assertStringContainsString("Die Bot-ID ist {$newId}", $response->body);
+    }
+
+    public function testNewBotIdKeepsLog(): void
+    {
+        TestDatabase::run("INSERT INTO `system_logs` (`bot`, `level`, `logger`, `message`) VALUES (?, 'INFO', 'Bot', 'Eintrag')", [TestDatabase::BOT_ID]);
+
+        $this->browser->submit('admin/master/0', $this->form(['newid' => '1']));
+
+        $newId = (string) (TestDatabase::row('SELECT `b_id` FROM `bots`')['b_id'] ?? '');
+        $this->assertSame('Eintrag', TestDatabase::row('SELECT `message` FROM `system_logs` WHERE `bot` = ?', [$newId])['message'] ?? null);
+    }
+
+    public function testNoNewIdWhileRunning(): void
+    {
+        FakeKubernetes::putBotPod(TestDatabase::BOT_ID);
+
+        $response = $this->browser->submit('admin/master/0', $this->form(['newid' => '1']));
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('keine neue ID bekommen, solange er eingeloggt ist', $response->body);
+        $this->assertNotNull($this->bot());
+    }
+
+    public function testDeleteBot(): void
+    {
+        $response = $this->browser->submit('admin/master/0', $this->form(['delbot' => '1']));
+
+        $this->assertRedirect($response, '/admin/start');
+        $this->assertNull($this->bot());
+        $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID]));
+    }
+
+    public function testNoDeletionWhileRunning(): void
+    {
+        FakeKubernetes::putBotPod(TestDatabase::BOT_ID);
+
+        $response = $this->browser->submit('admin/master/0', $this->form(['delbot' => '1']));
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('nicht gelöscht werden, solange er eingeloggt ist', $response->body);
+        $this->assertNotNull($this->bot());
+    }
+
+    public function testMainAdminIsSaved(): void
+    {
+        $response = $this->browser->submit('admin/master/0', $this->form(['botha' => 'Frank']));
+
+        $this->assertOk($response);
+        $this->assertSame('Frank', $this->botValue('b_chatmaster'));
+    }
+
+    public function testComanagerHandsBackTheBot(): void
+    {
+        $this->browser = new \Wkqb\Tests\Support\Browser($this->server);
+        $this->loginAs(TestDatabase::COMANAGER);
+
+        $page = $this->browser->get('admin/removebot/0');
+        $this->assertOk($page);
+        $this->assertStringContainsString('TestBot abgeben', $page->body);
+        $response = $this->browser->submit('admin/removebot/0', []);
+
+        $this->assertRedirect($response, '/admin/start');
+        $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [TestDatabase::COMANAGER_ID, TestDatabase::BOT_ID]));
+        $this->assertNotNull($this->bot(), 'the bot stays');
+        $this->assertNotNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::MASTER_ID]));
+        $this->assertRedirect($this->browser->get('admin/config/0'), '/admin/start');
+    }
+
+    public function testMasterCannotHandBackTheBot(): void
+    {
+        $response = $this->browser->submit('admin/removebot/0', []);
+
+        $this->assertRedirect($response, '/admin/start');
+        $this->assertNotNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::MASTER_ID]));
+    }
+
+    public function testComanagerCannotUseTheMasterPage(): void
+    {
+        $this->browser = new \Wkqb\Tests\Support\Browser($this->server);
+        $this->loginAs(TestDatabase::COMANAGER);
+
+        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => 'comanager', 'delbot' => '1']));
+
+        $this->assertRedirect($response, '/admin/start');
+        $this->assertSame(TestDatabase::MASTER_ID, (int) $this->botValue('b_master'));
+    }
+
+    /**
+     * @param array<string, string> $overrides
+     * @return array<string, string> all fields of the master form
+     */
+    private function form(array $overrides = []): array
+    {
+        return $overrides + ['newmaster' => '', 'botha' => TestDatabase::USER, 'admins' => '', 'mods' => '', 'newid' => '0', 'delbot' => '0'];
+    }
+
+    private function botValue(string $column): mixed
+    {
+        return ($this->bot() ?? [])[$column] ?? null;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function bot(): ?array
+    {
+        return TestDatabase::row('SELECT * FROM `bots`');
+    }
+}

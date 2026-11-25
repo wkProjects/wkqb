@@ -11,13 +11,17 @@ switch (count($_POST)){
                 $error = "";
 		//var_dump($_POST);
 		//array_map("trim",$_POST);
-		foreach ($_POST["kireg"] AS $key=>$value){
+		$newkireg = $newkiout = $newkimode = $newkibname = $newkigmode = [];
+		foreach ((array) ($_POST["kireg"] ?? []) AS $key=>$value){
 			if (empty($_POST['kireg'][$key]) || empty($_POST['kiout'][$key])){
 				unset($_POST["kireg"][$key]);
 				unset($_POST["kiout"][$key]);
 				unset($_POST["kimode"][$key]);
 				unset($_POST["kibname"][$key]);
 				unset($_POST["kigmode"][$key]);
+			}elseif (($_POST['kimode'][$key] ?? '') === '1' && !\Wkqb\Bot\PythonRegex::isValid(html_entity_decode($_POST['kireg'][$key], ENT_QUOTES, "UTF-8"))){
+				// the bot (Python) would crash on it, see Wkqb\Bot\PythonRegex
+				$error.='<div class="warning note">Der reguläre Ausdruck "'.e($_POST['kireg'][$key]).'" ist ungültig und wurde entfernt!</div>';
 			}else{
 				$newkireg[]=$_POST['kireg'][$key];
 				$newkiout[]=$_POST['kiout'][$key];
@@ -36,6 +40,7 @@ switch (count($_POST)){
 }
 $botConfig=$db->fetch("SELECT `b_kireg`,`b_kiout`,`b_kimode`,`b_kibname`,`b_kigmode`,`b_kifluest` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
 $greetarray=array();
+$kiarray=array();
 if ($botConfig['b_kireg'] != ""){
 	$kiregs = explode("\n",trim($botConfig['b_kireg']));
 	$kiouts = explode("\n",trim($botConfig['b_kiout']));

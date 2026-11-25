@@ -1,4 +1,5 @@
 <?php
+$error = "";
 switch (count($_POST)){
 	case 0:
 
@@ -10,7 +11,7 @@ switch (count($_POST)){
 		if ($_POST['tos'] !== "1"){
 			$error.='<div class="note error">Das Einverst&auml;ndnis mit unseren Nutzungsbedingen und den Erl&auml;uterungen zum Datenschutz ist erforderlich.</div>';
 		}
-		if (!empty($_POST['usermail']) && !preg_match("/^[0-9a-zA-Z\-_\.\+]+@[0-9A-Za-z\-_\.]+\.[a-zA-Z]{2,4}$/i",$_POST['usermail'])){
+		if (!empty($_POST['usermail']) && filter_var($_POST['usermail'], FILTER_VALIDATE_EMAIL) === false){
 			$error.='<div class="note error">Die eMail-Adresse hat kein g&uuml;ltiges Format.</div>';
 		}
 		if ($db->exists("SELECT `u_id` FROM `users` WHERE `u_nick`=?", [$_POST['username']])){

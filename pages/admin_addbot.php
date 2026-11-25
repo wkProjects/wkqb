@@ -1,53 +1,73 @@
 <?php include __DIR__ . '/_header_login.inc.php';
+use wkprojects\wkapi\Exception\ApiException;
+use wkprojects\wkapi\Exception\ChatNotFoundException;
+use Wkqb\Webkicks\ChatFactory;
+
+$error = "";
 switch (count($_POST)){
         case 0:
         break;
         default:
-                $error = "";
-		if(!empty($_POST['botid'])){
-			$d=$db->fetch("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_id`=?", [$_POST['botid']]);
-			if ($d !== null){
-				if ($db->exists("SELECT `b_id` FROM `user_bots` WHERE `u_id`=? AND `b_id`=?", [$myID, $d['b_id']])){
-					$error.='<div class="note error">Dieser Bot ist dir bereits zugeordnet.</div>';
-					break;
-				}
-				$db->run("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES (?,?,?,?,'id')", [$d['b_id'], $myID, $myNick, $d['b_name']]);
-				$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
-			}
-		}else{
-			if(empty($_POST['chatserver']) || empty($_POST['chatname']) || empty($_POST['passwort']) || empty($_POST['botname'])){
-				$error.="<div class='note error'>Es wurden nicht alle Felder ausgefüllt!</div>";
+		$field = static fn (string $name): string => is_string($_POST[$name] ?? null) ? trim($_POST[$name]) : '';
+		if($field('botid') !== ''){
+			$d=$db->fetch("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_id`=?", [strtolower($field('botid'))]);
+			if ($d === null){
+				$error.='<div class="note error">Es gibt keinen Bot mit dieser ID.</div>';
 				break;
 			}
-			if (!chatExists($_POST['chatserver'], str_replace("/","",strtolower($_POST['chatname'])))){
-				$error.="<div class='note error'>Der Chat konnte nicht gefunden werden!</div>";
+			if ($db->exists("SELECT `b_id` FROM `user_bots` WHERE `u_id`=? AND `b_id`=?", [$myID, $d['b_id']])){
+				$error.='<div class="note error">Dieser Bot ist dir bereits zugeordnet.</div>';
 				break;
 			}
-			//$chat=new Webkicks(str_replace("/","",$_POST['chatname']),$_POST['chatserver'],$_POST['botname'],$_POST['passwort']);
-			//if ($chat->checkUser()==0){
-			if (empty(getSid($_POST['chatserver'],strtolower($_POST['chatname']),$_POST['botname'],$_POST['passwort']))) {
-				$error.="<div class='note error'>Diese Bot-Daten stimmen nicht! Der Bot muss bereits im Chat registriert sein.</div>";
-				break;
-			}
-			$d=$db->fetch("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_name`=? AND `b_server`=? AND `b_cid`=?", [$_POST['botname'], (string) $_POST['chatserver'], str_replace("/","",strtolower($_POST['chatname']))]);
-			if ($d !== null){
-				if ($db->exists("SELECT `b_id` FROM `user_bots` WHERE `u_id`=? AND `b_id`=?", [$myID, $d['b_id']])){
-					$error.='<div class="note error">Dieser Bot ist dir bereits zugeordnet.</div>';
-					break;
-				}
-				$db->run("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES (?,?,?,?,'data')", [$d['b_id'], $myID, $myNick, $d['b_name']]);
-				$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
-			}else{
-				$botid=genBID();
-				$cryptedPass = encryptSodiumPw($_POST['passwort']);
-				$cryptedSid = encryptSodiumPw(getSid($_POST['chatserver'],$_POST['chatname'],$_POST['botname'],$_POST['passwort']));
-				$db->transaction(function ($db) use ($botid, $cryptedPass, $cryptedSid, $myID, $myNick) {
-					$db->run("INSERT INTO `bots` (`b_id`,`b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_sid`,`b_sid_nonce`,`b_master`) VALUES (?,?,?,?,?,?,?,?,?)", [$botid, (string) $_POST['chatserver'], str_replace("/","",strtolower($_POST['chatname'])), $_POST['botname'], $cryptedPass["password"], $cryptedPass["nonce"], $cryptedSid["password"], $cryptedSid["nonce"], $myID]);
-					$db->run("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES (?,?,?,?,'data')", [$botid, $myID, $myNick, $_POST['botname']]);
-				});
-				$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
-			}
+			$db->run("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES (?,?,?,?,'id')", [$d['b_id'], $myID, $myNick, $d['b_name']]);
+			$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
+			break;
 		}
+
+		$server = $field('chatserver');
+		$cid = strtolower(str_replace("/", "", $field('chatname')));
+		$botname = $field('botname');
+		$password = is_string($_POST['passwort'] ?? null) ? $_POST['passwort'] : '';
+		if($server === '' || $cid === '' || $password === '' || $botname === ''){
+			$error.="<div class='note error'>Es wurden nicht alle Felder ausgefüllt!</div>";
+			break;
+		}
+		if (!ChatFactory::isValidServer($server) || preg_match('/^[a-z0-9_.-]{1,20}$/', $cid) !== 1 || mb_strlen($botname) > 20){
+			$error.="<div class='note error'>Der Chat konnte nicht gefunden werden! Bitte prüfe Server und Chatname.</div>";
+			break;
+		}
+		try {
+			$sid = $chatFactory->chat($server, $cid, $botname, $password)->getApiSid();
+		} catch (ChatNotFoundException $e) {
+			$error.="<div class='note error'>Der Chat konnte nicht gefunden werden!</div>";
+			break;
+		} catch (ApiException $e) {
+			logWebkicksError($e);
+			$error.="<div class='note error'>Webkicks ist gerade nicht erreichbar. Bitte versuche es später noch einmal.</div>";
+			break;
+		}
+		if ($sid === null) {
+			$error.="<div class='note error'>Diese Bot-Daten stimmen nicht! Der Bot muss bereits im Chat registriert sein.</div>";
+			break;
+		}
+		$d=$db->fetch("SELECT `b_id`,`b_name` FROM `bots` WHERE `b_name`=? AND `b_server`=? AND `b_cid`=?", [$botname, $server, $cid]);
+		if ($d !== null){
+			if ($db->exists("SELECT `b_id` FROM `user_bots` WHERE `u_id`=? AND `b_id`=?", [$myID, $d['b_id']])){
+				$error.='<div class="note error">Dieser Bot ist dir bereits zugeordnet.</div>';
+				break;
+			}
+			$db->run("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES (?,?,?,?,'data')", [$d['b_id'], $myID, $myNick, $d['b_name']]);
+			$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
+			break;
+		}
+		$botid=genBID();
+		$cryptedPass = encryptSodiumPw($password);
+		$cryptedSid = encryptSodiumPw($sid);
+		$db->transaction(function ($db) use ($botid, $server, $cid, $botname, $cryptedPass, $cryptedSid, $myID, $myNick) {
+			$db->run("INSERT INTO `bots` (`b_id`,`b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_sid`,`b_sid_nonce`,`b_master`) VALUES (?,?,?,?,?,?,?,?,?)", [$botid, $server, $cid, $botname, $cryptedPass["password"], $cryptedPass["nonce"], $cryptedSid["password"], $cryptedSid["nonce"], $myID]);
+			$db->run("INSERT INTO `user_bots` (`b_id`,`u_id`,`u_name`,`b_name`,`type`) VALUES (?,?,?,?,'data')", [$botid, $myID, $myNick, $botname]);
+		});
+		$error.='<div class="note success">Der Bot wurde deinem Account zugeordnet.</div>';
 	break;
 }
 ?>

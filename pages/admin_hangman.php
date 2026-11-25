@@ -15,7 +15,7 @@ switch (count($_POST)){
 		foreach ($tmpwords AS $key=>$value){
 			if (empty($value)){
 				unset($tmpwords[$key]);
-			}elseif (preg_match("/[^\pL ]/i",$value)==1){
+			}elseif (preg_match("/[^\pL ]/iu",$value)==1){
 				unset($tmpwords[$key]);
 				$error.='<div class="warning note">Das Wort "'.e($value).'" enthielt ungültige Zeichen und wurde entfernt!</div>';
 			}else{
@@ -24,8 +24,7 @@ switch (count($_POST)){
 		}
 		natcasesort($newwords);
 		$newwords = array_iunique($newwords);
-		preg_match_all("/#?([0-9a-f]{6})$/i", $_POST['imgColor'], $m);
-		$imgColor1=strtolower($m[1][0]);
+		$imgColor1 = preg_match("/^#?([0-9a-f]{6})$/i", $_POST['imgColor'] ?? '', $m) === 1 ? strtolower($m[1]) : "";
 		if (!in_array($_POST['imgSet'],array("handgemalt","gerade","strichliste"))){
 			$hmout = "text";
 		}else{
@@ -37,17 +36,18 @@ switch (count($_POST)){
 			//}
 			$hmout = strtolower($_POST['imgSet']).":".strtolower($imgColor1);
 		}
-		$db->run("UPDATE `bots` SET `b_hmwords`=?,`b_hmshow`=?,`b_hmout`=? WHERE `b_id`=?", [trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)), $_POST['hmshow'] ? 1 : 0, $hmout, $botdata["id"]]);
+		$db->run("UPDATE `bots` SET `b_hmwords`=?,`b_hmshow`=?,`b_hmout`=? WHERE `b_id`=?", [trim(html_entity_decode(implode("\n",$newwords),ENT_QUOTES)), !empty($_POST['hmshow']) ? 1 : 0, $hmout, $botdata["id"]]);
 		$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
 		break;
 }
 $botConfig=$db->fetch('SELECT `b_hmwords`,`b_hmshow`,`b_hmout` FROM `bots` WHERE `b_id`=?', [$botdata["id"]]);
 if ($botConfig['b_hmout'] == "text"){
 	$val = "text";
+	$color = "ff6600";
 }else{
 	$parts = explode(":",$botConfig['b_hmout']);
 	$val = $parts[0];
-	$color = $parts[1];
+	$color = $parts[1] ?? "ff6600";
 }
 ?>
 <div id="content-container">

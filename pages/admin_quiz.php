@@ -10,6 +10,7 @@ switch (count($_POST)){
         default:
                 $error = "";
 		//array_map("trim",$_POST);
+		$newquiztitles = $newquizquestions = $newquizanswers = [];
 		foreach ($_POST["quiztitles"] AS $key=>$value){
 			if (empty($value)){
 				unset($_POST["quiztitles"][$key]);

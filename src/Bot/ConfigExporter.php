@@ -69,9 +69,8 @@ final class ConfigExporter
      */
     private function quote(array $bot): array
     {
-        // whitespace inside a field ("0, 30") would shift the fields
-        $minutes = (string) preg_replace('/\s+/', '', self::str($bot['b_interval'] ?? ''));
-        $hours = (string) preg_replace('/\s+/', '', self::str($bot['b_hours'] ?? ''));
+        $minutes = CronExpression::normalizeField(self::str($bot['b_interval'] ?? ''));
+        $hours = CronExpression::normalizeField(self::str($bot['b_hours'] ?? ''));
         $cron = "{$minutes} {$hours} * * *";
         $quotes = self::lines($bot['b_quotes'] ?? null);
 

@@ -7,16 +7,17 @@ $botdata = $myBots[$_GET['id']];
 if ($botdata["master"]!=$myID){
 	redirect("/admin/start");
 }
+$error = "";
 switch (count($_POST)){
         case 0:
         break;
         default:
-                $error = "";
+		$failed = false;
 
-
-		if ($_POST['newid']==1){
+		if (($_POST['newid'] ?? '') === '1'){
 			if (isBotRunning($botdata["id"])){
 				$error.='<div class="error note">Der Bot kann keine neue ID bekommen, solange er eingeloggt ist!</div>';
+				$failed = true;
 			}else{
 				$botid=genBID();
 				$db->transaction(function ($db) use ($botid, $botdata) {
@@ -24,34 +25,37 @@ switch (count($_POST)){
 					$db->run("UPDATE `user_bots` SET `b_id`=? WHERE `b_id`=?", [$botid, $botdata["id"]]);
 					$db->run("UPDATE `system_logs` SET `bot`=? WHERE `bot`=?", [$botid, $botdata["id"]]);
 				});
-				if (is_file("log/bot_".$botdata["id"].".log")){
-					$update3=rename("log/bot_".$botdata["id"].".log","log/bot_".$botid.".log");
-				}
 				$botdata["id"] = $botid;
 			}
 		}
-		if (isset($_POST['managers']) && count($_POST['managers'] > 0)){
-			foreach ($_POST['managers'] as $manager){
-				$db->run("DELETE FROM `user_bots` WHERE `u_name`=? AND `b_id`=?", [$manager, $botdata["id"]]);
-				$error.='<div class="success note">Der User '.e($manager).' ist kein Verwalter mehr!</div>';
+		// managers are identified by their user id; the master can't remove themselves
+		foreach ((array) ($_POST['managers'] ?? []) as $managerId){
+			$manager = $db->fetch("SELECT ub.`u_id`, COALESCE(u.`u_nick`, ub.`u_name`) AS `nick` FROM `user_bots` ub LEFT JOIN `users` u ON u.`u_id`=ub.`u_id` WHERE ub.`b_id`=? AND ub.`u_id`=?", [$botdata["id"], (int) $managerId]);
+			if ($manager === null || (int) $manager['u_id'] === (int) $myID){
+				continue;
 			}
+			$db->run("DELETE FROM `user_bots` WHERE `u_id`=? AND `b_id`=?", [$manager['u_id'], $botdata["id"]]);
+			$error.='<div class="success note">Der User '.e($manager['nick']).' ist kein Verwalter mehr!</div>';
 		}
 
 		if (!empty($_POST['newmaster'])){
 			$d=$db->fetch("SELECT `u_id` FROM `users` WHERE `u_nick`=?", [$_POST['newmaster']]);
 			if ($d === null){
 				$error.='<div class="error note">Der Nick des neuen Masters ist ungültig!</div>';
+				$failed = true;
 			}else{
 				if (!$db->exists("SELECT `u_id` FROM `user_bots` WHERE `b_id`=? AND `u_id`=?", [$botdata["id"], $d['u_id']])){
 					$error.='<div class="error note">Der neue Master ist kein Verwalter des Bots!</div>';
+					$failed = true;
 				}else{
 					$db->run("UPDATE `bots` SET `b_master`=? WHERE `b_id`=?", [$d['u_id'], $botdata["id"]]);
 				}
 			}
 		}
-		if ($_POST['delbot']==1){
+		if (($_POST['delbot'] ?? '') === '1'){
 			if (isBotRunning($botdata["id"])){
 				$error.='<div class="error note">Der Bot kann nicht gelöscht werden, solange er eingeloggt ist!</div>';
+				$failed = true;
 			}else{
 				$db->transaction(function ($db) use ($botdata) {
 					$db->run("DELETE FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
@@ -60,18 +64,29 @@ switch (count($_POST)){
 				redirect("/admin/start");
 			}
 		}
-		$db->run("UPDATE `bots` SET `b_chatmaster`=?,`b_admins`='',`b_mods`='' WHERE `b_id`=?", [$_POST['botha'], $botdata["id"]]);
-		if (strlen($error) > 0){
+
+		// chat names, one per line (older versions stored them colon-separated)
+		$chatNames = static function ($value): string {
+			$names = array_filter(array_map('trim', preg_split('/[:\r\n]+/', (string) $value) ?: []), static fn ($name) => $name !== '');
+			return implode("\n", array_iunique($names));
+		};
+		$chatmaster = trim((string) ($_POST['botha'] ?? ''));
+		if (mb_strlen($chatmaster) > 20){
+			$error.='<div class="error note">Der Name des Bot-Hauptadmins darf höchstens 20 Zeichen lang sein!</div>';
+			$failed = true;
+		}else{
+			$db->run("UPDATE `bots` SET `b_chatmaster`=?,`b_admins`=?,`b_mods`=? WHERE `b_id`=?", [$chatmaster, $chatNames($_POST['admins'] ?? ''), $chatNames($_POST['mods'] ?? ''), $botdata["id"]]);
+		}
+		if (!$failed){
 			$error.='<div class="success note">Die Einstellungen wurden gespeichert!</div>';
-			break;
 		}
 	break;
 }
 $botConfig=$db->fetch('SELECT `b_chatmaster`,`b_admins`,`b_mods` FROM `bots` WHERE `b_id`=?', [$botdata["id"]]);
-foreach ($db->fetchAll('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`=? ORDER BY `u_name`', [$botdata["id"]]) as $mdata){
-	if ($mdata['u_name'] != $myNick){
-		$users[] = array($mdata['u_name'],$mdata['type']);
-	}
+// the current nick of each manager (user_bots.u_name is the nick at the time of adding)
+$users = [];
+foreach ($db->fetchAll('SELECT ub.`u_id`, COALESCE(u.`u_nick`, ub.`u_name`) AS `nick`, ub.`type` FROM `user_bots` ub LEFT JOIN `users` u ON u.`u_id`=ub.`u_id` WHERE ub.`b_id`=? AND ub.`u_id`<>? ORDER BY `nick`', [$botdata["id"], $myID]) as $mdata){
+	$users[] = array($mdata['nick'], $mdata['type'], (int) $mdata['u_id']);
 }
 ?>
 <div id="content-container">
@@ -104,10 +119,10 @@ foreach ($db->fetchAll('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`=? O
 						<label for="botha">Bot-Hauptadmin:</label><span class="formw"><input class="formfield" type="text" name="botha" id="botha" value="<?=e($botConfig['b_chatmaster']);?>" /></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter sollen Bot-Admin sein?&lt;/p&gt;');">
-						<label for="admins">Admins:</label><span class="formw"><textarea name="admins" rows="5" cols="30" id="admins" wrap="off"><?=e(str_replace(":", PHP_EOL, $botConfig['b_admins']));?></textarea></span>
+						<label for="admins">Admins:</label><span class="formw"><textarea name="admins" rows="5" cols="30" id="admins" wrap="off"><?=e(str_replace(":", PHP_EOL, (string) $botConfig['b_admins']));?></textarea></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter sollen Bot-Mod sein?&lt;/p&gt;');">
-						<label for="mods">Mods:</label><span class="formw"><textarea name="mods" rows="5" cols="30" id="mods" wrap="off"><?=e(str_replace(":", PHP_EOL, $botConfig['b_mods']));?></textarea></span>
+						<label for="mods">Mods:</label><span class="formw"><textarea name="mods" rows="5" cols="30" id="mods" wrap="off"><?=e(str_replace(":", PHP_EOL, (string) $botConfig['b_mods']));?></textarea></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot eine neue ID bekommen?&lt;/p&gt;');">
 						<label for="newid">Neue ID erzeugen:</label><span class="formw"><input type="checkbox" name="newid" id="newid" value="1" /></span>
@@ -116,11 +131,11 @@ foreach ($db->fetchAll('SELECT `u_name`,`type` FROM `user_bots` WHERE `b_id`=? O
 						<label for="delbot">Bot löschen:</label><span class="formw"><input type="checkbox" name="delbot" id="delbot" value="1" /></span>
 					</div>
 					<?php
-					if (isset($users) && count($users) > 0){
+					if (count($users) > 0){
 						echo '<br /><fieldset><legend onmouseover="showInfo(\'&lt;p&gt;Wenn du bei einem Verwalter einen Haken setzt, entfernst du ihn aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">Verwalter</legend>';
 						foreach ($users as $manager){
 							echo '<div class="row" onmouseover="showInfo(\'&lt;p&gt;Wenn du diesen Haken setzt, entfernst du &quot;'.e(str_replace('\\', '\\\\', e($manager[0]))).'&quot; aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;\');">';
-							echo '<label for="manager_'.e($manager[0]).'">'.e($manager[0]).' ('.(($manager[1]=="id")?"ID":"Bot-Daten").'):</label><span class="formw"><input type="checkbox" name="managers[]" id="manager_'.e($manager[0]).'" value="'.e($manager[0]).'" /></span>';
+							echo '<label for="manager_'.$manager[2].'">'.e($manager[0]).' ('.(($manager[1]=="id")?"ID":"Bot-Daten").'):</label><span class="formw"><input type="checkbox" name="managers[]" id="manager_'.$manager[2].'" value="'.$manager[2].'" /></span>';
 							echo '</div>';
 						}
 						echo '</fieldset>';

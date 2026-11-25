@@ -10,7 +10,7 @@ switch (count($_POST)){
 			$error.="<div class='note error'>Es wurden nicht alle Felder ausgef&uuml;llt.</div>";
 			break;
 		}
-		if (!empty($_POST['usermail']) && !preg_match("/^[0-9a-zA-Z\-_\.]+@[0-9A-Za-z\-_\.]+\.[a-zA-Z]{2,4}$/i",$_POST['usermail'])){
+		if (!empty($_POST['usermail']) && filter_var($_POST['usermail'], FILTER_VALIDATE_EMAIL) === false){
 			$error.="<div class='note error'>Die eMail-Adresse hat kein g&uuml;ltiges Format.</div>";
 			break;
 		}

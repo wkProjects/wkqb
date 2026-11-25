@@ -2,20 +2,21 @@
 
 $error = '';
 
+// hash of a random password with the parameters of ARGON_PARAMS, checked for unknown nicks
+const DUMMY_PASSWORD_HASH = '$argon2id$v=19$m=16384,t=6,p=4$TzguTUkzaTBaNTg1R25kTg$nmvmVH87ogx6oeyY0pDZ+aQpJlXN8VTsZ4sbt7Dt1Nc';
+
 switch (count($_POST)){
 	case 0:
 	break;
 	default:
-		$username=trim($_POST['username']);
-		$passwort=$_POST['password'];
+		$username=trim(is_string($_POST['username'] ?? null) ? $_POST['username'] : '');
+		$passwort=is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 		$data = $db->fetch("SELECT `u_id`,`u_pass`,`u_nick` FROM `users` WHERE `u_nick`=?", [$username]);
-		//Existiert der User?
-		if ($data === null){
-			$error.='<div class="error note">Dieser Username existiert nicht!</div>';
-		}else{
-			if (!password_verify($passwort, $data['u_pass'])){
-				$error.='<div class="error note">Das Passwort ist falsch!</div>';
-			}
+		// the same answer (and about the same time) for unknown users and wrong passwords,
+		// so the form doesn't tell which nicks exist
+		$valid = password_verify($passwort, $data['u_pass'] ?? DUMMY_PASSWORD_HASH);
+		if ($data === null || !$valid){
+			$error.='<div class="error note">Nickname oder Passwort ist falsch!</div>';
 		}
 		if (empty($error)){
 			\Wkqb\Session::login(URL, (int) $data['u_id'], $data['u_nick']);

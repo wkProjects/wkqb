@@ -39,30 +39,16 @@ function logWebkicksError(\Throwable $e) {
         error_log('Webkicks: ' . $e->getMessage() . ($previous !== null ? ' (' . get_class($previous) . ')' : ''));
 }
 
-/** Whether the chat exists on the given server (false for unknown servers). */
-function chatExists($server, $cid) {
-        global $chatFactory;
-        try {
-                $chatFactory->chat((string) $server, (string) $cid);
-                return true;
-        } catch (ApiException $e) {
-                logWebkicksError($e);
-                return false;
-        } catch (WkApiException | \InvalidArgumentException $e) {
-                return false;
-        }
-}
-
+/**
+ * A new, unused bot id: 10 hex characters from a CSPRNG. Knowing the id is enough to add the
+ * bot to an account and to download its config, so it must not be guessable.
+ */
 function genBID(){
         global $db;
-        $random=mt_rand(0,time());
-        $botid=substr(sha1($random),3,10);
-        if ($db->exists("SELECT `b_id` FROM `bots` WHERE `b_id` = ?", [$botid])){
-                $retval = genBID();
-        }else{
-                $retval = $botid;
-        }
-        return $retval;
+        do {
+                $botid = bin2hex(random_bytes(5));
+        } while ($db->exists("SELECT `b_id` FROM `bots` WHERE `b_id` = ?", [$botid]));
+        return $botid;
 }
 
 /** @return array<string, true> the running bots, keyed by bot id */

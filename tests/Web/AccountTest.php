@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Wkqb\Tests\Web;
+
+use Wkqb\Tests\Support\Browser;
+use Wkqb\Tests\Support\TestDatabase;
+use Wkqb\Tests\Support\WebTestCase;
+
+final class AccountTest extends WebTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        TestDatabase::reset();
+        $this->loginAs();
+    }
+
+    public function testChangedataShowsAccount(): void
+    {
+        $response = $this->browser->get('changedata');
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('value="tester"', $response->body);
+        $this->assertStringContainsString('value="tester@example.org"', $response->body);
+        $this->assertStringNotContainsString('argon2', $response->body, 'the password hash is never shown');
+    }
+
+    public function testChangeMail(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'userpass' => '']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
+        $this->assertSame('neu@example.org', $this->userValue('u_mail'));
+        $this->assertStringContainsString('value="neu@example.org"', $this->browser->get('changedata')->body);
+    }
+
+    public function testUpdateNoteCheckbox(): void
+    {
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'updatenote' => '1']);
+        $this->assertSame(1, (int) $this->userValue('u_updatenote'));
+
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org']);
+        $this->assertSame(0, (int) $this->userValue('u_updatenote'));
+    }
+
+    public function testEmptyPasswordFieldKeepsPassword(): void
+    {
+        $before = $this->userValue('u_pass');
+
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'userpass' => '']);
+
+        $this->assertSame($before, $this->userValue('u_pass'));
+    }
+
+    public function testChangePassword(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'userpass' => 'neues-passwort']);
+
+        $this->assertOk($response);
+        $hash = (string) $this->userValue('u_pass');
+        $this->assertTrue(password_verify('neues-passwort', $hash));
+        $this->assertStringStartsWith('$argon2id$', $hash);
+
+        $other = new Browser($this->server);
+        $this->assertSame(302, $other->login('tester', 'neues-passwort')->status);
+        $this->assertNotNull($other->cookie('PHPSESSID'));
+        $wrong = new Browser($this->server);
+        $wrong->login('tester', TestDatabase::PASSWORD);
+        $this->assertNull($wrong->cookie('PHPSESSID'));
+    }
+
+    public function testMailIsOptional(): void
+    {
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => '']);
+
+        $this->assertSame('', $this->userValue('u_mail'));
+    }
+
+    public function testRename(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'Tester2', 'usermail' => 'tester@example.org']);
+
+        $this->assertOk($response);
+        $this->assertSame('Tester2', $this->userValue('u_nick'));
+        $this->assertSame('Tester2', TestDatabase::row('SELECT `u_name` FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::MASTER_ID])['u_name'] ?? null);
+        $this->assertStringContainsString('value="Tester2"', $this->browser->get('changedata')->body);
+    }
+
+    public function testRenameToExistingNameIsRejected(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'comanager', 'usermail' => 'tester@example.org']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Dieser Username ist leider schon vergeben', $response->body);
+        $this->assertSame('tester', $this->userValue('u_nick'));
+    }
+
+    public function testMailOfAnotherUserIsRejected(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'comanager@example.org']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Diese eMail-Adresse wird bereits benutzt', $response->body);
+        $this->assertSame('tester@example.org', $this->userValue('u_mail'));
+    }
+
+    public function testInvalidMailIsRejected(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'kein-mail']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('kein g&uuml;ltiges Format', $response->body);
+        $this->assertSame('tester@example.org', $this->userValue('u_mail'));
+    }
+
+    public function testEmptyUsernameIsRejected(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => '', 'usermail' => 'x@example.org']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Es wurden nicht alle Felder ausgef', $response->body);
+        $this->assertSame('tester@example.org', $this->userValue('u_mail'));
+    }
+
+    public function testDeletePageRenders(): void
+    {
+        $response = $this->browser->get('delete');
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Account löschen', $response->body);
+        $this->assertNotNull($this->user(), 'a GET does not delete anything');
+    }
+
+    public function testMasterOfABotCannotDeleteTheAccount(): void
+    {
+        $response = $this->browser->submit('delete', []);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Du bist noch Master von mind. einem Bot', $response->body);
+        $this->assertNotNull($this->user());
+    }
+
+    public function testDeleteAccount(): void
+    {
+        $this->browser = new Browser($this->server);
+        $this->loginAs(TestDatabase::COMANAGER);
+
+        $response = $this->browser->submit('delete', []);
+
+        $this->assertRedirect($response, '/logout');
+        $this->assertNull(TestDatabase::row('SELECT * FROM `users` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID]));
+        $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID]));
+        $this->assertNotNull(TestDatabase::row('SELECT * FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID]), 'the bot stays');
+        $this->assertNotNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::MASTER_ID]));
+    }
+
+    public function testLogout(): void
+    {
+        $response = $this->browser->get('logout');
+
+        $this->assertRedirect($response, '/start');
+        $this->assertNull($this->browser->cookie('PHPSESSID'));
+        $this->assertRedirect($this->browser->get('changedata'), '/start');
+    }
+
+    public function testLogoutWithoutLogin(): void
+    {
+        $this->assertRedirect((new Browser($this->server))->get('logout'), '/start');
+    }
+
+    public function testOldSessionIsInvalidAfterLogout(): void
+    {
+        $session = $this->browser->cookie('PHPSESSID');
+        $this->assertNotNull($session);
+        $this->browser->get('logout');
+
+        $replay = new Browser($this->server);
+        $response = $replay->get('changedata', ['Cookie' => "PHPSESSID={$session}"]);
+
+        $this->assertRedirect($response, '/start');
+    }
+
+    public function testLoginRedirectsToStartAndShowsBots(): void
+    {
+        $other = new Browser($this->server);
+
+        $response = $other->login(TestDatabase::COMANAGER);
+
+        $this->assertRedirect($response, '/admin/start');
+        $this->assertStringContainsString('TestBot', $other->get('admin/start')->body);
+    }
+
+    public function testSessionIdChangesOnLogin(): void
+    {
+        $other = new Browser($this->server);
+        $other->get('login', ['Cookie' => 'PHPSESSID=fixedbyattacker123']);
+        $other->post('login', ['username' => 'tester', 'password' => TestDatabase::PASSWORD], ['Cookie' => 'PHPSESSID=fixedbyattacker123']);
+
+        $this->assertNotSame('fixedbyattacker123', $other->cookie('PHPSESSID'));
+    }
+
+    /** @return array<string, mixed>|null */
+    private function user(): ?array
+    {
+        return TestDatabase::row('SELECT * FROM `users` WHERE `u_id` = ?', [TestDatabase::MASTER_ID]);
+    }
+
+    private function userValue(string $column): mixed
+    {
+        return ($this->user() ?? [])[$column] ?? null;
+    }
+}

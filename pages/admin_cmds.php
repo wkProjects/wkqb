@@ -11,6 +11,7 @@ switch (count($_POST)){
                 $error = "";
 		//array_map("trim",$_POST);
 		$d=$db->fetch("SELECT `b_cmdsign` FROM `bots` WHERE `b_id`=?", [$botdata["id"]]);
+		$newcmds = $newouts = $newfluests = $newlevels = [];
 		foreach ($_POST["cmdname"] AS $key=>$value){
 			if (empty($_POST['cmdname'][$key]) || empty($_POST['cmdout'][$key])){
 				unset($_POST["cmdname"][$key]);

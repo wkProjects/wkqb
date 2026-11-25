@@ -29,6 +29,7 @@ switch (count($_POST)){
 			}
 		}
 		}
+		$newpollstr = $newoptionstr = $newvotestr = '';
 		if (!empty($newpolltitle) && !empty($_POST['newpolloptions'])){
 			$newpollstr = $newpolltitle."\n";
 			$newoptionstr = trim(str_replace(array("\r\n", "\r", "\n", "\t"),"%SEP%",$_POST['newpolloptions']))."\n";
@@ -85,12 +86,13 @@ if ($botConfig['b_polltitles'] != ""){
 							foreach ($pollarray as $pollentry){
 								$votestr="";
 								$totalvotes = array();
-								$pollvotes = explode("|",$pollentry[2]);
+								$pollvotes = ($pollentry[2] === "NONE" || $pollentry[2] === "") ? array() : explode("|",$pollentry[2]);
 								$polloptionstr = str_replace("%SEP%","\n",$pollentry[1]);
 								$polloptions = explode("\n",$polloptionstr);
 								foreach ($pollvotes as $pollvote){
-									list($voter,$option) = explode(":",$pollvote);
-									$totalvotes[$option - 1] += 1;
+									$voteparts = explode(":",$pollvote);
+									if (!isset($voteparts[1])){continue;}
+									$totalvotes[$voteparts[1] - 1] = ($totalvotes[$voteparts[1] - 1] ?? 0) + 1;
 								}
 								foreach ($polloptions as $key=>$option){
 									$littlehelper = (empty($totalvotes[$key]))?0:$totalvotes[$key];
@@ -99,7 +101,7 @@ if ($botConfig['b_polltitles'] != ""){
 									$votestr .= "\n";
 								}
 								$votestr = trim($votestr);
-								if ($totalvotes[-1]){
+								if (count($pollvotes)==0){
 									$votestr = 'Keine Stimmen bisher!';
 								}
 								echo '<div class="row"><span class="formw"><input class="formfield top" type="text" name="poll[]" value="'.e($pollentry[0]).'" /> <textarea rows="3" cols="35" name="idontcare[]" readonly="readonly" wrap="off">'.e($polloptionstr).'</textarea> <textarea rows="3" cols="35" name="ireallydontcare[]" readonly="readonly" wrap="off">'.e($votestr).'</textarea></span></div>';

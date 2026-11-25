@@ -61,4 +61,12 @@ final class CronExpressionTest extends TestCase
     {
         self::assertFalse(CronExpression::isValid($expression));
     }
+
+    public function testNormalizeField(): void
+    {
+        self::assertSame('0,30', CronExpression::normalizeField(' 0, 30 '));
+        self::assertSame('8-16', CronExpression::normalizeField('8 - 16'));
+        self::assertSame('*/5', CronExpression::normalizeField('* / 5'));
+        self::assertSame('0 12', CronExpression::normalizeField('0 12'));
+    }
 }

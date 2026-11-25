@@ -15,10 +15,10 @@ switch (count($_POST)){
 		foreach ($tmpwords AS $key=>$value){
 			if (empty($value)){
 				unset($tmpwords[$key]);
-			}elseif (preg_match("/[^\pL]/i",$value)==1){
+			}elseif (preg_match("/[^\pL]/iu",$value)==1){
 				unset($tmpwords[$key]);
 				$error.='<div class="warning note">Das Wort "'.e($value).'" enthielt ungültige Zeichen und wurde entfernt!</div>';
-			}elseif (strlen($value) < 6){
+			}elseif (mb_strlen($value) < 6){
 				unset($tmpwords[$key]);
 				$error.='<div class="warning note">Das Wort "'.e($value).'"ist zu kurz!</div>';
 			}else{

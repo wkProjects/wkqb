@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Wkqb\Http\Response;
+use Wkqb\Text;
 
 /**
  * /admin/master/{id}: settings only the master of a bot can change: new master, chat admins and mods,
@@ -37,7 +38,7 @@ final class MasterController extends Controller
                 $notes[] = ['type' => 'error', 'text' => 'Der Bot kann keine neue ID bekommen, solange er eingeloggt ist!'];
                 $failed = true;
             } else {
-                $newId = genBID();
+                $newId = $this->app->bots->newId();
                 $oldId = $bot['id'];
                 $db->transaction(function ($db) use ($newId, $oldId) {
                     $db->run('UPDATE `bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
@@ -122,7 +123,7 @@ final class MasterController extends Controller
     private static function chatNames(string $value): string
     {
         $names = array_filter(array_map('trim', preg_split('/[:\r\n]+/', $value) ?: []), static fn (string $name) => $name !== '');
-        return implode("\n", array_iunique($names));
+        return implode("\n", Text::uniqueCaseInsensitive($names));
     }
 
     /**

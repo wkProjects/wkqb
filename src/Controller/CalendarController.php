@@ -39,7 +39,7 @@ final class CalendarController extends Controller
         $notes = [];
         $newTexts = $newTimes = $newLasts = [];
         foreach (self::postList('tactiontext') as $key => $text) {
-            if (empty($text)) {
+            if (trim($text) === '') {
                 continue; // an empty text deletes the entry
             }
             // minute hour day month weekday (cron syntax, see Wkqb\Bot\CronExpression) and an optional year

@@ -53,7 +53,7 @@ final class PollsController extends Controller
         $titles = $options = $votes = '';
         $newTitle = self::post('newpolltitle');
         $newOptions = self::post('newpolloptions');
-        if (!empty($newTitle) && !empty($newOptions)) {
+        if (trim($newTitle) !== '' && trim($newOptions) !== '') {
             $titles = $newTitle . "\n";
             $options = trim(str_replace(["\r\n", "\r", "\n", "\t"], '%SEP%', $newOptions)) . "\n";
             $votes = "NONE\n";

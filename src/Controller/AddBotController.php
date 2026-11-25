@@ -44,7 +44,7 @@ final class AddBotController extends Controller
         } catch (ChatNotFoundException) {
             return $this->error('Der Chat konnte nicht gefunden werden!');
         } catch (ApiException $e) {
-            $this->logWebkicksError($e);
+            ChatFactory::logFailure($e);
             return $this->error('Webkicks ist gerade nicht erreichbar. Bitte versuche es später noch einmal.');
         }
         if ($sid === null) {
@@ -57,9 +57,9 @@ final class AddBotController extends Controller
         if ($known !== null) {
             return $this->assign($known, 'data');
         }
-        $newId = genBID();
-        $encryptedPassword = encryptSodiumPw($password);
-        $encryptedSid = encryptSodiumPw($sid);
+        $newId = $this->app->bots->newId();
+        $encryptedPassword = $this->app->secrets->encrypt($password);
+        $encryptedSid = $this->app->secrets->encrypt($sid);
         $nick = $this->userNick();
         $db->transaction(function ($db) use ($newId, $server, $cid, $botName, $encryptedPassword, $encryptedSid, $userId, $nick) {
             $db->run(
@@ -111,10 +111,4 @@ final class AddBotController extends Controller
         return $this->page('admin/addbot.html.twig', ['notes' => $notes]);
     }
 
-    /** Logs a failed Webkicks request without the URL, which can contain the session id. */
-    private function logWebkicksError(\Throwable $e): void
-    {
-        $previous = $e->getPrevious();
-        error_log('Webkicks: ' . $e->getMessage() . ($previous !== null ? ' (' . $previous::class . ')' : ''));
-    }
 }

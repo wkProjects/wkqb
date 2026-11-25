@@ -38,7 +38,7 @@ final class CmdsController extends Controller
         $levels = self::postList('cmdlevel');
         $newNames = $newOutputs = $newWhispers = $newLevels = [];
         foreach (self::postList('cmdname') as $key => $name) {
-            if (empty($name) || empty($outputs[$key] ?? '')) {
+            if (trim($name) === '' || trim($outputs[$key] ?? '') === '') {
                 continue; // an empty name or output deletes the command
             }
             $newNames[] = strtolower(str_replace($commandSign, '', $name));

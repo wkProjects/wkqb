@@ -74,11 +74,17 @@ final class Database
 
     /**
      * @param array<int|string, mixed> $params
-     * @return list<array<string, mixed>>
+     * @return list<array<mixed>> the rows as column => value
      */
     public function fetchAll(string $sql, array $params = []): array
     {
-        return $this->run($sql, $params)->fetchAll();
+        $rows = [];
+        foreach ($this->run($sql, $params)->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            if (is_array($row)) {
+                $rows[] = $row;
+            }
+        }
+        return $rows;
     }
 
     /**

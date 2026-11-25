@@ -1,3 +1,0 @@
-<?php
-
-echo count(getRunningBots());

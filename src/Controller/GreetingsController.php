@@ -35,14 +35,14 @@ final class GreetingsController extends Controller
         $hellos = self::postList('greethello');
         $welcomeBacks = self::postList('greetwb');
         foreach ($names as $key => $name) {
-            if (empty($name)) {
+            if (trim($name) === '') {
                 unset($names[$key], $hellos[$key], $welcomeBacks[$key]); // an empty name deletes the greeting
             }
         }
         // an empty text is stored as EMPTY, so the lines keep matching
         $newNames = array_values($names);
-        $newHellos = array_map(static fn (string $text): string => empty($text) ? 'EMPTY' : $text, array_values($hellos));
-        $newWelcomeBacks = array_map(static fn (string $text): string => empty($text) ? 'EMPTY' : $text, array_values($welcomeBacks));
+        $newHellos = array_map(static fn (string $text): string => trim($text) === '' ? 'EMPTY' : $text, array_values($hellos));
+        $newWelcomeBacks = array_map(static fn (string $text): string => trim($text) === '' ? 'EMPTY' : $text, array_values($welcomeBacks));
         if (count($newHellos) !== count($newWelcomeBacks) || count($newNames) !== count($newHellos)) {
             return $this->render($bot, [['type' => 'error', 'text' => 'Ein Fehler ist aufgetreten, bitte wende dich an den Support!']]);
         }

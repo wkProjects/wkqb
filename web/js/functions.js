@@ -55,30 +55,6 @@ function botlogout(id){
 		}
 	});
 }
-function botreload(id){
-	$("actionstatus").style.display="inline";
-	$("actionstatus").innerHTML='<img src="style/load.gif" />';
-	$("loginbutton").disable();
-	$("logoutbutton").disable();
-	new Ajax.Request('/js/botreload.php?id='+id, {
-		method: 'post',
-		parameters: {token: csrfToken()},
-		onFailure: botActionFailed,
-		onSuccess: function(response) {
-			var r = response.responseText;
-			if (r == "notloggedin"){
-				output='<img src="style/error.png" /> Der Bot l&auml;uft doch garnicht!';
-			}else if (r == "true"){
-				output='<img src="style/success.png" /> Das hat geklappt!';
-			}else{
-				output='<img src="style/error.png" /> Ein Fehler ist aufgetreten!';
-			}
-			$("actionstatus").innerHTML=output;
-			$("loginbutton").enable();
-			$("logoutbutton").enable();
-		}
-	});
-}
 function csrfToken(){
 	var meta = document.querySelector('meta[name="csrf-token"]');
 	return meta ? meta.getAttribute("content") : "";

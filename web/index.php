@@ -1,8 +1,8 @@
 <?php
 
 /*
- * Front controller: every request that doesn't hit a static file ends up here
- * (see .htaccess). Pages live outside the docroot in ../pages.
+ * Front controller: every request that doesn't hit a static file ends up here (see .htaccess).
+ * Routes are in ../config/routes.php, controllers in ../src/Controller, templates in ../templates.
  */
 
 // PHP built-in server (tests): serve existing static files directly
@@ -54,9 +54,10 @@ if ($route['target'] instanceof Closure) {
     exit;
 }
 
-if (($route['options']['bootstrap'] ?? true) === true) {
-    require __DIR__ . '/../includes/func.php';
-}
+// bootstrap: .env (doesn't override real environment variables), services, the session of logged-in users
+Dotenv\Dotenv::createImmutable(__DIR__ . '/..')->safeLoad();
+$app = \Wkqb\App::fromEnvironment($_ENV, $_SERVER, dirname(__DIR__));
+\Wkqb\Session::resume($app->baseUrl);
 
 if (($route['options']['auth'] ?? false) === true
     && $_SERVER['REQUEST_METHOD'] === 'POST'
@@ -75,16 +76,11 @@ if (($route['options']['cron'] ?? false) === true && !\Wkqb\CronAccess::isAllowe
     exit('Forbidden');
 }
 
-if (is_array($route['target'])) {
-    // a controller: the logged-in area redirects visitors to the start page, as the legacy pages did
-    if (($route['options']['auth'] ?? false) === true && !\Wkqb\Session::isLoggedIn()) {
-        \Wkqb\Http\Response::redirect('/start')->send();
-        exit;
-    }
-    [$class, $method] = $route['target'];
-    (new $class($app))->$method($route['params'])->send();
+// the logged-in area redirects visitors to the start page
+if (($route['options']['auth'] ?? false) === true && !\Wkqb\Session::isLoggedIn()) {
+    \Wkqb\Http\Response::redirect('/start')->send();
     exit;
 }
 
-unset($router, $requestPath);
-require __DIR__ . '/../pages/' . $route['target'];
+[$class, $method] = $route['target'];
+(new $class($app))->$method($route['params'])->send();

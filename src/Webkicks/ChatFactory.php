@@ -10,6 +10,8 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\RequestInterface;
 use wkprojects\wkapi\Chat;
+use wkprojects\wkapi\Exception\ApiException;
+use wkprojects\wkapi\Exception\WkApiException;
 
 /**
  * Creates wkAPI chats for the Webkicks servers 1-4.
@@ -54,6 +56,29 @@ final class ChatFactory
             throw new \InvalidArgumentException("Unknown Webkicks server '{$server}'");
         }
         return new Chat('server' . $server, $cid, $username, $password, $sid, $this->http());
+    }
+
+    /**
+     * Session id of a chat account, null if the chat doesn't exist, the credentials are wrong,
+     * or Webkicks can't be reached (logged).
+     */
+    public function sessionId(string $server, string $cid, string $username, string $password): ?string
+    {
+        try {
+            return $this->chat($server, $cid, $username, $password)->getApiSid();
+        } catch (ApiException $e) {
+            self::logFailure($e);
+            return null;
+        } catch (WkApiException | \InvalidArgumentException) {
+            return null;
+        }
+    }
+
+    /** Logs a failed Webkicks request without the URL, which can contain the session id. */
+    public static function logFailure(\Throwable $e): void
+    {
+        $previous = $e->getPrevious();
+        error_log('Webkicks: ' . $e->getMessage() . ($previous !== null ? ' (' . get_class($previous) . ')' : ''));
     }
 
     private function http(): ClientInterface

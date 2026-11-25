@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Wkqb\Http\Response;
+use Wkqb\Text;
 
 /**
  * /admin/wordmix/{id}: words, solution display and hints of the wordmix game.
@@ -42,11 +43,11 @@ final class WordmixController extends Controller
             } elseif (mb_strlen($word) < 6) {
                 $notes[] = ['type' => 'warning', 'text' => 'Das Wort "' . $word . '" ist zu kurz!'];
             } else {
-                $words[] = preg_replace('/\s+/', ' ', $word);
+                $words[] = $word;
             }
         }
         natcasesort($words);
-        $words = array_iunique($words);
+        $words = Text::uniqueCaseInsensitive($words);
 
         $this->app->db->run(
             'UPDATE `bots` SET `b_wmwords` = ?, `b_wmshow` = ?, `b_wmhint` = ? WHERE `b_id` = ?',

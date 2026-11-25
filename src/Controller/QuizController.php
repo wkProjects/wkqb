@@ -37,7 +37,7 @@ final class QuizController extends Controller
         $notes = [];
         $newTitles = $newQuestions = $newAnswers = [];
         foreach ($titles as $key => $title) {
-            if (empty($title)) {
+            if (trim($title) === '') {
                 continue; // an empty title deletes the quiz
             }
             $question = $questions[$key] ?? '';

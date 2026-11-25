@@ -136,4 +136,18 @@ final class InputValidationTest extends WebTestCase
         $this->assertStringContainsString('Das Befehlszeichen darf höchstens 5 Zeichen lang sein', $response->body);
         $this->assertSame('!', $this->bot()['b_cmdsign']);
     }
+
+    public function testZeroIsAValidText(): void
+    {
+        // empty() treats "0" as empty; a command or calendar entry "0" must not vanish
+        $this->browser->submit('admin/cmds/0', ['cmdname' => ['0'], 'cmdout' => ['0'], 'cmdfluest' => ['0'], 'cmdlevel' => ['0']]);
+        $this->browser->submit('admin/calendar/0', [
+            'tactiontext' => ['0'], 'tactionminute' => ['0'], 'tactionhour' => ['12'], 'tactionday' => ['*'],
+            'tactionmonth' => ['*'], 'tactionwday' => ['*'], 'tactionyear' => ['*'],
+        ]);
+
+        $this->assertSame('0', $this->bot()['b_owncmds']);
+        $this->assertSame('0', $this->bot()['b_cmdout']);
+        $this->assertSame('0', $this->bot()['b_tactiontexts']);
+    }
 }

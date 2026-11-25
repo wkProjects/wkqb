@@ -43,12 +43,12 @@ final class ConfigController extends Controller
         $passwordParams = [];
         $newPassword = self::post('newpw');
         if (!empty($newPassword)) {
-            $sid = getSid($bot['server'], $bot['cid'], $bot['name'], $newPassword);
+            $sid = $this->app->chats->sessionId($bot['server'], $bot['cid'], $bot['name'], $newPassword);
             if (empty($sid)) {
                 return $this->render($bot, [['type' => 'error', 'text' => 'Das angegebene Bot-Passwort ist nicht korrekt!']]);
             }
-            $password = encryptSodiumPw($newPassword);
-            $encryptedSid = encryptSodiumPw($sid);
+            $password = $this->app->secrets->encrypt($newPassword);
+            $encryptedSid = $this->app->secrets->encrypt($sid);
             $passwordSql = '`b_sodium_pw` = ?, `b_sodium_nonce` = ?, `b_sid` = ?, `b_sid_nonce` = ?, ';
             $passwordParams = [$password['password'], $password['nonce'], $encryptedSid['password'], $encryptedSid['nonce']];
         }

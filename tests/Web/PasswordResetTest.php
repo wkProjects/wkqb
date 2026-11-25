@@ -8,7 +8,7 @@ use Wkqb\Tests\Support\TestDatabase;
 use Wkqb\Tests\Support\WebServer;
 use Wkqb\Tests\Support\WebTestCase;
 
-/** Password reset by link (pages/password.php, cron/password_resets.php), as in wkstats. */
+/** Password reset by link (PasswordController, CronController::passwordResets()), as in wkstats. */
 final class PasswordResetTest extends WebTestCase
 {
     protected function setUp(): void

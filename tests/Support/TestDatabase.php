@@ -26,7 +26,7 @@ final class TestDatabase
     public const BOT_CHAT = 'testchat';
     public const BOT_SERVER = '1';
 
-    /** Argon2id hash of PASSWORD, with the parameters of includes/passwords.inc.php */
+    /** Argon2id hash of PASSWORD, with the parameters of Wkqb\Password */
     private const PASSWORD_HASH = '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ';
 
     private static ?PDO $pdo = null;

@@ -6,27 +6,34 @@ namespace Wkqb\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Wkqb\Controller\ApiController;
+use Wkqb\Controller\BotActionController;
+use Wkqb\Controller\ConfigController;
+use Wkqb\Controller\CronController;
+use Wkqb\Controller\LegalController;
 use Wkqb\Controller\PasswordController;
+use Wkqb\Controller\QuotesController;
+use Wkqb\Controller\StartController;
 use Wkqb\Router;
 
 final class RouterTest extends TestCase
 {
     public function testMatchesPageAndExtractsNamedParams(): void
     {
-        $router = (new Router())->page('/admin/config/(?<id>\d+)', 'admin_config.php', ['auth' => true]);
+        $router = (new Router())->add(['GET', 'POST'], '/admin/config/(?<id>\d+)', [ConfigController::class, 'show'], ['auth' => true]);
 
         $match = $router->match('GET', '/admin/config/12');
 
         self::assertNotNull($match);
         self::assertTrue($match['allowed']);
-        self::assertSame('admin_config.php', $match['target']);
+        self::assertSame([ConfigController::class, 'show'], $match['target']);
         self::assertSame(['id' => '12'], $match['params']);
         self::assertSame(['auth' => true], $match['options']);
     }
 
     public function testNoMatch(): void
     {
-        $router = (new Router())->page('/start', 'start.php');
+        $router = (new Router())->add(['GET', 'POST'], '/start', [StartController::class, 'show']);
 
         self::assertNull($router->match('GET', '/gibtsnicht'));
         self::assertNull($router->match('GET', '/startx'));
@@ -45,7 +52,7 @@ final class RouterTest extends TestCase
     #[DataProvider('tolerantPaths')]
     public function testTolerantMatching(string $path): void
     {
-        $match = (new Router())->page('/start', 'start.php')->match('GET', $path);
+        $match = (new Router())->add(['GET', 'POST'], '/start', [StartController::class, 'show'])->match('GET', $path);
 
         self::assertNotNull($match);
         self::assertTrue($match['allowed']);
@@ -53,7 +60,7 @@ final class RouterTest extends TestCase
 
     public function testIdMustBeNumeric(): void
     {
-        $router = (new Router())->page('/admin/config/(?<id>\d+)', 'admin_config.php');
+        $router = (new Router())->add(['GET', 'POST'], '/admin/config/(?<id>\d+)', [ConfigController::class, 'show']);
 
         self::assertNull($router->match('GET', '/admin/config/abc'));
         self::assertNull($router->match('GET', '/admin/config'));
@@ -61,7 +68,7 @@ final class RouterTest extends TestCase
 
     public function testWrongMethodIsNotAllowed(): void
     {
-        $router = (new Router())->add(['POST'], '/js/botlogin\.php', 'js/botlogin.php');
+        $router = (new Router())->add(['POST'], '/js/botlogin\.php', [BotActionController::class, 'start']);
 
         $match = $router->match('GET', '/js/botlogin.php');
 
@@ -72,7 +79,7 @@ final class RouterTest extends TestCase
 
     public function testMethodIsCaseInsensitive(): void
     {
-        $router = (new Router())->add(['post'], '/x', 'x.php');
+        $router = (new Router())->add(['post'], '/x', [StartController::class, 'show']);
 
         self::assertTrue($router->match('post', '/x')['allowed'] ?? false);
         self::assertTrue($router->match('POST', '/x')['allowed'] ?? false);
@@ -81,8 +88,8 @@ final class RouterTest extends TestCase
     public function testHeadIsAllowedWhereGetIs(): void
     {
         $router = (new Router())
-            ->add(['GET'], '/api', 'api.php')
-            ->add(['POST'], '/post-only', 'p.php');
+            ->add(['GET'], '/api', [ApiController::class, 'config'])
+            ->add(['POST'], '/post-only', [ApiController::class, 'countBots']);
 
         self::assertTrue($router->match('HEAD', '/api')['allowed'] ?? false);
         self::assertFalse($router->match('HEAD', '/post-only')['allowed'] ?? true);
@@ -91,24 +98,24 @@ final class RouterTest extends TestCase
     public function testLaterRouteWithMatchingMethodWinsOverEarlierWrongMethod(): void
     {
         $router = (new Router())
-            ->add(['GET'], '/same', 'get.php')
-            ->add(['POST'], '/same', 'post.php');
+            ->add(['GET'], '/same', [QuotesController::class, 'show'])
+            ->add(['POST'], '/same', [QuotesController::class, 'save']);
 
-        self::assertSame('post.php', $router->match('POST', '/same')['target'] ?? null);
-        self::assertSame('get.php', $router->match('GET', '/same')['target'] ?? null);
+        self::assertSame([QuotesController::class, 'save'], $router->match('POST', '/same')['target'] ?? null);
+        self::assertSame([QuotesController::class, 'show'], $router->match('GET', '/same')['target'] ?? null);
         self::assertFalse($router->match('DELETE', '/same')['allowed'] ?? true);
     }
 
     public function testFirstMatchingRouteWins(): void
     {
-        $router = (new Router())->page('/a', 'first.php')->page('/a', 'second.php');
+        $router = (new Router())->add(['GET', 'POST'], '/a', [LegalController::class, 'impressum'])->add(['GET', 'POST'], '/a', [LegalController::class, 'datenschutz']);
 
-        self::assertSame('first.php', $router->match('GET', '/a')['target'] ?? null);
+        self::assertSame([LegalController::class, 'impressum'], $router->match('GET', '/a')['target'] ?? null);
     }
 
     public function testPageAllowsGetAndPost(): void
     {
-        $router = (new Router())->page('/p', 'p.php');
+        $router = (new Router())->add(['GET', 'POST'], '/p', [ApiController::class, 'countBots']);
 
         self::assertTrue($router->match('GET', '/p')['allowed'] ?? false);
         self::assertTrue($router->match('POST', '/p')['allowed'] ?? false);
@@ -127,14 +134,14 @@ final class RouterTest extends TestCase
 
     public function testOptionsAreKept(): void
     {
-        $router = (new Router())->page('/cron', 'job.php', ['cron' => true, 'bootstrap' => false]);
+        $router = (new Router())->add(['GET', 'POST'], '/cron', [CronController::class, 'job'], ['cron' => true]);
 
-        self::assertSame(['cron' => true, 'bootstrap' => false], $router->match('GET', '/cron')['options'] ?? null);
+        self::assertSame(['cron' => true], $router->match('GET', '/cron')['options'] ?? null);
     }
 
     public function testParamsContainOnlyNamedGroups(): void
     {
-        $router = (new Router())->page('/h/(?<mode>a|b)/(\d+)', 'h.php');
+        $router = (new Router())->add(['GET', 'POST'], '/h/(?<mode>a|b)/(\d+)', [StartController::class, 'show']);
 
         self::assertSame(['mode' => 'a'], $router->match('GET', '/h/a/5')['params'] ?? null);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Wkqb\Http\Response;
+use Wkqb\Text;
 
 /**
  * /admin/hangman/{id}: words, solution display and output style (text or images) of the hangman game.
@@ -44,7 +45,7 @@ final class HangmanController extends Controller
             $words[] = $word;
         }
         natcasesort($words);
-        $words = array_iunique($words);
+        $words = Text::uniqueCaseInsensitive($words);
 
         $imageSet = self::post('imgSet');
         if (!in_array($imageSet, ['handgemalt', 'gerade', 'strichliste'], true)) {

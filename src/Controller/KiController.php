@@ -39,7 +39,7 @@ final class KiController extends Controller
         $notes = [];
         $newRegs = $newOutputs = $newModes = $newBotNames = $newGuestModes = [];
         foreach (self::postList('kireg') as $key => $reg) {
-            if (empty($reg) || empty($outputs[$key] ?? '')) {
+            if (trim($reg) === '' || trim($outputs[$key] ?? '') === '') {
                 continue; // an empty search text or reaction deletes the entry
             }
             if (($modes[$key] ?? '') === '1' && !PythonRegex::isValid(html_entity_decode($reg, ENT_QUOTES, 'UTF-8'))) {

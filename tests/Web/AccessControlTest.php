@@ -158,9 +158,17 @@ final class AccessControlTest extends WebTestCase
     /** @return iterable<string, array{string}> */
     public static function ajaxEndpoints(): iterable
     {
-        foreach (['botlogin', 'botlogout', 'botreload'] as $name) {
+        foreach (['botlogin', 'botlogout'] as $name) {
             yield $name => ["js/{$name}.php?id=0"];
         }
+    }
+
+    public function testReloadEndpointIsGone(): void
+    {
+        // the reload button never worked (the bot can't be told to reload from here) and was removed
+        $this->loginAs();
+
+        $this->assertSame(404, $this->browser->submit('js/botreload.php?id=0', [])->status);
     }
 
     #[DataProvider('ajaxEndpoints')]

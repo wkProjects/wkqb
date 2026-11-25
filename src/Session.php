@@ -43,7 +43,7 @@ final class Session
         }
         $_SESSION = [];
         $params = session_get_cookie_params();
-        setcookie(session_name(), '', [
+        setcookie((string) session_name(), '', [
             'expires' => time() - 3600,
             'path' => $params['path'],
             'secure' => $params['secure'],
@@ -92,7 +92,7 @@ final class Session
         if ($host === '' || $host === 'localhost' || filter_var($host, FILTER_VALIDATE_IP) !== false) {
             return;
         }
-        setcookie(session_name(), '', [
+        setcookie((string) session_name(), '', [
             'expires' => time() - 3600,
             'path' => '/',
             'domain' => $host,

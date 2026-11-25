@@ -47,6 +47,18 @@ final class BotController
     ) {
     }
 
+    /**
+     * A new, unused bot id: 10 hex characters from a CSPRNG. Knowing the id is enough to add the
+     * bot to an account and to download its config, so it must not be guessable.
+     */
+    public function newId(): string
+    {
+        do {
+            $id = bin2hex(random_bytes(5));
+        } while ($this->db->exists('SELECT `b_id` FROM `bots` WHERE `b_id` = ?', [$id]));
+        return $id;
+    }
+
     public function isRunning(string $botId): bool
     {
         foreach ($this->pods()[$botId] ?? [] as $pod) {
@@ -92,9 +104,7 @@ final class BotController
         try {
             $status = $this->chats->chat($server, $chat, $name, $password)->checkUser();
         } catch (ApiException $e) {
-            $previous = $e->getPrevious();
-            // without the URL, which can contain the session id
-            error_log('Webkicks: ' . $e->getMessage() . ($previous !== null ? ' (' . get_class($previous) . ')' : ''));
+            ChatFactory::logFailure($e);
             return 'error';
         } catch (WkApiException | \InvalidArgumentException) {
             return 'wrongdata';

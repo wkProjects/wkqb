@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "aefb12a698552d020d724f6657c38ec5",
+    "content-hash": "d84b00e2c7cdad9b253e7f935efb968f",
     "packages": [
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -3748,24 +3748,27 @@
         },
         {
             "name": "wkprojects/wkapi",
-            "version": "v3.x-dev",
+            "version": "v4.x-dev",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wkProjects/wkAPI.git",
-                "reference": "0d0f242942fc49a98a58ec4fdcc45c19a2a2aee5"
+                "reference": "bc6a099905e75b49b740e7c36f577a3bb368b84f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wkProjects/wkAPI/zipball/0d0f242942fc49a98a58ec4fdcc45c19a2a2aee5",
-                "reference": "0d0f242942fc49a98a58ec4fdcc45c19a2a2aee5",
+                "url": "https://api.github.com/repos/wkProjects/wkAPI/zipball/bc6a099905e75b49b740e7c36f577a3bb368b84f",
+                "reference": "bc6a099905e75b49b740e7c36f577a3bb368b84f",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
+                "ext-mbstring": "*",
                 "guzzlehttp/guzzle": "^7.0",
-                "php": ">=7.4"
+                "php": ">=8.1"
             },
             "require-dev": {
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0",
                 "squizlabs/php_codesniffer": "^3.5"
             },
             "type": "library",
@@ -3781,9 +3784,10 @@
             "description": "Provides methods for interaction with the API of Webkicks chats",
             "support": {
                 "issues": "https://github.com/wkProjects/wkAPI/issues",
-                "source": "https://github.com/wkProjects/wkAPI/tree/v3"
+                "source": "https://github.com/wkProjects/wkAPI/tree/v4"
             },
-            "time": "2022-09-06T20:25:36+00:00"
+            "time": "2026-11-25T19:06:32+00:00",
+            "published-time": "2026-11-25T19:06:40+00:00"
         }
     ],
     "packages-dev": [

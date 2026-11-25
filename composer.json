@@ -8,11 +8,11 @@
     "ext-pdo": "*",
     "ext-pdo_mysql": "*",
     "ext-sodium": "*",
-    "vlucas/phpdotenv": "^5.0",
     "renoki-co/php-k8s": "^3.0",
+    "symfony/mailer": "^7.0",
     "twig/twig": "^3.0",
-    "wkprojects/wkapi": "3.x-dev",
-    "symfony/mailer": "^7.0"
+    "vlucas/phpdotenv": "^5.0",
+    "wkprojects/wkapi": "v4.x-dev"
   },
   "require-dev": {
     "phpunit/phpunit": "^12.0",
@@ -21,7 +21,8 @@
   "autoload": {
     "psr-4": {
       "Wkqb\\": "src/"
-    }
+    },
+    "files": ["src/helpers.php"]
   },
   "autoload-dev": {
     "psr-4": {

@@ -1,0 +1,292 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Wkqb\Bot;
+
+use Wkqb\Database;
+use Wkqb\Kubernetes\BotManifests;
+use Wkqb\Kubernetes\Client as KubernetesClient;
+use Wkqb\Webkicks\ChatFactory;
+use wkprojects\wkapi\Constants;
+use wkprojects\wkapi\Exception\ApiException;
+use wkprojects\wkapi\Exception\WkApiException;
+
+/**
+ * Starts and stops bots and watches over them (cron job).
+ *
+ * A bot runs as a bare Pod that Kubernetes never restarts (BotManifests::pod()). Whether it should
+ * run is stored in the database: `b_running` (set by the login/logout buttons) or `b_autostart`.
+ * supervise() compares that with the pods: it restarts bots after a crash (at most MAX_CRASHES
+ * within CRASH_WINDOW, then they stay off), after the cluster ended their pod, or when their pod
+ * is missing, and it migrates bots still running as Deployments.
+ */
+final class BotController
+{
+    public const MAX_CRASHES = 3;
+    public const CRASH_WINDOW = 86400;
+
+    /** Logger of the crash entries in the bot log; they are counted for MAX_CRASHES */
+    public const CRASH_LOGGER = 'Absturz';
+    public const SUPERVISOR_LOGGER = 'Überwachung';
+
+    /** @var array<string, list<BotPod>>|null pods by bot id, fetched once per request */
+    private ?array $pods = null;
+
+    /**
+     * @param \Closure(string $nonce, string $encrypted): string $decryptPassword
+     * @param string $baseUrl of the web interface, for the bots' config URL
+     */
+    public function __construct(
+        private readonly Database $db,
+        private readonly KubernetesClient $kubernetes,
+        private readonly ChatFactory $chats,
+        private readonly BotLog $log,
+        private readonly \Closure $decryptPassword,
+        private readonly string $baseUrl,
+    ) {
+    }
+
+    public function isRunning(string $botId): bool
+    {
+        foreach ($this->pods()[$botId] ?? [] as $pod) {
+            if ($pod->state === BotPodState::Running) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @return list<string> ids of the running bots */
+    public function runningBotIds(): array
+    {
+        return array_values(array_filter(array_map('strval', array_keys($this->pods())), $this->isRunning(...)));
+    }
+
+    /**
+     * Checks the chat credentials, then creates the bot's Secret and Pod.
+     *
+     * @return true|string true, or "nobot", "isloggedin" (running or still stopping),
+     *                     "wrongdata" (chat or credentials wrong), "error" (Webkicks not reachable)
+     */
+    public function start(string $botId): true|string
+    {
+        $bot = $this->db->fetch(
+            'SELECT `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_debug`, `b_branch` FROM `bots` WHERE `b_id` = ?',
+            [$botId],
+        );
+        if ($bot === null) {
+            return 'nobot';
+        }
+        $pods = $this->fetchPods($botId);
+        foreach ($pods as $pod) {
+            if ($pod->state->isActive()) {
+                return 'isloggedin';
+            }
+        }
+
+        $server = (string) $bot['b_server'];
+        $chat = (string) $bot['b_cid'];
+        $name = (string) $bot['b_name'];
+        $password = ($this->decryptPassword)((string) $bot['b_sodium_nonce'], (string) $bot['b_sodium_pw']);
+        try {
+            $status = $this->chats->chat($server, $chat, $name, $password)->checkUser();
+        } catch (ApiException $e) {
+            $previous = $e->getPrevious();
+            // without the URL, which can contain the session id
+            error_log('Webkicks: ' . $e->getMessage() . ($previous !== null ? ' (' . get_class($previous) . ')' : ''));
+            return 'error';
+        } catch (WkApiException | \InvalidArgumentException) {
+            return 'wrongdata';
+        }
+        if ($status !== Constants::USER_CREDENTIALS_CORRECT) {
+            return 'wrongdata';
+        }
+
+        // an ended pod would block the name
+        foreach ($pods as $pod) {
+            $this->kubernetes->delete('Pod', $pod->name, 0);
+        }
+        $this->kubernetes->apply(BotManifests::secret($botId, $server, $chat, $name, $password, $this->baseUrl));
+        $this->kubernetes->create(BotManifests::pod($botId, $server, $chat, $name, BotManifests::image($bot['b_branch'] ?? null), (int) $bot['b_debug'] === 1));
+        $this->db->run('UPDATE `bots` SET `b_running` = 1 WHERE `b_id` = ?', [$botId]);
+        $this->pods = null;
+        return true;
+    }
+
+    /**
+     * Stops the bot (the pod gets the usual grace period, so the bot can log out of the chat).
+     *
+     * @return true|string true, or "nobot", "notloggedin"
+     */
+    public function stop(string $botId): true|string
+    {
+        if (!$this->db->exists('SELECT `b_id` FROM `bots` WHERE `b_id` = ?', [$botId])) {
+            return 'nobot';
+        }
+        $this->db->run('UPDATE `bots` SET `b_running` = 0 WHERE `b_id` = ?', [$botId]);
+
+        // a Deployment from before the switch to pods would recreate the pod
+        $wasRunning = $this->kubernetes->delete('Deployment', BotManifests::name($botId));
+        foreach ($this->fetchPods($botId) as $pod) {
+            $wasRunning = $wasRunning || $pod->state === BotPodState::Running;
+            if ($pod->state !== BotPodState::Stopping) {
+                $this->kubernetes->delete('Pod', $pod->name, $pod->state === BotPodState::Running ? null : 0);
+            }
+        }
+        $this->kubernetes->delete('Secret', BotManifests::name($botId));
+        $this->pods = null;
+        return $wasRunning ? true : 'notloggedin';
+    }
+
+    /**
+     * The cron job: brings the pods in line with what should run.
+     *
+     * @param int $maxStarts starts per run, so one run can't take too long
+     * @return list<string> what was done, for the cron output
+     */
+    public function supervise(\DateTimeImmutable $now, int $maxStarts = 10): array
+    {
+        $report = [];
+        $bots = [];
+        foreach ($this->db->fetchAll('SELECT `b_id`, `b_running`, `b_autostart` FROM `bots`') as $row) {
+            $bots[(string) $row['b_id']] = ['running' => (int) $row['b_running'] === 1, 'autostart' => (int) $row['b_autostart'] === 1];
+        }
+
+        // bots still running as Deployments: delete the Deployment (its pod stops gracefully), the
+        // pod is created by a later run, once the old one is gone
+        foreach ($this->kubernetes->list('Deployment', ['app' => 'wkqb']) as $deployment) {
+            $name = (string) ($deployment['metadata']['name'] ?? '');
+            $botId = (string) ($deployment['metadata']['labels']['id'] ?? substr($name, 5));
+            $this->kubernetes->delete('Deployment', $name);
+            if (isset($bots[$botId])) {
+                $this->db->run('UPDATE `bots` SET `b_running` = 1 WHERE `b_id` = ?', [$botId]);
+                $bots[$botId]['running'] = true;
+                $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, 'Bot wird auf das neue Startverfahren umgestellt und gleich neu gestartet.');
+            }
+            $report[] = "{$botId}: Deployment entfernt (Umstellung auf Pod)";
+        }
+
+        $this->pods = null;
+        $allPods = $this->pods($now);
+
+        // pods of bots that were deleted or got a new id
+        foreach ($allPods as $botId => $pods) {
+            $botId = (string) $botId; // all-digit ids become int keys
+            if (isset($bots[$botId])) {
+                continue;
+            }
+            foreach ($pods as $pod) {
+                if ($pod->state !== BotPodState::Stopping) {
+                    $this->kubernetes->delete('Pod', $pod->name, $pod->state === BotPodState::Running ? null : 0);
+                }
+            }
+            $this->kubernetes->delete('Secret', BotManifests::name($botId));
+            $report[] = "{$botId}: Pod eines unbekannten Bots entfernt";
+        }
+
+        $starts = 0;
+        foreach ($bots as $botId => $wanted) {
+            $botId = (string) $botId;
+            $pods = $allPods[$botId] ?? [];
+            $states = array_map(static fn (BotPod $pod): BotPodState => $pod->state, $pods);
+            if (in_array(BotPodState::Running, $states, true) || in_array(BotPodState::Stopping, $states, true)) {
+                continue;
+            }
+
+            $shouldRun = $wanted['running'] || $wanted['autostart'];
+            $afterCrash = false;
+            foreach ($pods as $pod) {
+                $this->kubernetes->delete('Pod', $pod->name, 0);
+                [$shouldRun, $afterCrash] = $this->handleEndedPod($botId, $pod, $wanted, $shouldRun, $report);
+            }
+            if (!$shouldRun) {
+                continue;
+            }
+            if ($starts >= $maxStarts) {
+                $report[] = "{$botId}: Start auf den nächsten Lauf verschoben";
+                continue;
+            }
+
+            $result = $this->start($botId);
+            if ($result === true) {
+                $starts++;
+                $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, $afterCrash ? 'Bot nach Absturz neu gestartet.' : 'Bot gestartet.');
+                $report[] = "{$botId}: gestartet";
+            } elseif ($result === 'wrongdata') {
+                $this->db->run('UPDATE `bots` SET `b_running` = 0, `b_autostart` = 0 WHERE `b_id` = ?', [$botId]);
+                $this->log->write($botId, 'ERROR', self::SUPERVISOR_LOGGER, 'Chat-Login fehlgeschlagen, der Bot wird nicht mehr automatisch gestartet.');
+                $report[] = "{$botId}: Chat-Login fehlgeschlagen";
+            } elseif ($result === 'error') {
+                $this->log->write($botId, 'ERROR', self::SUPERVISOR_LOGGER, 'Webkicks ist nicht erreichbar, neuer Versuch beim nächsten Lauf.');
+                $report[] = "{$botId}: Webkicks nicht erreichbar";
+            }
+        }
+        return $report;
+    }
+
+    /**
+     * Logs why the pod ended and decides whether the bot is started again.
+     *
+     * @param array{running: bool, autostart: bool} $wanted
+     * @param list<string> $report
+     * @return array{bool, bool} whether to start the bot, whether that's after a crash
+     */
+    private function handleEndedPod(string $botId, BotPod $pod, array $wanted, bool $shouldRun, array &$report): array
+    {
+        switch ($pod->state) {
+            case BotPodState::Crashed:
+            case BotPodState::Stuck:
+                $this->log->write($botId, 'WARN', self::CRASH_LOGGER, $pod->state === BotPodState::Stuck
+                    ? "Bot konnte nicht starten ({$pod->reason})."
+                    : 'Bot abgestürzt (' . ($pod->exitCode !== null ? "Exit-Code {$pod->exitCode}, " : '') . "{$pod->reason}).");
+                $report[] = "{$botId}: {$pod->state->name} ({$pod->reason})";
+                if ($this->log->countRecent($botId, self::CRASH_LOGGER, self::CRASH_WINDOW) >= self::MAX_CRASHES) {
+                    $this->db->run('UPDATE `bots` SET `b_running` = 0, `b_autostart` = 0 WHERE `b_id` = ?', [$botId]);
+                    $this->log->write($botId, 'ERROR', self::SUPERVISOR_LOGGER, sprintf(
+                        'Der Bot ist innerhalb von 24 Stunden %d-mal abgestürzt und wird nicht mehr automatisch gestartet. Bitte prüfe die Einstellungen und starte ihn dann wieder.',
+                        self::MAX_CRASHES,
+                    ));
+                    $report[] = "{$botId}: automatische Neustarts gestoppt";
+                    return [false, false];
+                }
+                return [$shouldRun, true];
+            case BotPodState::Exited:
+                $this->db->run('UPDATE `bots` SET `b_running` = 0 WHERE `b_id` = ?', [$botId]);
+                $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, 'Bot hat sich beendet.');
+                $report[] = "{$botId}: beendet";
+                return [$wanted['autostart'], false];
+            case BotPodState::Disrupted:
+                $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, "Bot wurde vom Cluster beendet ({$pod->reason}).");
+                $report[] = "{$botId}: vom Cluster beendet ({$pod->reason})";
+                return [$shouldRun, false];
+            default:
+                return [$shouldRun, false];
+        }
+    }
+
+    /** @return array<string, list<BotPod>> */
+    private function pods(?\DateTimeImmutable $now = null): array
+    {
+        if ($this->pods === null) {
+            $this->pods = [];
+            $now ??= new \DateTimeImmutable();
+            foreach ($this->kubernetes->list('Pod', ['app' => 'wkqb']) as $pod) {
+                $botId = $pod['metadata']['labels']['id'] ?? null;
+                if (is_string($botId) && $botId !== '') {
+                    $this->pods[$botId][] = BotPod::fromArray($pod, $now);
+                }
+            }
+        }
+        return $this->pods;
+    }
+
+    /** @return list<BotPod> fresh from the API, for decisions that change something */
+    private function fetchPods(string $botId): array
+    {
+        return array_map(
+            static fn (array $pod): BotPod => BotPod::fromArray($pod, new \DateTimeImmutable()),
+            $this->kubernetes->list('Pod', BotManifests::selector($botId)),
+        );
+    }
+}

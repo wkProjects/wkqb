@@ -1,0 +1,40 @@
+<?php
+
+/*
+ * Router script of PHP's built-in test server (see WebServer): the fake Webkicks and Kubernetes
+ * APIs, static files, and everything else through the front controller like web/.htaccess.
+ */
+
+declare(strict_types=1);
+
+use Wkqb\Tests\Support\FakeKubernetes;
+use Wkqb\Tests\Support\FakeWebkicks;
+
+$path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+if (preg_match('#^/__webkicks/\d(/.*)$#', $path, $m) === 1) {
+    require dirname(__DIR__, 2) . '/vendor/autoload.php';
+    [$status, $type, $body] = FakeWebkicks::handle($method, $m[1], $_POST);
+    http_response_code($status);
+    header("Content-Type: {$type}");
+    echo $method === 'HEAD' ? '' : $body;
+    return true;
+}
+
+if (preg_match('#^/__k8s(/.*)$#', $path, $m) === 1) {
+    require dirname(__DIR__, 2) . '/vendor/autoload.php';
+    [$status, $body] = FakeKubernetes::handle(
+        $method,
+        $m[1],
+        (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY),
+        $_SERVER['HTTP_AUTHORIZATION'] ?? '',
+        (string) file_get_contents('php://input'),
+    );
+    http_response_code($status);
+    header('Content-Type: application/json');
+    echo $body;
+    return true;
+}
+
+return require dirname(__DIR__, 2) . '/web/index.php';

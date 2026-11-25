@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Wkqb\Kubernetes;
+
+/**
+ * The Secret (chat credentials, config URL) and Pod of a bot.
+ * Built as arrays instead of YAML templates, so names and passwords can't break the markup.
+ */
+final class BotManifests
+{
+    public const NAMESPACE = 'wkqb';
+
+    public static function name(string $botId): string
+    {
+        return 'wkqb-' . $botId;
+    }
+
+    /**
+     * @param string $server    the server number, 1-4
+     * @param string $configUrl base URL of the web interface, without trailing slash
+     * @return array<string, mixed>
+     */
+    public static function secret(string $botId, string $server, string $chat, string $username, string $password, string $configUrl): array
+    {
+        $data = [
+            'WK_CHATURL' => "https://server{$server}.webkicks.de/{$chat}/",
+            'WK_PASSWORD' => $password,
+            'WK_USERNAME' => $username,
+            'WKQB_CONFIG_URL' => rtrim($configUrl, '/') . '/api/config.php?b_id=' . rawurlencode($botId),
+        ];
+        return [
+            'apiVersion' => 'v1',
+            'kind' => 'Secret',
+            'type' => 'Opaque',
+            'metadata' => [
+                'name' => self::name($botId),
+                'namespace' => self::NAMESPACE,
+                'labels' => self::labels($botId, $server, $chat, $username),
+            ],
+            'data' => array_map('base64_encode', $data),
+        ];
+    }
+
+    /**
+     * The bot runs as a bare Pod that is never restarted by Kubernetes: a crash leaves it in phase
+     * "Failed", and the cron job (Wkqb\Bot\BotController::supervise()) decides about a restart.
+     *
+     * @param string $server the server number, 1-4
+     * @return array<string, mixed>
+     */
+    public static function pod(string $botId, string $server, string $chat, string $username, string $image, bool $debug): array
+    {
+        return [
+            'apiVersion' => 'v1',
+            'kind' => 'Pod',
+            'metadata' => [
+                'name' => self::name($botId),
+                'namespace' => self::NAMESPACE,
+                'labels' => self::labels($botId, $server, $chat, $username),
+            ],
+            'spec' => [
+                'restartPolicy' => 'Never',
+                'containers' => [[
+                    'name' => 'wkqb',
+                    'image' => $image,
+                    'imagePullPolicy' => 'Always',
+                    'envFrom' => [['secretRef' => ['name' => self::name($botId)]]],
+                    'env' => [
+                        ['name' => 'LOGLEVEL', 'value' => $debug ? 'DEBUG' : 'INFO'],
+                        ['name' => 'TZ', 'value' => 'Europe/Berlin'],
+                    ],
+                    'resources' => [
+                        'limits' => ['cpu' => '75m', 'memory' => '64M'],
+                        'requests' => ['cpu' => '5m', 'memory' => '32M'],
+                    ],
+                ]],
+            ],
+        ];
+    }
+
+    /**
+     * Labels selecting all pods of a bot, including those of the Deployments used before.
+     *
+     * @return array{app: string, id: string}
+     */
+    public static function selector(string $botId): array
+    {
+        return ['app' => 'wkqb', 'id' => self::labelValue($botId)];
+    }
+
+    /**
+     * Image of a bot: ghcr.io/wkprojects/wkqb with the configured branch as tag (default main).
+     */
+    public static function image(?string $branch): string
+    {
+        $branch = trim((string) $branch);
+        // a Docker tag: letters, digits, _ . - and at most 128 characters
+        if (preg_match('/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$/', $branch) !== 1) {
+            $branch = 'main';
+        }
+        return 'ghcr.io/wkprojects/wkqb:' . $branch;
+    }
+
+    /**
+     * @return array{app: string, id: string, server: string, chat: string, user: string}
+     */
+    private static function labels(string $botId, string $server, string $chat, string $username): array
+    {
+        return [
+            'app' => 'wkqb',
+            'id' => self::labelValue($botId),
+            'server' => self::labelValue('server' . $server),
+            'chat' => self::labelValue($chat),
+            'user' => self::labelValue($username),
+        ];
+    }
+
+    /**
+     * Label values may only contain letters, digits, "-", "_" and "." (at most 63, starting and
+     * ending with a letter or digit). Bot and chat names can contain more, e.g. umlauts; the
+     * labels are informational only, so other characters are replaced.
+     */
+    private static function labelValue(string $value): string
+    {
+        $value = (string) preg_replace('/[^A-Za-z0-9_.-]/', '_', $value);
+        $value = substr($value, 0, 63);
+        return trim($value, '_.-');
+    }
+}

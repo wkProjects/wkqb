@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Wkqb\Tests\Support;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Base class for tests against the running pages. The database is recreated once per test class,
+ * the fake Webkicks and Kubernetes state before every test. Every test fails on PHP errors in the
+ * server's error log.
+ */
+abstract class WebTestCase extends TestCase
+{
+    protected WebServer $server;
+    protected Browser $browser;
+
+    public static function setUpBeforeClass(): void
+    {
+        TestDatabase::reset();
+    }
+
+    protected function setUp(): void
+    {
+        $this->server = WebServer::get();
+        FakeKubernetes::reset();
+        FakeWebkicks::reset();
+        $this->server->newErrors();   // ignore anything from before this test
+        $this->browser = new Browser($this->server);
+    }
+
+    protected function tearDown(): void
+    {
+        $errors = $this->server->newErrors();
+        $this->assertSame('', $errors, "PHP logged errors during this test:\n{$errors}");
+    }
+
+    /** Fails on PHP errors/warnings in the output and on server errors. */
+    protected function assertClean(Response $response, string $what = ''): void
+    {
+        $this->assertDoesNotMatchRegularExpression(
+            '/\b(Fatal error|Warning|Notice|Deprecated|Parse error|Uncaught)\b.*? in .*? on line \d+/',
+            $response->body,
+            "PHP error in the output {$what}",
+        );
+        $this->assertLessThan(500, $response->status, "Server error {$what}");
+    }
+
+    protected function assertOk(Response $response, string $what = ''): void
+    {
+        $this->assertClean($response, $what);
+        $this->assertSame(200, $response->status, "Status {$what}");
+    }
+
+    protected function assertRedirect(Response $response, string $location, string $what = ''): void
+    {
+        $this->assertClean($response, $what);
+        $this->assertSame(302, $response->status, "Status {$what}");
+        $this->assertSame($location, $response->header('Location'), "Location {$what}");
+    }
+
+    /** Log in as the master of the test bot (or another user) and fail if that doesn't work. */
+    protected function loginAs(string $nick = TestDatabase::USER): void
+    {
+        $this->assertRedirect($this->browser->login($nick), '/admin/start', "login as {$nick}");
+    }
+}

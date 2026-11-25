@@ -84,6 +84,7 @@ CREATE TABLE `bots` (
   `b_guestmode` tinyint(1) NOT NULL DEFAULT 1,
   `b_lastinput` int(11) NOT NULL DEFAULT 0,
   `b_autostart` tinyint(1) NOT NULL DEFAULT 0,
+  `b_running` tinyint(1) NOT NULL DEFAULT 0,
   `b_version` varchar(10) DEFAULT '',
   `b_debug` tinyint(1) NOT NULL DEFAULT 0,
   `b_branch` varchar(32) DEFAULT '',

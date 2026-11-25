@@ -24,7 +24,7 @@ if ($bot === null) {
     return;
 }
 
-// the bots run in Europe/Berlin (see templates/deployment.yaml.twig)
+// the bots run in Europe/Berlin (see Wkqb\Kubernetes\BotManifests::deployment())
 $export = (new ConfigExporter())->export($bot, new DateTimeImmutable('now', new DateTimeZone('Europe/Berlin')));
 
 foreach ($export->warnings as $warning) {

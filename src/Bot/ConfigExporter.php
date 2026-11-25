@@ -6,7 +6,7 @@ namespace Wkqb\Bot;
 
 /**
  * Turns a row of the `bots` table into the JSON config the bot downloads on start and
- * on !reload (WKQB_CONFIG_URL, see templates/secret.yaml.twig).
+ * on !reload (WKQB_CONFIG_URL, see Wkqb\Kubernetes\BotManifests::secret()).
  *
  * The bot crashes on missing keys, invalid cron expressions and invalid regexes, so
  * everything the bot reads is always present, and broken entries are left out with a

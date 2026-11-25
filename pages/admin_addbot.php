@@ -19,8 +19,7 @@ switch (count($_POST)){
 				$error.="<div class='note error'>Es wurden nicht alle Felder ausgefüllt!</div>";
 				break;
 			}
-			$lp=file_get_contents("https://server".$_POST['chatserver'].".webkicks.de/".str_replace("/","",strtolower($_POST['chatname'])));
-			if (!$lp){
+			if (!chatExists($_POST['chatserver'], str_replace("/","",strtolower($_POST['chatname'])))){
 				$error.="<div class='note error'>Der Chat konnte nicht gefunden werden!</div>";
 				break;
 			}

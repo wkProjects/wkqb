@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Wkqb\Tests\Support;
+
+use PDO;
+
+/**
+ * Creates the test database from schema.sql and fills it with a small, known data set:
+ * the bot BOT_ID, whose master is USER (MASTER_ID) and which COMANAGER manages too,
+ * and OUTSIDER without any bot.
+ */
+final class TestDatabase
+{
+    public const PASSWORD = 'tester123';
+    public const USER = 'tester';
+    public const MASTER_ID = 1;
+    public const COMANAGER = 'comanager';
+    public const COMANAGER_ID = 2;
+    public const OUTSIDER = 'outsider';
+    public const OUTSIDER_ID = 3;
+
+    public const BOT_ID = 'abcdef1234';
+    public const BOT_NAME = 'TestBot';
+    public const BOT_CHAT = 'testchat';
+    public const BOT_SERVER = '1';
+
+    /** Argon2id hash of PASSWORD, with the parameters of includes/passwords.inc.php */
+    private const PASSWORD_HASH = '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ';
+
+    private static ?PDO $pdo = null;
+
+    public static function pdo(): PDO
+    {
+        if (self::$pdo === null) {
+            $db = TestEnv::database();
+            self::$pdo = new PDO("mysql:host={$db['host']};port={$db['port']};charset=utf8mb4", $db['user'], $db['pass'], [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]);
+        }
+        return self::$pdo;
+    }
+
+    public static function reset(): void
+    {
+        $name = TestEnv::database()['name'];
+        $pdo = self::pdo();
+        $pdo->exec("DROP DATABASE IF EXISTS `{$name}`");
+        $pdo->exec("CREATE DATABASE `{$name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
+        $pdo->exec("USE `{$name}`");
+        // the whole dump in one go: pdo_mysql runs multiple statements and throws on an error in any of them
+        $pdo->exec((string) file_get_contents(dirname(__DIR__, 2) . '/schema.sql'));
+        self::seed($pdo);
+    }
+
+    /**
+     * @param array<int|string, mixed> $params
+     * @return array<string, mixed>|null
+     */
+    public static function row(string $sql, array $params = []): ?array
+    {
+        $statement = self::pdo()->prepare($sql);
+        $statement->execute($params);
+        $row = $statement->fetch();
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * @param array<int|string, mixed> $params
+     */
+    public static function run(string $sql, array $params = []): void
+    {
+        self::pdo()->prepare($sql)->execute($params);
+    }
+
+    /**
+     * Encrypts a bot password like encryptSodiumPw() with the test key.
+     *
+     * @return array{nonce: string, password: string}
+     */
+    public static function encrypt(string $value): array
+    {
+        $nonce = random_bytes(SODIUM_CRYPTO_STREAM_NONCEBYTES);
+        $key = base64_decode(WebServer::SODIUM_KEY, true);
+        return [
+            'nonce' => base64_encode($nonce),
+            'password' => base64_encode(sodium_crypto_stream_xor($value, $nonce, (string) $key)),
+        ];
+    }
+
+    private static function seed(PDO $pdo): void
+    {
+        $insertUser = $pdo->prepare('INSERT INTO `users` (`u_id`, `u_nick`, `u_pass`, `u_mail`) VALUES (?, ?, ?, ?)');
+        $insertUser->execute([self::MASTER_ID, self::USER, self::PASSWORD_HASH, 'tester@example.org']);
+        $insertUser->execute([self::COMANAGER_ID, self::COMANAGER, self::PASSWORD_HASH, 'comanager@example.org']);
+        $insertUser->execute([self::OUTSIDER_ID, self::OUTSIDER, self::PASSWORD_HASH, 'outsider@example.org']);
+
+        $password = self::encrypt(FakeWebkicks::PASSWORD);
+        $sid = self::encrypt(FakeWebkicks::SID);
+        $pdo->prepare(
+            'INSERT INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_sid`, `b_sid_nonce`, `b_master`,
+                `b_quotes`, `b_chatmaster`, `b_quiztitles`, `b_quizquestions`, `b_quizanswers`)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        )->execute([
+            self::BOT_ID, self::BOT_SERVER, self::BOT_CHAT, self::BOT_NAME,
+            $password['password'], $password['nonce'], $sid['password'], $sid['nonce'], self::MASTER_ID,
+            "Erster Spruch\nZweiter Spruch", self::USER,
+            'Hauptstädte', 'Deutschland?%SEP%Frankreich?', 'Berlin%SEP%Paris',
+        ]);
+
+        $insertManager = $pdo->prepare('INSERT INTO `user_bots` (`u_id`, `u_name`, `b_id`, `b_name`, `type`) VALUES (?, ?, ?, ?, ?)');
+        $insertManager->execute([self::MASTER_ID, self::USER, self::BOT_ID, self::BOT_NAME, 'data']);
+        $insertManager->execute([self::COMANAGER_ID, self::COMANAGER, self::BOT_ID, self::BOT_NAME, 'id']);
+    }
+}

@@ -2,14 +2,6 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
 $dotenv->safeLoad();
-$loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/../templates');
-$twig = new \Twig\Environment($loader, [
-    'cache' => '/tmp/twig',
-    'auto_reload' => true
-]);
-$twig->addFilter(
-	new \Twig\TwigFilter('base64_encode', 'base64_encode')
-);
 define("URL", \Wkqb\BaseUrl::fromEnvironment($_SERVER, $_ENV));
 \Wkqb\Session::resume(URL);
 require __DIR__ . "/api.php";

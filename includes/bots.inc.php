@@ -1,35 +1,56 @@
 <?php
 
-use RenokiCo\PhpK8s\KubernetesCluster;
-use RenokiCo\PhpK8s\K8s;
-use RenokiCo\PhpK8s\Exceptions\KubernetesAPIException;
-use wkprojects\wkapi\Chat;
-use wkprojects\wkapi\Constants;
-$cluster = KubernetesCluster::fromUrl($_ENV['KUBE_API_ENDPOINT'])
-  ->withToken($_ENV['KUBE_API_TOKEN'])
-  ->withCaCertificate(__DIR__ . '/../' . $_ENV['KUBE_CA_CERT']);
+use Wkqb\Bot\BotController;
+use Wkqb\Bot\BotLog;
+use Wkqb\Kubernetes\Client as KubernetesClient;
+use Wkqb\Webkicks\ChatFactory;
+use wkprojects\wkapi\Exception\ApiException;
+use wkprojects\wkapi\Exception\WkApiException;
 
+$chatFactory = ChatFactory::fromEnv($_ENV);
+$botController = new BotController(
+        $db,
+        KubernetesClient::fromEnv($_ENV, dirname(__DIR__)),
+        $chatFactory,
+        new BotLog($db),
+        static fn (string $nonce, string $encrypted): string => (string) decryptSodiumPw($nonce, $encrypted),
+        URL,
+);
+
+/**
+ * Session id of the chat account, null if the chat or the credentials are wrong
+ * (or Webkicks can't be reached, which is logged).
+ */
 function getSid($server, $cid, $user, $pass) {
-//    $d=$db->fetch("SELECT `b_sid`,`b_sid_nonce` FROM `bots` WHERE b_server=? AND b_cid=? AND b_name=?", [(string) $server, $cid, $user]);
-//    if (!empty($d['b_sid_nonce']) && !empty($d['b_sid'])) {
-//        return decryptSodiumPw($d['b_sid_nonce'],$d['b_sid']);
-//    }
+        global $chatFactory;
+        try {
+                return $chatFactory->chat((string) $server, (string) $cid, (string) $user, (string) $pass)->getApiSid();
+        } catch (ApiException $e) {
+                logWebkicksError($e);
+                return null;
+        } catch (WkApiException | \InvalidArgumentException $e) {
+                return null;
+        }
+}
 
-    try {
-        $chat = new Chat("server".$server,$cid,$user,$pass);
-    } catch (\Exception $e) {
-        return null;
-    }
+/** Logs a failed Webkicks request without the URL, which can contain the session id. */
+function logWebkicksError(\Throwable $e) {
+        $previous = $e->getPrevious();
+        error_log('Webkicks: ' . $e->getMessage() . ($previous !== null ? ' (' . get_class($previous) . ')' : ''));
+}
 
-
-    $api_sid = $chat->getApiSid();
-
-//    if (!empty($api_sid) && $d !== null) {
-//        $sid = encryptSodiumPw($api_sid);
-//        $db->run("UPDATE bots SET b_sid=?, b_sid_nonce=? WHERE b_server=? AND b_cid=? AND b_name=?", [$sid['password'], $sid['nonce'], (string) $server, $cid, $user]);
-//    }
-
-    return $api_sid;
+/** Whether the chat exists on the given server (false for unknown servers). */
+function chatExists($server, $cid) {
+        global $chatFactory;
+        try {
+                $chatFactory->chat((string) $server, (string) $cid);
+                return true;
+        } catch (ApiException $e) {
+                logWebkicksError($e);
+                return false;
+        } catch (WkApiException | \InvalidArgumentException $e) {
+                return false;
+        }
 }
 
 function genBID(){
@@ -44,61 +65,20 @@ function genBID(){
         return $retval;
 }
 
+/** @return array<string, true> the running bots, keyed by bot id */
 function getRunningBots(){
-        global $cluster;
-        $bots = [];
-
-        $deployments = $cluster->getAllDeployments('wkqb');
-        foreach ($deployments as $deployment) {
-                $bots[$deployment->getLabels()["id"]] = $deployment->getLabels();
-        }
-        return $bots;
-}
-
-function getFailingBots() {
-        global $cluster;
-        $bots = [];
-        $deployments = $cluster->getAllDeployments('wkqb');
-        foreach ($deployments as $deployment) {
-                foreach ($deployment->getConditions() as $condition) {
-                        if (!isset($condition)) { continue; }
-                        if ($condition["type"] === "Progressing" && $condition["status"] === "False") {
-                                $bots[] = $deployment->getLabels()["id"];
-                        }
-                        if ($condition["type"] === "Available" && $condition["status"] === "False" && $condition["reason"] !== "MinimumReplicasUnavailable") {
-                                $bots[] = $deployment->getLabels()["id"];
-                        }
-                        if ($condition["type"] === "Available" && $condition["status"] === "False" && $condition["reason"] === "MinimumReplicasUnavailable") {
-                                if (new DateTimeImmutable($condition["lastUpdateTime"]) < new DateTimeImmutable("now - 2 hours")) {
-                                        $bots[] = $deployment->getLabels()["id"];
-                                }
-                        }
-                }
-
-        }
-        return $bots;
+        global $botController;
+        return array_fill_keys($botController->runningBotIds(), true);
 }
 
 function isBotRunning($bid) {
-        global $cluster;
-        try {
-                $cluster->deployment()->whereNamespace('wkqb')->getByName("wkqb-".$bid);
-        } catch (KubernetesAPIException $e) {
-                return false;
-        }
-        return true;
-
+        global $botController;
+        return $botController->isRunning((string) $bid);
 }
 
 function botLog($bot_id, $level = "INFO", $logger = "system", $message = "") {
         global $db;
-        $level = strtoupper($level);
-        if (!in_array(strtoupper($level), ['DEBUG', 'INFO', 'WARN', 'ERROR'])) {
-                throw new \InvalidArgumentException("Invalid log level '{$level}'.");
-        }
-
-        $db->run("INSERT INTO system_logs (`bot`, `logger`, `level`, `message`) VALUES (?, ?, ?, ?)", [$bot_id, $logger, $level, $message]);
-
+        (new BotLog($db))->write((string) $bot_id, (string) $level, (string) $logger, (string) $message);
 }
 
 function getOwnBots($myID){
@@ -114,59 +94,12 @@ function getOwnBots($myID){
         return $botarray;
 }
 
+/**
+ * @return true|string see Wkqb\Bot\BotController::start()
+ */
 function doBotLogin($bot_id){
-        global $db;
-        global $cluster;
-        global $twig;
-        $bdata=$db->fetch("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce`,`b_debug`,`b_branch` FROM `bots` WHERE `b_id`=?", [$bot_id]);
-        if ($bdata === null){
-                return "nobot";
-        }
-        try {
-          $chat2 = new Chat("server".$bdata['b_server'],$bdata['b_cid'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
-        } catch (\Exception $e) {
-                return "wrongdata";
-        }
-        if (isBotRunning($bot_id)){
-                return "isloggedin";
-        }
-        if ($chat2->checkUser()!=Constants::USER_CREDENTIALS_CORRECT || $chat2->getSid() != $chat2->getApiSid()){
-                return "wrongdata";
-        } else {
-
-                $secret_template = $twig->load('secret.yaml.twig');
-                $secret_yaml = $secret_template->render([
-                        "base_url" => URL,
-                        "bot" => [
-                                "id" => $bot_id,
-                                "server" => "server" . $bdata['b_server'],
-                                "chat" => $bdata['b_cid'],
-                                "name" => $bdata['b_name'],
-                                "password" => decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']),
-                        ],
-
-                ]);
-                $secret = $cluster->fromYaml($secret_yaml);
-                $secret->createOrUpdate();
-
-                $template = $twig->load('deployment.yaml.twig');
-                $branch = !empty($bdata['b_branch']) ? $bdata['b_branch'] : 'main';
-                $yaml = $template->render([
-                        "bot" => [
-                                "id" => $bot_id,
-                                "server" => "server" . $bdata['b_server'],
-                                "chat" => $bdata['b_cid'],
-                                "name" => $bdata['b_name'],
-                                "password" => decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']),
-                        ],
-                        "image" => "ghcr.io/wkprojects/wkqb:{$branch}",
-                        "log_level" => $bdata['b_debug'] == 1 ? 'DEBUG' : 'INFO',
-                ]);
-
-                $deployment = $cluster->fromYaml($yaml);
-                $resource = $deployment->createOrUpdate();
-                return true;
-        }
+        global $botController;
+        return $botController->start((string) $bot_id);
 }
 
 function doBotSay($bot_id,$message){
@@ -188,18 +121,12 @@ function doBotSay($bot_id,$message){
         }
 }
 
+/**
+ * @return true|string see Wkqb\Bot\BotController::stop()
+ */
 function doBotLogout($bot_id){
-        global $db;
-        global $cluster;
-        $bdata=$db->fetch("SELECT `b_server`,`b_cid`,`b_name`,`b_sodium_pw`,`b_sodium_nonce` FROM `bots` WHERE `b_id`=?", [$bot_id]);
-        if ($bdata === null){
-                return "nobot";
-        }
-        $chat=new Webkicks($bdata['b_cid'],$bdata['b_server'],$bdata['b_name'],decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw']), getSid($bdata['b_server'], $bdata['b_cid'], $bdata['b_name'], decryptSodiumPw($bdata['b_sodium_nonce'],$bdata['b_sodium_pw'])));
-        if (!isBotRunning($bot_id)){
-                return "notloggedin";
-        }
-        return $cluster->deployment()->whereNamespace('wkqb')->getByName("wkqb-".$bot_id)->delete() && $cluster->secret()->whereNamespace('wkqb')->getByName("wkqb-".$bot_id)->delete();
+        global $botController;
+        return $botController->stop((string) $bot_id);
 }
 
 function doBotReload($bot_id){

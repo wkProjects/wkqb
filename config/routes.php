@@ -48,8 +48,9 @@ return static function (Router $router): void {
         ->get('/activate/{code}', [RegistrationController::class, 'activate'])
         ->get('/login', [AuthController::class, 'form'])
         ->post('/login', [AuthController::class, 'login'])
-        ->get('/logout', [AuthController::class, 'logout'])
+        // Logout is a form (POST), so links and images on other sites can't log anyone out; old links just go to the start page
         ->post('/logout', [AuthController::class, 'logout'])
+        ->redirect('/logout', '/start')
         ->get('/passwort', [PasswordController::class, 'request'])
         ->post('/passwort', [PasswordController::class, 'sendLink'])
         ->get('/passwort/{token}', [PasswordController::class, 'resetForm'])

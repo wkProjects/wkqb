@@ -47,6 +47,12 @@ final class Browser
         return $this->post('login', ['username' => $nick, 'password' => $password, 'submit' => 'Login']);
     }
 
+    /** The logout button in the sidebar */
+    public function logout(): Response
+    {
+        return $this->post('logout', []);
+    }
+
     /** The CSRF token of the session, read from a page of the logged-in area. */
     public function csrfToken(): string
     {

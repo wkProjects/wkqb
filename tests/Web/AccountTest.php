@@ -210,7 +210,8 @@ final class AccountTest extends WebTestCase
 
         $response = $this->browser->submit('delete', []);
 
-        $this->assertRedirect($response, '/logout');
+        $this->assertRedirect($response, '/start');
+        $this->assertNull($this->browser->cookie('PHPSESSID'), 'logged out');
         $this->assertNull(TestDatabase::row('SELECT * FROM `users` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID]));
         $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID]));
         $this->assertNotNull(TestDatabase::row('SELECT * FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID]), 'the bot stays');
@@ -219,7 +220,8 @@ final class AccountTest extends WebTestCase
 
     public function testLogout(): void
     {
-        $response = $this->browser->get('logout');
+        $this->assertStringContainsString('<form method="post" action="/logout"', $this->browser->get('changedata')->body, 'logout button in the sidebar');
+        $response = $this->browser->logout();
 
         $this->assertRedirect($response, '/start');
         $this->assertNull($this->browser->cookie('PHPSESSID'));
@@ -228,14 +230,25 @@ final class AccountTest extends WebTestCase
 
     public function testLogoutWithoutLogin(): void
     {
-        $this->assertRedirect((new Browser($this->server))->get('logout'), '/start');
+        // What a POST from another site looks like with a SameSite=Lax cookie: no cookie. Deleting it anyway would log the visitor out.
+        $response = (new Browser($this->server))->logout();
+        $this->assertRedirect($response, '/start');
+        $this->assertArrayNotHasKey('set-cookie', $response->headers);
+    }
+
+    public function testOldLogoutLinkDoesNotLogOut(): void
+    {
+        $response = $this->browser->get('logout');
+        $this->assertSame(301, $response->status);
+        $this->assertSame('/start', $response->header('Location'));
+        $this->assertOk($this->browser->get('changedata'), 'still logged in');
     }
 
     public function testOldSessionIsInvalidAfterLogout(): void
     {
         $session = $this->browser->cookie('PHPSESSID');
         $this->assertNotNull($session);
-        $this->browser->get('logout');
+        $this->browser->logout();
 
         $replay = new Browser($this->server);
         $response = $replay->get('changedata', ['Cookie' => "PHPSESSID={$session}"]);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Wkqb\Http\Response;
+use Wkqb\Session;
 use Wkqb\Mail;
 use Wkqb\Password;
 
@@ -80,7 +81,8 @@ final class AccountController extends Controller
             $db->query('DELETE FROM `users` WHERE `u_id` = ?', [$userId]);
             $db->query('DELETE FROM `user_bots` WHERE `u_id` = ?', [$userId]);
         });
-        return Response::redirect('/logout');
+        Session::logout();
+        return Response::redirect('/start');
     }
 
     private function error(string $text): Response

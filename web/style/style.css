@@ -95,6 +95,10 @@ text-decoration : none;
 color : #1d1d1d;
 text-decoration : underline;
 }
+/* logout is a form (POST), shown like the links around it */
+form.inline-form { display: inline; margin: 0; }
+#left-sidebar .navi .link-button { background: none; border: 0; padding: 0; font: inherit; color: #000; cursor: pointer; }
+#left-sidebar .navi .link-button:hover { color: #1d1d1d; text-decoration: underline; }
 #left-sidebar .navi {
 background : #dddddd url(verlauf.png) repeat-x;
 font-size : 12px;

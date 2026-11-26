@@ -90,7 +90,7 @@ final class LoginTest extends WebTestCase
     {
         $this->loginAs();
 
-        $this->assertClean($this->browser->get('logout'));
+        $this->assertClean($this->browser->logout());
 
         $this->assertRedirect($this->browser->get('admin/start'), '/start');
     }

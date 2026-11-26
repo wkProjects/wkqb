@@ -45,11 +45,6 @@ final class Database
         return new self(new PDO($dsn, $env['DB_USER'] ?? '', $env['DB_PASS'] ?? '', $options));
     }
 
-    public function pdo(): PDO
-    {
-        return $this->pdo;
-    }
-
     /**
      * @param array<int|string, mixed> $params
      */

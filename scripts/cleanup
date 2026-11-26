@@ -1,8 +1,0 @@
-#!/bin/bash
-EXITED=$(docker container ls --filter "label=de.wkqb.bot" --filter "status=exited" --format '{{.ID}} {{.Label "de.wkqb.bot"}}')
-RUNNING=$(docker container ls --filter "label=de.wkqb.bot" --filter "status=running" --format '{{.ID}}')
-
-for BOT in $RUNNING; do
-  ID=$(docker container inspect $BOT --format '{{index .Config.Labels "de.wkqb.bot"}}')
-  docker container ls --filter "label=de.wkqb.bot=$ID" --filter "status=exited" --format '{{.ID}}' | xargs --no-run-if-empty docker container rm
-done

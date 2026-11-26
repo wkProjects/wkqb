@@ -1,2 +1,0 @@
-#!/bin/bash
-docker logs -f $(docker container ls --filter "label=de.wkqb.bot=$1" --format '{{.ID}}')

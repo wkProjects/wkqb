@@ -1,9 +1,0 @@
-#!/bin/bash
-BOTID=$1
-if [[ -z "$BOTID" ]]; then
-  docker container ls --filter "label=de.wkqb.bot" --format '{{.Label "de.wkqb.bot"}}'
-else
-  docker container ls --filter "label=de.wkqb.bot=$BOTID" --format '{{.Label "de.wkqb.bot"}}'
-fi
-#docker container ls --filter "name=wkqb_$1" --format "{{.Names}}"
-#docker container ls --filter "name=wkqb_$1" --format "{{.Names}}"

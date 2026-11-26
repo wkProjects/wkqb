@@ -1,22 +1,11 @@
 #!/usr/bin/env php
 <?php
 
-/*
- * Console commands, scheduled in Coolify (run inside the web container):
- *   php bin/console bots:supervise               every 5 minutes
- *   php bin/console passwords:send-reset-links   every minute
- */
-
 declare(strict_types=1);
 
-use Symfony\Component\Console\Application;
-use Wkqb\App;
-use Wkqb\Command\SendPasswordResetLinksCommand;
-use Wkqb\Command\SuperviseBotsCommand;
+// Command line of the site: the cron jobs. "bin/console list" shows them, "bin/console help <command>" the options.
 
-/** @var App $app */
+/** @var Wkqb\App $app */
 $app = require __DIR__ . '/../bootstrap.php';
 
-$console = new Application('wkqb');
-$console->addCommands([new SuperviseBotsCommand($app), new SendPasswordResetLinksCommand($app)]);
-exit($console->run());
+exit(Wkqb\Console::application($app)->run());

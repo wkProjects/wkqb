@@ -7,7 +7,7 @@ namespace Wkqb;
 /**
  * Processes the password reset requests queued by /passwort (Controller\PasswordController): looks up the
  * account by nickname or e-mail address, creates a one-time token (only its SHA-256 hash is stored) and
- * mails the link. Run every minute by the console command passwords:send-reset-links.
+ * mails the link. Run every minute by the console command cron:password-resets.
  */
 final readonly class PasswordResetMailer
 {

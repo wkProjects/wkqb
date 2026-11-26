@@ -7,7 +7,7 @@ namespace Wkqb\Tests\Web;
 use Wkqb\Tests\Support\TestDatabase;
 use Wkqb\Tests\Support\WebTestCase;
 
-/** Password reset by link (PasswordController, bin/console passwords:send-reset-links), as in wkstats. */
+/** Password reset by link (PasswordController, bin/console cron:password-resets), as in wkstats. */
 final class PasswordResetTest extends WebTestCase
 {
     protected function setUp(): void
@@ -125,6 +125,6 @@ final class PasswordResetTest extends WebTestCase
 
     private function runCron(): void
     {
-        $this->runConsole('passwords:send-reset-links');
+        $this->runConsole('cron:password-resets');
     }
 }

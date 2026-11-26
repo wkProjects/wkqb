@@ -10,7 +10,7 @@ use Wkqb\Tests\Support\TestDatabase;
 use Wkqb\Tests\Support\WebTestCase;
 
 /**
- * The supervision by `bin/console bots:supervise` (Wkqb\Bot\BotController::supervise()): starts bots that should run,
+ * The supervision by `bin/console cron:supervise-bots` (Wkqb\Bot\BotController::supervise()): starts bots that should run,
  * restarts them after crashes (at most 3 within 24 hours) and evictions, migrates Deployments.
  */
 final class BotSupervisionTest extends WebTestCase
@@ -239,7 +239,7 @@ final class BotSupervisionTest extends WebTestCase
         TestDatabase::run("INSERT INTO `system_logs` (`timestamp`, `bot`, `level`, `logger`, `message`) VALUES (NOW() - INTERVAL 31 DAY, ?, 'INFO', 'Bot', 'alt')", [TestDatabase::BOT_ID]);
         TestDatabase::run("INSERT INTO `system_logs` (`timestamp`, `bot`, `level`, `logger`, `message`) VALUES (NOW() - INTERVAL 2 DAY, ?, 'INFO', 'Bot', 'neu')", [TestDatabase::BOT_ID]);
 
-        $this->assertStringContainsString('1 alte Log-Einträge gelöscht', $this->runConsole('bots:supervise', '-v'));
+        $this->assertStringContainsString('1 alte Log-Einträge gelöscht', $this->runConsole('cron:supervise-bots', '-v'));
 
         $this->assertSame(['INFO Bot: neu'], $this->log());
     }
@@ -247,7 +247,7 @@ final class BotSupervisionTest extends WebTestCase
     /** The scheduler (Coolify) runs it in the container; there is no HTTP endpoint any more. */
     private function runCron(): void
     {
-        $this->runConsole('bots:supervise');
+        $this->runConsole('cron:supervise-bots');
     }
 
     private function setBot(bool $running, bool $autostart): void

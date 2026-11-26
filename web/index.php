@@ -12,7 +12,6 @@ use Wkqb\Session;
 
 /** @var App $app */
 $app = require __DIR__ . '/../bootstrap.php';
-Session::resume($app->siteUrl);
 
 $router = new Router(
     static fn (string $class): object => new $class($app),
@@ -22,7 +21,7 @@ $router = new Router(
             'heading' => 'Ungültige Anfrage',
             'message' => 'Die Anfrage konnte nicht überprüft werden, eventuell ist deine Sitzung abgelaufen. Bitte lade die Seite neu und versuche es erneut.',
         ], 403),
-        !Session::isLoggedIn() => Response::redirect('/start'),
+        $app->user() === null => Response::redirect('/start'),
         default => null,
     },
 );

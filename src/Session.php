@@ -5,104 +5,85 @@ declare(strict_types=1);
 namespace Wkqb;
 
 /**
- * Session handling. A session (and its cookie) only exists after login:
- * anonymous visitors get no cookie, as described in the privacy policy.
+ * The login session. It only exists after login: visitors get no session and no cookie (privacy policy).
+ * Only the user ID is kept; everything else about the user is read from the database on every request
+ * (App::user()), so changes and deleted accounts take effect at once.
+ *
+ * Every method resumes the session on demand, so requests that don't need it (e.g. images) don't touch it.
  */
 final class Session
 {
     private const string CSRF_KEY = 'csrf_token';
 
-    /**
-     * Resumes an existing session, if the browser sent a session cookie.
-     */
-    public static function resume(string $siteUrl): void
+    /** Resume the session, if the browser sent a session cookie. */
+    public static function resume(): void
     {
         if (session_status() === PHP_SESSION_NONE && isset($_COOKIE[session_name()])) {
-            self::start($siteUrl);
+            self::start();
         }
-    }
-
-    public static function login(string $siteUrl, int $userId, string $nick): void
-    {
-        self::start($siteUrl);
-        // new session ID on privilege change, against session fixation
-        session_regenerate_id(true);
-        self::expireLegacyCookie($siteUrl);
-        $_SESSION = [
-            'u_id' => $userId,
-            'u_nick' => $nick,
-            'login' => true,
-        ];
-    }
-
-    public static function logout(string $siteUrl): void
-    {
-        self::expireLegacyCookie($siteUrl);
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            return;
-        }
-        $_SESSION = [];
-        $params = session_get_cookie_params();
-        setcookie((string) session_name(), '', [
-            'expires' => time() - 3600,
-            'path' => $params['path'],
-            'secure' => $params['secure'],
-            'httponly' => $params['httponly'],
-            'samesite' => $params['samesite'],
-        ]);
-        session_destroy();
-    }
-
-    public static function isLoggedIn(): bool
-    {
-        return !empty($_SESSION['login']) && !empty($_SESSION['u_id']) && !empty($_SESSION['u_nick']);
     }
 
     /**
-     * The CSRF token of the current session; one token for all forms, so
-     * several open tabs don't invalidate each other.
+     * Log in. $values: more to keep for the whole session, e.g. what the user had already seen at login.
+     *
+     * @param array<string, scalar> $values
+     */
+    public static function login(int $userId, array $values = []): void
+    {
+        self::start();
+        // New session ID on login, so a session ID planted before login (session fixation) becomes useless
+        session_regenerate_id(true);
+        self::expireLegacyCookie();
+        $_SESSION = ['u_id' => $userId] + $values;
+    }
+
+    /** Log out: empty and destroy the session and remove its cookie(s), so the browser doesn't keep sending a dead ID. */
+    public static function logout(): void
+    {
+        self::resume();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION = [];
+            session_destroy();
+        }
+        setcookie((string) session_name(), '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+        self::expireLegacyCookie();
+    }
+
+    /** ID of the logged-in user, or null. Whether the account still exists is checked by App::user(). */
+    public static function userId(): ?int
+    {
+        self::resume();
+        $id = $_SESSION['u_id'] ?? null;
+        return is_numeric($id) && (int) $id > 0 ? (int) $id : null;
+    }
+
+    /**
+     * The CSRF token of the session ('' without session); one token for all forms, so several open tabs
+     * don't invalidate each other.
      */
     public static function csrfToken(): string
     {
+        self::resume();
         if (session_status() !== PHP_SESSION_ACTIVE) {
             return '';
         }
         if (empty($_SESSION[self::CSRF_KEY]) || !is_string($_SESSION[self::CSRF_KEY])) {
             $_SESSION[self::CSRF_KEY] = bin2hex(random_bytes(32));
         }
-
         return $_SESSION[self::CSRF_KEY];
     }
 
     public static function isValidCsrfToken(mixed $token): bool
     {
         $expected = self::csrfToken();
-
         return $expected !== '' && is_string($token) && hash_equals($expected, $token);
     }
 
     /**
-     * Older versions set the session cookie with an explicit domain (e.g. "wkqb.de")
-     * and never deleted it on logout. Browsers keep it next to the new host-only
-     * cookie and PHP would read the stale one first, so it's removed explicitly.
+     * Same cookie settings everywhere: different settings in different places create two PHPSESSID cookies
+     * (with and without Domain), and PHP then reads the wrong one.
      */
-    private static function expireLegacyCookie(string $siteUrl): void
-    {
-        $host = (string) parse_url($siteUrl, PHP_URL_HOST);
-        if ($host === '' || $host === 'localhost' || filter_var($host, FILTER_VALIDATE_IP) !== false) {
-            return;
-        }
-        setcookie((string) session_name(), '', [
-            'expires' => time() - 3600,
-            'path' => '/',
-            'domain' => $host,
-            'secure' => str_starts_with($siteUrl, 'https://'),
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ]);
-    }
-
-    private static function start(string $siteUrl): void
+    private static function start(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
@@ -112,11 +93,23 @@ final class Session
         session_set_cookie_params([
             'lifetime' => 0,
             'path' => '/',
-            // no domain: the cookie is bound to the exact host
-            'secure' => str_starts_with($siteUrl, 'https://'),
+            'domain' => '',      // host-only cookie
+            'secure' => true,
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
         session_start();
+    }
+
+    /**
+     * The old login code set the session cookie with Domain=<SERVER_NAME> and never deleted it. Browsers keep
+     * it next to the host-only cookie and may send it first, so it is removed explicitly.
+     */
+    private static function expireLegacyCookie(): void
+    {
+        $host = $_SERVER['SERVER_NAME'] ?? '';
+        if (is_string($host) && $host !== '') {
+            setcookie((string) session_name(), '', ['expires' => 1, 'path' => '/', 'domain' => $host, 'secure' => true, 'httponly' => true]);
+        }
     }
 }

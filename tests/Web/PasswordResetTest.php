@@ -76,7 +76,8 @@ final class PasswordResetTest extends WebTestCase
     public function testSetNewPasswordWithLink(): void
     {
         $token = bin2hex(random_bytes(32));
-        TestDatabase::run('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ? WHERE `u_id` = ?', [hash('sha256', $token), time() + 3600, TestDatabase::OUTSIDER_ID]);
+        // a locked account (Auth) is unlocked by the new password
+        TestDatabase::run('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ?, `u_login_failures` = 2, `u_login_locked_until` = ? WHERE `u_id` = ?', [hash('sha256', $token), time() + 3600, time() + 600, TestDatabase::OUTSIDER_ID]);
 
         $this->assertOk($form = $this->browser->get("passwort/{$token}"));
         $this->assertStringContainsString('Hallo ' . TestDatabase::OUTSIDER, $form->body);

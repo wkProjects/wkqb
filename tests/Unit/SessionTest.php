@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Wkqb\Session;
 
 /**
- * Only the parts that don't need cookies/headers: the login state and CSRF token checks on $_SESSION.
+ * Only the parts that don't need cookies/headers: the user ID and CSRF token checks on $_SESSION.
  * Without an active session (like anonymous requests) there is no token at all.
  */
 final class SessionTest extends TestCase
@@ -27,26 +28,27 @@ final class SessionTest extends TestCase
 
     public function testNotLoggedInByDefault(): void
     {
-        self::assertFalse(Session::isLoggedIn());
+        self::assertNull(Session::userId());
     }
 
-    public function testLoggedIn(): void
+    /** @return iterable<string, array{array<string, mixed>, ?int}> */
+    public static function sessions(): iterable
     {
-        $_SESSION = ['login' => true, 'u_id' => 5, 'u_nick' => 'tester'];
-
-        self::assertTrue(Session::isLoggedIn());
+        yield 'logged in' => [['u_id' => 5], 5];
+        // sessions from before the switch to "only the ID" still work
+        yield 'old session' => [['login' => true, 'u_id' => 5, 'u_nick' => 'tester'], 5];
+        yield 'no id' => [['login' => true], null];
+        yield 'zero' => [['u_id' => 0], null];
+        yield 'not a number' => [['u_id' => 'abc'], null];
+        yield 'array' => [['u_id' => [5]], null];
     }
 
-    public function testLoginFlagAloneIsNotEnough(): void
+    /** @param array<string, mixed> $session */
+    #[DataProvider('sessions')]
+    public function testUserId(array $session, ?int $expected): void
     {
-        $_SESSION = ['login' => true];
-        self::assertFalse(Session::isLoggedIn());
-
-        $_SESSION = ['login' => true, 'u_id' => 5];
-        self::assertFalse(Session::isLoggedIn());
-
-        $_SESSION = ['u_id' => 5, 'u_nick' => 'tester'];
-        self::assertFalse(Session::isLoggedIn());
+        $_SESSION = $session;
+        self::assertSame($expected, Session::userId());
     }
 
     public function testNoCsrfTokenWithoutSession(): void

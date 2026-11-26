@@ -6,7 +6,6 @@ namespace Wkqb\Controller;
 
 use Wkqb\App;
 use Wkqb\Http\Response;
-use Wkqb\Session;
 
 /**
  * Base of the controllers. A controller method gets the route parameters and returns a Response.
@@ -52,18 +51,15 @@ abstract class Controller
         return !empty(self::post($name)) ? 1 : 0;
     }
 
-    /** Id of the logged-in user (only in routes with the auth option). */
+    /** Id of the logged-in user (only in routes with login: true). */
     protected function userId(): int
     {
-        if (!Session::isLoggedIn()) {
-            throw new \LogicException('Not logged in');
-        }
-        return (int) $_SESSION['u_id'];
+        return $this->app->member()['id'];
     }
 
     protected function userNick(): string
     {
-        return (string) ($_SESSION['u_nick'] ?? '');
+        return $this->app->member()['nick'];
     }
 
     /**

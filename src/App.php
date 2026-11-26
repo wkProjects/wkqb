@@ -18,6 +18,8 @@ use Wkqb\Webkicks\ChatFactory;
 final class App
 {
     private ?View $view = null;
+    /** @var array{id: int, nick: string}|false|null false: not loaded yet */
+    private array|false|null $user = false;
 
     public function __construct(
         public readonly Database $db,
@@ -55,6 +57,36 @@ final class App
             $siteUrl,
         );
         return new self($db, $bots, $log, $secrets, $chats, Mail::fromEnv($env, new Address('system@wkqb.de', 'wkQB')), $siteUrl);
+    }
+
+    /**
+     * The logged-in user, or null for visitors. Read from the database once per request; a session whose
+     * account no longer exists is logged out.
+     *
+     * @return array{id: int, nick: string}|null
+     */
+    public function user(): ?array
+    {
+        if ($this->user !== false) {
+            return $this->user;
+        }
+        $id = Session::userId();
+        $row = $id === null ? null : $this->db->one('SELECT `u_nick` FROM `users` WHERE `u_id` = ?', [$id]);
+        if ($id !== null && $row === null) {
+            Session::logout();
+        }
+        return $this->user = $id === null || $row === null ? null : ['id' => $id, 'nick' => (string) $row['u_nick']];
+    }
+
+    /**
+     * The logged-in user on a route with login: true, where the guard (web/index.php) has already turned
+     * visitors away.
+     *
+     * @return array{id: int, nick: string}
+     */
+    public function member(): array
+    {
+        return $this->user() ?? throw new \LogicException('Page for logged-in users without login; is the route missing login: true?');
     }
 
     public function view(): View

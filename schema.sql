@@ -129,6 +129,8 @@ CREATE TABLE `users` (
   `u_reg` timestamp NOT NULL DEFAULT current_timestamp(),
   `u_reset_hash` char(64) DEFAULT NULL,
   `u_reset_expires` int(11) DEFAULT NULL,
+  `u_login_failures` int(11) NOT NULL DEFAULT 0,
+  `u_login_locked_until` int(11) DEFAULT NULL,
   PRIMARY KEY (`u_id`),
   KEY `idx_reset_hash` (`u_reset_hash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

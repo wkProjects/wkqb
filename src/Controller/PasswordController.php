@@ -65,7 +65,7 @@ final class PasswordController extends Controller
         }
         // The token condition makes sure the link can only be used once, even with two parallel submits
         $updated = $this->app->db->query(
-            'UPDATE `users` SET `u_pass` = ?, `u_reset_hash` = NULL, `u_reset_expires` = NULL WHERE `u_id` = ? AND `u_reset_hash` = ?',
+            'UPDATE `users` SET `u_pass` = ?, `u_reset_hash` = NULL, `u_reset_expires` = NULL, `u_login_failures` = 0, `u_login_locked_until` = NULL WHERE `u_id` = ? AND `u_reset_hash` = ?',
             [Password::hash($pass1), $account['u_id'], hash('sha256', $token)],
         );
         if ($updated->rowCount() !== 1) {

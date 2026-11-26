@@ -61,7 +61,6 @@ final class AccountController extends Controller
         }
         $db->query('UPDATE `users` SET `u_nick` = ?, `u_pass` = ?, `u_mail` = ?, `u_updatenote` = ? WHERE `u_id` = ?', [$nick, $passwordHash, $mail, self::checked('updatenote'), $userId]);
         $db->query('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [$nick, $userId]);
-        $_SESSION['u_nick'] = $nick;
         return $this->render([['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!']]);
     }
 

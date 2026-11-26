@@ -32,10 +32,9 @@ final readonly class Layout
             $running = null;
         }
 
-        $user = null;
         $bots = [];
-        if (Session::isLoggedIn()) {
-            $user = ['id' => (int) $_SESSION['u_id'], 'nick' => (string) $_SESSION['u_nick']];
+        $user = $this->app->user();
+        if ($user !== null) {
             foreach ($this->app->ownBots($user['id']) as $index => $bot) {
                 $bots[] = ['index' => $index, 'name' => $bot['name'], 'running' => $running === null ? null : in_array($bot['id'], $running, true)];
             }

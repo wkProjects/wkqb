@@ -22,9 +22,68 @@ final class LoginTest extends WebTestCase
     {
         $response = $this->browser->login(TestDatabase::USER, 'falsch');
 
-        $this->assertOk($response);
+        $this->assertClean($response);
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('Nickname oder Passwort ist falsch', $response->body);
         $this->assertNull($this->browser->cookie('PHPSESSID'));
         $this->assertRedirect($this->browser->get('admin/start'), '/start');
+    }
+
+    public function testSessionIdChangesOnLogin(): void
+    {
+        $this->loginAs();
+        $first = $this->browser->cookie('PHPSESSID');
+        $this->loginAs();
+
+        $this->assertNotNull($first);
+        $this->assertNotSame($first, $this->browser->cookie('PHPSESSID'));
+    }
+
+    public function testLockAfterFiveFailures(): void
+    {
+        try {
+            for ($i = 0; $i < 5; $i++) {
+                $this->assertSame(422, $this->browser->login(TestDatabase::OUTSIDER, 'falsch')->status);
+            }
+            $this->assertNotNull(TestDatabase::row('SELECT 1 FROM `users` WHERE `u_id` = ? AND `u_login_locked_until` > UNIX_TIMESTAMP()', [TestDatabase::OUTSIDER_ID]));
+
+            // even the right password doesn't help during the lock, and the answer is the same
+            $locked = $this->browser->login(TestDatabase::OUTSIDER);
+            $this->assertSame(422, $locked->status);
+            $this->assertStringContainsString('Nickname oder Passwort ist falsch', $locked->body);
+            $this->assertNull($this->browser->cookie('PHPSESSID'));
+
+            // other accounts are not affected
+            $this->loginAs(TestDatabase::USER);
+        } finally {
+            TestDatabase::run('UPDATE `users` SET `u_login_failures` = 0, `u_login_locked_until` = NULL WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]);
+        }
+    }
+
+    public function testSuccessfulLoginResetsFailures(): void
+    {
+        $this->browser->login(TestDatabase::OUTSIDER, 'falsch');
+        $this->assertSame(1, $this->failures());
+
+        $this->loginAs(TestDatabase::OUTSIDER);
+
+        $this->assertSame(0, $this->failures());
+    }
+
+    public function testDeletedAccountIsLoggedOut(): void
+    {
+        $this->loginAs(TestDatabase::OUTSIDER);
+        $user = TestDatabase::row('SELECT * FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]) ?? [];
+        TestDatabase::run('DELETE FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]);
+        try {
+            $this->assertRedirect($this->browser->get('admin/start'), '/start');
+            $this->assertNull($this->browser->cookie('PHPSESSID'), 'session ended, not just ignored');
+        } finally {
+            TestDatabase::run(
+                'INSERT INTO `users` (' . implode(', ', array_map(static fn (string $c): string => "`{$c}`", array_keys($user))) . ') VALUES (' . implode(', ', array_fill(0, count($user), '?')) . ')',
+                array_values($user),
+            );
+        }
     }
 
     public function testLogout(): void
@@ -44,5 +103,10 @@ final class LoginTest extends WebTestCase
 
         $this->assertSame(403, $response->status);
         $this->assertSame("Erster Spruch\nZweiter Spruch", TestDatabase::row('SELECT `b_quotes` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID])['b_quotes'] ?? null);
+    }
+
+    private function failures(): mixed
+    {
+        return TestDatabase::row('SELECT `u_login_failures` FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID])['u_login_failures'] ?? null;
     }
 }

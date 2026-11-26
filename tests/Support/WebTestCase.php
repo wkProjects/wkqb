@@ -7,14 +7,15 @@ namespace Wkqb\Tests\Support;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Base class for tests against the running pages. The database is recreated once per test class,
- * the fake Webkicks and Kubernetes state before every test. Every test fails on PHP errors in the
- * server's error log.
+ * Base class for tests against the running pages. The database is recreated once per test class, the fake Webkicks and
+ * Kubernetes state before every test.
+ * Every response is checked for PHP errors in the output, every test for errors in the server's error log.
  */
 abstract class WebTestCase extends TestCase
 {
     protected WebServer $server;
     protected Browser $browser;
+    private string $zone;
 
     public static function setUpBeforeClass(): void
     {
@@ -23,6 +24,10 @@ abstract class WebTestCase extends TestCase
 
     protected function setUp(): void
     {
+        // The pages run in German time (bootstrap.php); expected dates in the tests (date('j'), "today",
+        // datetime-local values) must too, or they are off by a day between 22:00/23:00 and midnight UTC.
+        $this->zone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Berlin');
         $this->server = WebServer::get();
         FakeKubernetes::reset();
         FakeWebkicks::reset();
@@ -32,6 +37,7 @@ abstract class WebTestCase extends TestCase
 
     protected function tearDown(): void
     {
+        date_default_timezone_set($this->zone);
         $errors = $this->server->newErrors();
         $this->assertSame('', $errors, "PHP logged errors during this test:\n{$errors}");
     }
@@ -39,11 +45,7 @@ abstract class WebTestCase extends TestCase
     /** Fails on PHP errors/warnings in the output, the error page of bootstrap.php and server errors. */
     protected function assertClean(Response $response, string $what = ''): void
     {
-        $this->assertDoesNotMatchRegularExpression(
-            '/\b(Fatal error|Warning|Notice|Deprecated|Parse error|Uncaught)\b.*? in .*? on line \d+/',
-            $response->body,
-            "PHP error in the output {$what}",
-        );
+        $this->assertNoPhpErrors($response->body, $what);
         $this->assertStringNotContainsString('<!-- uncaught-error -->', $response->body, "Error page of bootstrap.php {$what}");
         $this->assertLessThan(500, $response->status, "Server error {$what}");
     }
@@ -61,12 +63,12 @@ abstract class WebTestCase extends TestCase
         $this->assertSame($location, $response->header('Location'), "Location {$what}");
     }
 
-    /** Runs a console command and fails on a non-zero exit code or PHP errors in its output. */
+    /** Runs a console command (bin/console, as production does) and fails on a non-zero exit code or PHP errors. */
     protected function runConsole(string ...$arguments): string
     {
         [$exit, $output] = $this->server->runConsole(...$arguments);
         $this->assertSame(0, $exit, "Exit code of bin/console {$arguments[0]}, output:\n{$output}");
-        $this->assertDoesNotMatchRegularExpression('/\b(Fatal error|Warning|Notice|Deprecated|Uncaught)\b/', $output, 'PHP error in the console output');
+        $this->assertNoPhpErrors($output, "bin/console {$arguments[0]}");
         return $output;
     }
 
@@ -74,5 +76,14 @@ abstract class WebTestCase extends TestCase
     protected function loginAs(string $nick = TestDatabase::USER): void
     {
         $this->assertRedirect($this->browser->login($nick), '/admin/start', "login as {$nick}");
+    }
+
+    private function assertNoPhpErrors(string $output, string $what): void
+    {
+        $this->assertDoesNotMatchRegularExpression(
+            '/\b(Fatal error|Warning|Notice|Deprecated|Parse error|Uncaught)\b.*? in .*? on line \d+/',
+            $output,
+            "PHP error in the output {$what}",
+        );
     }
 }

@@ -58,23 +58,36 @@ final class TestDatabase
     }
 
     /**
-     * @param array<int|string, mixed> $params
+     * The first row, or null if there is none.
+     *
+     * @param list<mixed> $params
      * @return array<string, mixed>|null
      */
     public static function row(string $sql, array $params = []): ?array
     {
-        $statement = self::pdo()->prepare($sql);
-        $statement->execute($params);
-        $row = $statement->fetch();
+        $row = self::query($sql, $params)->fetch();
         return is_array($row) ? $row : null;
     }
 
     /**
-     * @param array<int|string, mixed> $params
+     * The first column of the first row, or null if there is no row (e.g. a COUNT(*)).
+     *
+     * @param list<mixed> $params
+     */
+    public static function value(string $sql, array $params = []): mixed
+    {
+        $value = self::query($sql, $params)->fetchColumn();
+        return $value === false ? null : $value;
+    }
+
+    /**
+     * A statement without result (INSERT, UPDATE, DELETE).
+     *
+     * @param list<mixed> $params
      */
     public static function run(string $sql, array $params = []): void
     {
-        self::pdo()->prepare($sql)->execute($params);
+        self::query($sql, $params);
     }
 
     /**
@@ -115,5 +128,13 @@ final class TestDatabase
         $insertManager = $pdo->prepare('INSERT INTO `user_bots` (`u_id`, `u_name`, `b_id`, `b_name`, `type`) VALUES (?, ?, ?, ?, ?)');
         $insertManager->execute([self::MASTER_ID, self::USER, self::BOT_ID, self::BOT_NAME, 'data']);
         $insertManager->execute([self::COMANAGER_ID, self::COMANAGER, self::BOT_ID, self::BOT_NAME, 'id']);
+    }
+
+    /** @param list<mixed> $params */
+    private static function query(string $sql, array $params): \PDOStatement
+    {
+        $statement = self::pdo()->prepare($sql);
+        $statement->execute($params);
+        return $statement;
     }
 }

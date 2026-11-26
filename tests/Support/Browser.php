@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Wkqb\Tests\Support;
 
 /**
- * Minimal HTTP client against the test web server. Keeps the cookies itself and never
- * follows redirects.
+ * Minimal HTTP client against the test web server. Keeps the cookies itself (the session cookie is
+ * "secure", which curl would not send over plain http) and never follows redirects.
  */
 final class Browser
 {
@@ -33,7 +33,7 @@ final class Browser
     }
 
     /**
-     * POST with the session's CSRF token, which the logged-in area requires.
+     * POST with the session's CSRF token, which the forms of routes with login: true require.
      *
      * @param array<string, mixed> $data
      */
@@ -53,7 +53,7 @@ final class Browser
         return $this->post('logout', []);
     }
 
-    /** The CSRF token of the session, read from a page of the logged-in area. */
+    /** The CSRF token of the session, read from a page with a form of a route with login: true. */
     public function csrfToken(): string
     {
         $page = $this->get('changedata')->body;

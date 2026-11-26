@@ -6,7 +6,8 @@ namespace Wkqb\Tests\Support;
 
 /**
  * PHP's built-in web server on web/ with the test environment, one instance for the whole run.
- * Webkicks and Kubernetes are faked by the same server (router.php), so no test needs the network.
+ * Also runs bin/console in the same environment. Webkicks and
+ * Kubernetes are faked by the same server (router.php), so no test needs the network.
  */
 final class WebServer
 {
@@ -46,9 +47,9 @@ final class WebServer
             'DB_PASS' => $db['pass'],
             'DB_NAME' => $db['name'],
             'DB_SSL' => '0',
-            'SODIUM_KEY' => self::SODIUM_KEY,
             'MAILER_DSN' => 'null://null',
             'COOLIFY_URL' => rtrim($this->url, '/'),
+            'SODIUM_KEY' => self::SODIUM_KEY,
             'KUBE_API_ENDPOINT' => $this->url . '__k8s',
             'KUBE_API_TOKEN' => FakeKubernetes::TOKEN,
             'KUBE_CA_CERT' => '',
@@ -69,6 +70,9 @@ final class WebServer
             '-d', 'log_errors=1',
             '-d', 'error_log=' . $this->errorLog,
             '-d', 'variables_order=EGPCS',
+            '-d', 'short_open_tag=0',
+            // no APCu: cached values would survive the database reset between test classes
+            '-d', 'apc.enabled=0',
         ];
         $cmd = [
             PHP_BINARY,

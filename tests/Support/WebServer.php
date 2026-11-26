@@ -45,7 +45,7 @@ final class WebServer
             'DB_USER' => $db['user'],
             'DB_PASS' => $db['pass'],
             'DB_NAME' => $db['name'],
-            'DB_USE_SSL' => '0',
+            'DB_SSL' => '0',
             'SODIUM_KEY' => self::SODIUM_KEY,
             'MAILER_DSN' => 'null://null',
             'COOLIFY_URL' => rtrim($this->url, '/'),

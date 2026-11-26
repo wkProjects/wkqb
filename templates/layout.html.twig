@@ -10,7 +10,7 @@
 {% if layout.csrfToken %}
 		<meta name="csrf-token" content="{{ layout.csrfToken }}" />
 {% endif %}
-		<base href="{{ base_url }}/" />
+		<base href="{{ site_url }}/" />
 		<link href="{{ asset('style/style.css') }}" type="text/css" rel="stylesheet" />
 {% if layout.user %}
 		<script type="text/javascript" src="{{ asset('js/prototype.js') }}"></script>

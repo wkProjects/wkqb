@@ -12,7 +12,7 @@ use Wkqb\Session;
 
 /** @var App $app */
 $app = require __DIR__ . '/../bootstrap.php';
-Session::resume($app->baseUrl);
+Session::resume($app->siteUrl);
 
 $router = new Router(
     static fn (string $class): object => new $class($app),

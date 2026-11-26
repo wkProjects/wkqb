@@ -49,7 +49,7 @@ final class QuizController extends Controller
             $newAnswers[] = str_replace(["\r\n", "\r", "\n", "\t"], '%SEP%', $answer);
         }
 
-        $this->app->db->run(
+        $this->app->db->query(
             'UPDATE `bots` SET `b_quiztitles` = ?, `b_quizquestions` = ?, `b_quizanswers` = ?, `b_quizshow` = ? WHERE `b_id` = ?',
             [
                 trim(html_entity_decode(implode("\n", $newTitles), ENT_QUOTES)),
@@ -69,7 +69,7 @@ final class QuizController extends Controller
      */
     private function render(array $bot, array $notes): Response
     {
-        $row = $this->app->db->fetch('SELECT `b_quiztitles`, `b_quizquestions`, `b_quizanswers`, `b_quizshow`, `b_cmdsign` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_quiztitles`, `b_quizquestions`, `b_quizanswers`, `b_quizshow`, `b_cmdsign` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $quizzes = [];
         if (($row['b_quiztitles'] ?? '') != '') {
             $questions = explode("\n", (string) $row['b_quizquestions']);

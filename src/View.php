@@ -18,7 +18,7 @@ final class View
 {
     private readonly Environment $twig;
 
-    public function __construct(private readonly string $templateDir, private readonly Layout $layout, string $baseUrl)
+    public function __construct(private readonly string $templateDir, private readonly Layout $layout, string $siteUrl)
     {
         $this->twig = new Environment(new FilesystemLoader($templateDir), [
             'cache' => sys_get_temp_dir() . '/wkqb-twig',
@@ -26,7 +26,7 @@ final class View
             'strict_variables' => true,     // a typo in a variable name is an error, not empty output
             'autoescape' => 'html',
         ]);
-        $this->twig->addGlobal('base_url', $baseUrl);
+        $this->twig->addGlobal('site_url', $siteUrl);
         // escaping for element content: like "html", but quotes stay quotes ({{ note.text|escape_text }});
         // never use it for attribute values
         $this->twig->addFilter(new TwigFilter(

@@ -38,6 +38,8 @@ final class TestDatabase
             self::$pdo = new PDO("mysql:host={$db['host']};port={$db['port']};charset=utf8mb4", $db['user'], $db['pass'], [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                // like the application (Database): timestamps in the tests' SQL are UTC
+                \Pdo\Mysql::ATTR_INIT_COMMAND => "SET time_zone = '+00:00'",
             ]);
         }
         return self::$pdo;

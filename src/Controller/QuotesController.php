@@ -45,7 +45,7 @@ final class QuotesController extends Controller
             return $this->botPage('bots/quotes.html.twig', $bot, ['form' => $form, 'notes' => [['type' => 'error', 'text' => $error]]]);
         }
 
-        $this->app->db->run(
+        $this->app->db->query(
             'UPDATE `bots` SET `b_interval` = ?, `b_hours` = ?, `b_quotes` = ?, `b_prefix` = ?, `b_suffix` = ? WHERE `b_id` = ?',
             [$form['interval'], $form['hours'], $form['quotes'], $form['prefix'], $form['suffix'], $bot['id']],
         );
@@ -58,7 +58,7 @@ final class QuotesController extends Controller
     /** @return array{interval: string, hours: string, prefix: string, suffix: string, quotes: string} */
     private function stored(string $botId): array
     {
-        $row = $this->app->db->fetch('SELECT `b_interval`, `b_hours`, `b_quotes`, `b_prefix`, `b_suffix` FROM `bots` WHERE `b_id` = ?', [$botId]) ?? [];
+        $row = $this->app->db->one('SELECT `b_interval`, `b_hours`, `b_quotes`, `b_prefix`, `b_suffix` FROM `bots` WHERE `b_id` = ?', [$botId]) ?? [];
         return [
             'interval' => (string) ($row['b_interval'] ?? ''),
             'hours' => (string) ($row['b_hours'] ?? ''),

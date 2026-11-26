@@ -30,7 +30,7 @@ final class PollsController extends Controller
             return Response::redirect('/admin/start');
         }
 
-        $row = $this->app->db->fetch('SELECT `b_polltitles`, `b_polloptions`, `b_pollvotes` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_polltitles`, `b_polloptions`, `b_pollvotes` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $stored = [];
         if (($row['b_polltitles'] ?? '') != '') {
             $stored = [
@@ -62,7 +62,7 @@ final class PollsController extends Controller
             $votes .= $pollVotes . "\n";
         }
 
-        $this->app->db->run(
+        $this->app->db->query(
             'UPDATE `bots` SET `b_polltitles` = ?, `b_polloptions` = ?, `b_pollvotes` = ? WHERE `b_id` = ?',
             [trim($titles), trim($options), trim($votes), $bot['id']],
         );
@@ -75,7 +75,7 @@ final class PollsController extends Controller
      */
     private function render(array $bot, array $notes): Response
     {
-        $row = $this->app->db->fetch('SELECT `b_polltitles`, `b_polloptions`, `b_pollvotes`, `b_cmdsign` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_polltitles`, `b_polloptions`, `b_pollvotes`, `b_cmdsign` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $polls = [];
         if (($row['b_polltitles'] ?? '') != '') {
             $options = explode("\n", trim((string) $row['b_polloptions']));

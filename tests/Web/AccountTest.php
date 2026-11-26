@@ -166,6 +166,16 @@ final class AccountTest extends WebTestCase
         $this->assertSame('tester@example.org', $this->userValue('u_mail'));
     }
 
+    public function testTooLongMailIsRejected(): void
+    {
+        // a valid address, but longer than the column (u_mail varchar(100))
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => str_repeat('a', 60) . '@' . str_repeat('b', 40) . '.de']);
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('höchstens 100 Zeichen', $response->body);
+        $this->assertSame('tester@example.org', $this->userValue('u_mail'));
+    }
+
     public function testEmptyUsernameIsRejected(): void
     {
         $response = $this->browser->submit('changedata', ['username' => '', 'usermail' => 'x@example.org']);

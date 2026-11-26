@@ -349,7 +349,7 @@ final class BotSettingsTest extends WebTestCase
         $this->assertStringNotContainsString('Fremde Meldung', $response->body);
         $this->assertLessThan(strpos($response->body, 'Älteste Meldung'), strpos($response->body, 'Neueste Meldung'));
         $this->assertStringContainsString('class="logging-error"', $response->body);
-        $this->assertStringContainsString('2026-01-02 10:00:00', $response->body);
+        $this->assertStringContainsString('2026-01-02 11:00:00', $response->body, 'German time (CET) of 10:00 UTC');
     }
 
     public function testQuizPageShowsExistingQuiz(): void

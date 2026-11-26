@@ -29,7 +29,7 @@ final class CmdsController extends Controller
             return Response::redirect('/admin/start');
         }
 
-        $row = $this->app->db->fetch('SELECT `b_cmdsign` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_cmdsign` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $commandSign = (string) ($row['b_cmdsign'] ?? '');
         $outputs = self::postList('cmdout');
         $whispers = self::postList('cmdfluest');
@@ -45,7 +45,7 @@ final class CmdsController extends Controller
             $newLevels[] = $levels[$key] ?? '';
         }
 
-        $this->app->db->run(
+        $this->app->db->query(
             'UPDATE `bots` SET `b_owncmds` = ?, `b_cmdout` = ?, `b_cmdfluest` = ?, `b_cmdlevel` = ? WHERE `b_id` = ?',
             [trim(implode("\n", $newNames)), trim(implode("\n", $newOutputs)), trim(implode("\n", $newWhispers)), trim(implode("\n", $newLevels)), $bot['id']],
         );
@@ -58,7 +58,7 @@ final class CmdsController extends Controller
      */
     private function render(array $bot, array $notes): Response
     {
-        $row = $this->app->db->fetch('SELECT `b_owncmds`, `b_cmdout`, `b_cmdfluest`, `b_cmdlevel` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_owncmds`, `b_cmdout`, `b_cmdfluest`, `b_cmdlevel` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $commands = [];
         if (($row['b_owncmds'] ?? '') != '') {
             $outputs = explode("\n", (string) $row['b_cmdout']);

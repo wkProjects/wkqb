@@ -26,23 +26,23 @@ final class AuthController extends Controller
         }
         $username = trim(self::post('username'));
         $password = self::post('password');
-        $user = $this->app->db->fetch('SELECT `u_id`, `u_pass`, `u_nick` FROM `users` WHERE `u_nick` = ?', [$username]);
+        $user = $this->app->db->one('SELECT `u_id`, `u_pass`, `u_nick` FROM `users` WHERE `u_nick` = ?', [$username]);
         // the same answer (and about the same time) for unknown users and wrong passwords,
         // so the form doesn't tell which nicks exist
         $valid = password_verify($password, $user['u_pass'] ?? self::DUMMY_PASSWORD_HASH);
         if ($user === null || !$valid) {
             return $this->render([['type' => 'error', 'text' => 'Nickname oder Passwort ist falsch!']]);
         }
-        Session::login($this->app->baseUrl, (int) $user['u_id'], (string) $user['u_nick']);
-        if (password_needs_rehash((string) $user['u_pass'], PASSWORD_ARGON2ID, Password::ARGON_PARAMS)) {
-            $this->app->db->run('UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?', [Password::hash($password), $user['u_id']]);
+        Session::login($this->app->siteUrl, (int) $user['u_id'], (string) $user['u_nick']);
+        if (Password::needsRehash((string) $user['u_pass'])) {
+            $this->app->db->query('UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?', [Password::hash($password), $user['u_id']]);
         }
         return Response::redirect('/admin/start');
     }
 
     public function logout(): Response
     {
-        Session::logout($this->app->baseUrl);
+        Session::logout($this->app->siteUrl);
         return Response::redirect('/start');
     }
 

@@ -52,7 +52,7 @@ final class KiController extends Controller
             $newGuestModes[] = $guestModes[$key] ?? '';
         }
 
-        $this->app->db->run(
+        $this->app->db->query(
             'UPDATE `bots` SET `b_kireg` = ?, `b_kiout` = ?, `b_kimode` = ?, `b_kibname` = ?, `b_kigmode` = ?, `b_kifluest` = ? WHERE `b_id` = ?',
             [
                 trim(html_entity_decode(implode("\n", $newRegs), ENT_QUOTES, 'UTF-8')),
@@ -74,7 +74,7 @@ final class KiController extends Controller
      */
     private function render(array $bot, array $notes): Response
     {
-        $row = $this->app->db->fetch('SELECT `b_kireg`, `b_kiout`, `b_kimode`, `b_kibname`, `b_kigmode`, `b_kifluest` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_kireg`, `b_kiout`, `b_kimode`, `b_kibname`, `b_kigmode`, `b_kifluest` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $entries = [];
         if (($row['b_kireg'] ?? '') != '') {
             $outputs = explode("\n", trim((string) $row['b_kiout']));

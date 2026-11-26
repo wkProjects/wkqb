@@ -17,7 +17,7 @@ final class QuotelistController extends Controller
         if ($bot === null) {
             return Response::redirect('/admin/start');
         }
-        $row = $this->app->db->fetch('SELECT `b_quotes` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_quotes` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $quotes = array_map('stripslashes', explode("\n", (string) ($row['b_quotes'] ?? '')));
         return $this->botPage('bots/quotelist.html.twig', $bot, ['quotes' => $quotes]);
     }

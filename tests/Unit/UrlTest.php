@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Wkqb\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Wkqb\BaseUrl;
+use Wkqb\Url;
 
-final class BaseUrlTest extends TestCase
+final class UrlTest extends TestCase
 {
     /** @var array<string, string|false> */
     private array $saved = [];
@@ -27,23 +27,23 @@ final class BaseUrlTest extends TestCase
         }
     }
 
-    public function testFallback(): void
+    public function testNullIfNotConfigured(): void
     {
-        self::assertSame('http://localhost', BaseUrl::fromEnvironment([], []));
+        self::assertNull(Url::site([], []));
     }
 
     public function testCoolifyUrlUsesFirstEntryOfCommaList(): void
     {
         putenv('COOLIFY_URL=https://wkqb.de, https://www.wkqb.de');
 
-        self::assertSame('https://wkqb.de', BaseUrl::fromEnvironment([], []));
+        self::assertSame('https://wkqb.de', Url::site([], []));
     }
 
     public function testTrailingSlashIsRemoved(): void
     {
         putenv('COOLIFY_URL=https://wkqb.de/');
 
-        self::assertSame('https://wkqb.de', BaseUrl::fromEnvironment([], []));
+        self::assertSame('https://wkqb.de', Url::site([], []));
     }
 
     public function testCoolifyWinsOverDdev(): void
@@ -51,28 +51,28 @@ final class BaseUrlTest extends TestCase
         putenv('COOLIFY_URL=https://wkqb.de');
         putenv('DDEV_PRIMARY_URL=https://wkqb.ddev.site');
 
-        self::assertSame('https://wkqb.de', BaseUrl::fromEnvironment([], []));
+        self::assertSame('https://wkqb.de', Url::site([], []));
     }
 
     public function testDdevPrimaryUrl(): void
     {
         putenv('DDEV_PRIMARY_URL=https://wkqb.ddev.site');
 
-        self::assertSame('https://wkqb.ddev.site', BaseUrl::fromEnvironment([], []));
+        self::assertSame('https://wkqb.ddev.site', Url::site([], []));
     }
 
-    public function testFallsBackToServerAndEnvArrays(): void
+    public function testFallsBackToEnvAndServerArrays(): void
     {
-        self::assertSame('https://a.example', BaseUrl::fromEnvironment(['COOLIFY_URL' => 'https://a.example/'], []));
-        self::assertSame('https://b.example', BaseUrl::fromEnvironment([], ['COOLIFY_URL' => 'https://b.example']));
-        self::assertSame('https://a.example', BaseUrl::fromEnvironment(['COOLIFY_URL' => 'https://a.example'], ['COOLIFY_URL' => 'https://b.example']));
+        self::assertSame('https://a.example', Url::site([], ['COOLIFY_URL' => 'https://a.example/']));
+        self::assertSame('https://b.example', Url::site(['COOLIFY_URL' => 'https://b.example'], []));
+        self::assertSame('https://b.example', Url::site(['COOLIFY_URL' => 'https://b.example'], ['COOLIFY_URL' => 'https://a.example']), '$_ENV first');
     }
 
     public function testRealEnvironmentWinsOverArrays(): void
     {
         putenv('COOLIFY_URL=https://real.example');
 
-        self::assertSame('https://real.example', BaseUrl::fromEnvironment(['COOLIFY_URL' => 'https://server.example'], []));
+        self::assertSame('https://real.example', Url::site([], ['COOLIFY_URL' => 'https://server.example']));
     }
 
     public function testEmptyValueFallsThroughToNextSource(): void
@@ -80,11 +80,11 @@ final class BaseUrlTest extends TestCase
         putenv('COOLIFY_URL=');
         putenv('DDEV_PRIMARY_URL=https://wkqb.ddev.site');
 
-        self::assertSame('https://wkqb.ddev.site', BaseUrl::fromEnvironment([], []));
+        self::assertSame('https://wkqb.ddev.site', Url::site([], []));
     }
 
     public function testRequestHeadersAreIgnored(): void
     {
-        self::assertSame('http://localhost', BaseUrl::fromEnvironment(['HTTP_HOST' => 'evil.example', 'HTTP_X_FORWARDED_HOST' => 'evil.example'], []));
+        self::assertNull(Url::site([], ['HTTP_HOST' => 'evil.example', 'HTTP_X_FORWARDED_HOST' => 'evil.example']));
     }
 }

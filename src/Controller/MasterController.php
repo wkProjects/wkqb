@@ -41,9 +41,9 @@ final class MasterController extends Controller
                 $newId = $this->app->bots->newId();
                 $oldId = $bot['id'];
                 $db->transaction(function ($db) use ($newId, $oldId) {
-                    $db->run('UPDATE `bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
-                    $db->run('UPDATE `user_bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
-                    $db->run('UPDATE `system_logs` SET `bot` = ? WHERE `bot` = ?', [$newId, $oldId]);
+                    $db->query('UPDATE `bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
+                    $db->query('UPDATE `user_bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
+                    $db->query('UPDATE `system_logs` SET `bot` = ? WHERE `bot` = ?', [$newId, $oldId]);
                 });
                 $bot['id'] = $newId;
             }
@@ -51,20 +51,20 @@ final class MasterController extends Controller
 
         // managers are identified by their user id; the master can't remove themselves
         foreach (self::postList('managers') as $managerId) {
-            $manager = $db->fetch(
+            $manager = $db->one(
                 'SELECT ub.`u_id`, COALESCE(u.`u_nick`, ub.`u_name`) AS `nick` FROM `user_bots` ub LEFT JOIN `users` u ON u.`u_id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` = ?',
                 [$bot['id'], (int) $managerId],
             );
             if ($manager === null || (int) $manager['u_id'] === $this->userId()) {
                 continue;
             }
-            $db->run('DELETE FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [$manager['u_id'], $bot['id']]);
+            $db->query('DELETE FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [$manager['u_id'], $bot['id']]);
             $notes[] = ['type' => 'success', 'text' => 'Der User ' . $manager['nick'] . ' ist kein Verwalter mehr!'];
         }
 
         $newMaster = self::post('newmaster');
         if (!empty($newMaster)) {
-            $user = $db->fetch('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$newMaster]);
+            $user = $db->one('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$newMaster]);
             if ($user === null) {
                 $notes[] = ['type' => 'error', 'text' => 'Der Nick des neuen Masters ist ungültig!'];
                 $failed = true;
@@ -72,7 +72,7 @@ final class MasterController extends Controller
                 $notes[] = ['type' => 'error', 'text' => 'Der neue Master ist kein Verwalter des Bots!'];
                 $failed = true;
             } else {
-                $db->run('UPDATE `bots` SET `b_master` = ? WHERE `b_id` = ?', [$user['u_id'], $bot['id']]);
+                $db->query('UPDATE `bots` SET `b_master` = ? WHERE `b_id` = ?', [$user['u_id'], $bot['id']]);
                 $bot['master'] = (int) $user['u_id'];
             }
         }
@@ -85,8 +85,8 @@ final class MasterController extends Controller
             } else {
                 $botId = $bot['id'];
                 $db->transaction(function ($db) use ($botId) {
-                    $db->run('DELETE FROM `bots` WHERE `b_id` = ?', [$botId]);
-                    $db->run('DELETE FROM `user_bots` WHERE `b_id` = ?', [$botId]);
+                    $db->query('DELETE FROM `bots` WHERE `b_id` = ?', [$botId]);
+                    $db->query('DELETE FROM `user_bots` WHERE `b_id` = ?', [$botId]);
                 });
                 return Response::redirect('/admin/start');
             }
@@ -97,7 +97,7 @@ final class MasterController extends Controller
             $notes[] = ['type' => 'error', 'text' => 'Der Name des Bot-Hauptadmins darf höchstens 20 Zeichen lang sein!'];
             $failed = true;
         } else {
-            $db->run(
+            $db->query(
                 'UPDATE `bots` SET `b_chatmaster` = ?, `b_admins` = ?, `b_mods` = ? WHERE `b_id` = ?',
                 [$chatmaster, self::chatNames(self::post('admins')), self::chatNames(self::post('mods')), $bot['id']],
             );
@@ -133,10 +133,10 @@ final class MasterController extends Controller
     private function render(array $bot, array $notes): Response
     {
         $db = $this->app->db;
-        $row = $db->fetch('SELECT `b_chatmaster`, `b_admins`, `b_mods` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $db->one('SELECT `b_chatmaster`, `b_admins`, `b_mods` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         // the current nick of each manager (user_bots.u_name is the nick at the time of adding)
         $managers = [];
-        foreach ($db->fetchAll(
+        foreach ($db->all(
             'SELECT ub.`u_id`, COALESCE(u.`u_nick`, ub.`u_name`) AS `nick`, ub.`type` FROM `user_bots` ub LEFT JOIN `users` u ON u.`u_id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` <> ? ORDER BY `nick`',
             [$bot['id'], $this->userId()],
         ) as $manager) {

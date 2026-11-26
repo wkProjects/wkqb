@@ -47,7 +47,7 @@ final class WordmixController extends Controller
         natcasesort($words);
         $words = Text::uniqueCaseInsensitive($words);
 
-        $this->app->db->run(
+        $this->app->db->query(
             'UPDATE `bots` SET `b_wmwords` = ?, `b_wmshow` = ?, `b_wmhint` = ? WHERE `b_id` = ?',
             [trim(html_entity_decode(implode("\n", $words), ENT_QUOTES)), self::checked('wmshow'), self::checked('wmhint'), $bot['id']],
         );
@@ -61,7 +61,7 @@ final class WordmixController extends Controller
      */
     private function render(array $bot, array $notes): Response
     {
-        $row = $this->app->db->fetch('SELECT `b_wmwords`, `b_wmshow`, `b_wmhint` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_wmwords`, `b_wmshow`, `b_wmhint` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         return $this->botPage('bots/wordmix.html.twig', $bot, [
             'form' => [
                 'show' => (int) ($row['b_wmshow'] ?? 0) !== 0,

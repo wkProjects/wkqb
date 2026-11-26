@@ -22,7 +22,7 @@ final class RemoveBotController extends Controller
     {
         $bot = $this->managedBot($id);
         if ($bot !== null) {
-            $this->app->db->run('DELETE FROM `user_bots` WHERE `b_id` = ? AND `u_id` = ?', [$bot['id'], $this->userId()]);
+            $this->app->db->query('DELETE FROM `user_bots` WHERE `b_id` = ? AND `u_id` = ?', [$bot['id'], $this->userId()]);
         }
         return Response::redirect('/admin/start');
     }

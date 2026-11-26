@@ -18,9 +18,11 @@ final class LogController extends Controller
             return Response::redirect('/admin/start');
         }
         $logs = [];
-        foreach ($this->app->db->fetchAll('SELECT `timestamp`, `level`, `logger`, `message` FROM `system_logs` WHERE `bot` = ? ORDER BY `timestamp` DESC', [$bot['id']]) as $row) {
+        $rows = $this->app->db->all('SELECT UNIX_TIMESTAMP(`timestamp`) AS `time`, `level`, `logger`, `message` FROM `system_logs` WHERE `bot` = ? ORDER BY `timestamp` DESC', [$bot['id']]);
+        foreach ($rows as $row) {
             $logs[] = [
-                'timestamp' => (string) $row['timestamp'],
+                // German time (bootstrap.php); the database session runs in UTC
+                'timestamp' => date('Y-m-d H:i:s', (int) $row['time']),
                 'level' => (string) $row['level'],
                 'class' => strtolower((string) $row['level']),
                 'logger' => (string) $row['logger'],

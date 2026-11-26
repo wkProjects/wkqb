@@ -9,30 +9,37 @@ use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
-/** Text mails from system@wkqb.de, sent via MAILER_DSN (Symfony Mailer). */
+/** E-mail addresses entered in forms, and plain-text mails sent via MAILER_DSN (Symfony Mailer). */
 final readonly class Mail
 {
-    public function __construct(private string $dsn)
+    /** Maximum length of an address, as in the database (u_mail) */
+    public const MAX_LENGTH = 100;
+
+    public function __construct(private string $dsn, private Address $from)
     {
     }
 
-    /** @param array<string, mixed> $env $_ENV */
-    public static function fromEnv(array $env): self
+    /** @param array<string, mixed> $env */
+    public static function fromEnv(array $env, Address $from): self
     {
-        return new self((string) ($env['MAILER_DSN'] ?? ''));
+        return new self((string) ($env['MAILER_DSN'] ?? ''), $from);
     }
 
-    /** @return bool false if the mail could not be sent (logged) */
-    public function send(string $to, string $subject, string $text): bool
+    /** What is wrong with an address entered in a form, or null if it can be used. Empty is fine (it is optional). */
+    public static function problem(string $address): ?string
     {
-        try {
-            (new Mailer(Transport::fromDsn($this->dsn)))->send(
-                (new Email())->from(new Address('system@wkqb.de', 'wkQB'))->to($to)->subject($subject)->text($text),
-            );
-            return true;
-        } catch (\Throwable $e) {
-            error_log('Mail: ' . $e->getMessage());
-            return false;
-        }
+        return match (true) {
+            mb_strlen($address) > self::MAX_LENGTH => 'Die E-Mail-Adresse darf höchstens ' . self::MAX_LENGTH . ' Zeichen lang sein.',
+            $address !== '' && filter_var($address, FILTER_VALIDATE_EMAIL) === false => 'Die E-Mail-Adresse hat kein gültiges Format.',
+            default => null,
+        };
+    }
+
+    /** Send a plain-text mail. Throws on failure (Symfony Mailer exceptions). */
+    public function send(string $to, string $subject, string $text): void
+    {
+        (new Mailer(Transport::fromDsn($this->dsn)))->send(
+            (new Email())->from($this->from)->to($to)->subject($subject)->text($text),
+        );
     }
 }

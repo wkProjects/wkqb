@@ -51,7 +51,7 @@ final class ConfigController extends Controller
             $passwordParams = [$password['password'], $password['nonce'], $encryptedSid['password'], $encryptedSid['nonce']];
         }
 
-        $this->app->db->run(
+        $this->app->db->query(
             "UPDATE `bots` SET {$passwordSql}`b_jointext` = ?, `b_canstartgames` = ?, `b_cmdsign` = ?, `b_guestmode` = ?, `b_autostart` = ? WHERE `b_id` = ?",
             [...$passwordParams, self::post('jointext'), (int) self::post('canstartgames'), $cmdsign, (int) self::post('guestmode'), self::checked('autostart'), $bot['id']],
         );
@@ -64,7 +64,7 @@ final class ConfigController extends Controller
      */
     private function render(array $bot, array $notes): Response
     {
-        $row = $this->app->db->fetch('SELECT `b_jointext`, `b_canstartgames`, `b_cmdsign`, `b_guestmode`, `b_autostart` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_jointext`, `b_canstartgames`, `b_cmdsign`, `b_guestmode`, `b_autostart` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         return $this->botPage('bots/config.html.twig', $bot, [
             'form' => [
                 'autostart' => (int) ($row['b_autostart'] ?? 0) !== 0,

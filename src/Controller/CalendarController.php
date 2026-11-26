@@ -57,7 +57,7 @@ final class CalendarController extends Controller
             $newLasts[] = time();
         }
 
-        $this->app->db->run(
+        $this->app->db->query(
             'UPDATE `bots` SET `b_tactiontexts` = ?, `b_tactiontimes` = ?, `b_tactionlasts` = ? WHERE `b_id` = ?',
             [trim(implode("\n", $newTexts)), trim(implode("\n", $newTimes)), trim(implode("\n", $newLasts)), $bot['id']],
         );
@@ -71,7 +71,7 @@ final class CalendarController extends Controller
      */
     private function render(array $bot, array $notes): Response
     {
-        $row = $this->app->db->fetch('SELECT `b_tactiontexts`, `b_tactiontimes` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_tactiontexts`, `b_tactiontimes` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $entries = [];
         if (($row['b_tactiontexts'] ?? '') != '') {
             $times = explode("\n", trim((string) $row['b_tactiontimes']));

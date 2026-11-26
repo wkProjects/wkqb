@@ -45,7 +45,7 @@ final class GreetingsController extends Controller
             return $this->render($bot, [['type' => 'error', 'text' => 'Ein Fehler ist aufgetreten, bitte wende dich an den Support!']]);
         }
 
-        $this->app->db->run(
+        $this->app->db->query(
             'UPDATE `bots` SET `b_greetname` = ?, `b_greethello` = ?, `b_greetwb` = ?, `b_hitext` = ?, `b_wbtext` = ? WHERE `b_id` = ?',
             [
                 trim(html_entity_decode(implode("\n", $newNames), ENT_QUOTES)),
@@ -65,7 +65,7 @@ final class GreetingsController extends Controller
      */
     private function render(array $bot, array $notes): Response
     {
-        $row = $this->app->db->fetch('SELECT `b_hitext`, `b_wbtext`, `b_greetname`, `b_greethello`, `b_greetwb` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_hitext`, `b_wbtext`, `b_greetname`, `b_greethello`, `b_greetwb` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $greetings = [];
         if (($row['b_greetname'] ?? '') != '') {
             $hellos = explode("\n", (string) $row['b_greethello']);

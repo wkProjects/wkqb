@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb;
 
+use Symfony\Component\Mime\Address;
 use Wkqb\Bot\BotController;
 use Wkqb\Bot\BotLog;
 use Wkqb\Bot\BotSecrets;
@@ -25,7 +26,8 @@ final class App
         public readonly BotSecrets $secrets,
         public readonly ChatFactory $chats,
         public readonly Mail $mail,
-        public readonly string $baseUrl,
+        /** Public address without trailing slash (Url::site()), '' if not configured */
+        public readonly string $siteUrl,
     ) {
     }
 
@@ -39,21 +41,25 @@ final class App
         $log = new BotLog($db);
         $secrets = BotSecrets::fromEnv($env);
         $chats = ChatFactory::fromEnv($env);
-        $baseUrl = BaseUrl::fromEnvironment($server, $env);
+        $siteUrl = Url::site($env, $server);
+        if ($siteUrl === null) {
+            error_log("Neither COOLIFY_URL nor DDEV_PRIMARY_URL is set; links in mails and the bots' config URL will be wrong");
+        }
+        $siteUrl ??= '';
         $bots = new BotController(
             $db,
             KubernetesClient::fromEnv($env, $projectRoot),
             $chats,
             $log,
             $secrets->decrypt(...),
-            $baseUrl,
+            $siteUrl,
         );
-        return new self($db, $bots, $log, $secrets, $chats, Mail::fromEnv($env), $baseUrl);
+        return new self($db, $bots, $log, $secrets, $chats, Mail::fromEnv($env, new Address('system@wkqb.de', 'wkQB')), $siteUrl);
     }
 
     public function view(): View
     {
-        return $this->view ??= new View(dirname(__DIR__) . '/templates', new Layout($this), $this->baseUrl);
+        return $this->view ??= new View(dirname(__DIR__) . '/templates', new Layout($this), $this->siteUrl);
     }
 
     /**
@@ -65,7 +71,7 @@ final class App
     public function ownBots(int $userId): array
     {
         $bots = [];
-        $rows = $this->db->fetchAll(
+        $rows = $this->db->all(
             'SELECT b.`b_id`, b.`b_server`, b.`b_cid`, b.`b_name`, b.`b_master` FROM `user_bots` ub JOIN `bots` b ON b.`b_id` = ub.`b_id`
              WHERE ub.`u_id` = ? ORDER BY ub.`b_name`, ub.`b_id`',
             [$userId],

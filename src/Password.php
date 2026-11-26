@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Wkqb;
 
-/**
- * Password rules and hashing (same as wkstats).
- */
+/** Password rules and hashing. */
 final class Password
 {
-    /** Applies when a new password is set via the reset link; existing shorter passwords still work for login. */
+    /** Applies whenever a password is set (registration, account page, reset); existing shorter passwords still work for login. */
     public const MIN_LENGTH = 8;
 
     public const ARGON_PARAMS = [
@@ -31,5 +29,11 @@ final class Password
     public static function hash(string $password): string
     {
         return password_hash($password, PASSWORD_ARGON2ID, self::ARGON_PARAMS);
+    }
+
+    /** Was the hash made with other parameters (or an older algorithm)? Then hash the password again at login. */
+    public static function needsRehash(string $hash): bool
+    {
+        return password_needs_rehash($hash, PASSWORD_ARGON2ID, self::ARGON_PARAMS);
     }
 }

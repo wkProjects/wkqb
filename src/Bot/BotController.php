@@ -35,7 +35,7 @@ final class BotController
 
     /**
      * @param \Closure(string $nonce, string $encrypted): string $decryptPassword
-     * @param string $baseUrl of the web interface, for the bots' config URL
+     * @param string $siteUrl of the web interface, for the bots' config URL
      */
     public function __construct(
         private readonly Database $db,
@@ -43,7 +43,7 @@ final class BotController
         private readonly ChatFactory $chats,
         private readonly BotLog $log,
         private readonly \Closure $decryptPassword,
-        private readonly string $baseUrl,
+        private readonly string $siteUrl,
     ) {
     }
 
@@ -83,7 +83,7 @@ final class BotController
      */
     public function start(string $botId): true|string
     {
-        $bot = $this->db->fetch(
+        $bot = $this->db->one(
             'SELECT `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_debug`, `b_branch` FROM `bots` WHERE `b_id` = ?',
             [$botId],
         );
@@ -117,9 +117,9 @@ final class BotController
         foreach ($pods as $pod) {
             $this->kubernetes->delete('Pod', $pod->name, 0);
         }
-        $this->kubernetes->apply(BotManifests::secret($botId, $server, $chat, $name, $password, $this->baseUrl));
+        $this->kubernetes->apply(BotManifests::secret($botId, $server, $chat, $name, $password, $this->siteUrl));
         $this->kubernetes->create(BotManifests::pod($botId, $server, $chat, $name, BotManifests::image($bot['b_branch'] ?? null), (int) $bot['b_debug'] === 1));
-        $this->db->run('UPDATE `bots` SET `b_running` = 1 WHERE `b_id` = ?', [$botId]);
+        $this->db->query('UPDATE `bots` SET `b_running` = 1 WHERE `b_id` = ?', [$botId]);
         $this->pods = null;
         return true;
     }
@@ -134,7 +134,7 @@ final class BotController
         if (!$this->db->exists('SELECT `b_id` FROM `bots` WHERE `b_id` = ?', [$botId])) {
             return 'nobot';
         }
-        $this->db->run('UPDATE `bots` SET `b_running` = 0 WHERE `b_id` = ?', [$botId]);
+        $this->db->query('UPDATE `bots` SET `b_running` = 0 WHERE `b_id` = ?', [$botId]);
 
         // a Deployment from before the switch to pods would recreate the pod
         $wasRunning = $this->kubernetes->delete('Deployment', BotManifests::name($botId));
@@ -159,7 +159,7 @@ final class BotController
     {
         $report = [];
         $bots = [];
-        foreach ($this->db->fetchAll('SELECT `b_id`, `b_running`, `b_autostart` FROM `bots`') as $row) {
+        foreach ($this->db->all('SELECT `b_id`, `b_running`, `b_autostart` FROM `bots`') as $row) {
             $bots[(string) $row['b_id']] = ['running' => (int) $row['b_running'] === 1, 'autostart' => (int) $row['b_autostart'] === 1];
         }
 
@@ -170,7 +170,7 @@ final class BotController
             $botId = (string) ($deployment['metadata']['labels']['id'] ?? substr($name, 5));
             $this->kubernetes->delete('Deployment', $name);
             if (isset($bots[$botId])) {
-                $this->db->run('UPDATE `bots` SET `b_running` = 1 WHERE `b_id` = ?', [$botId]);
+                $this->db->query('UPDATE `bots` SET `b_running` = 1 WHERE `b_id` = ?', [$botId]);
                 $bots[$botId]['running'] = true;
                 $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, 'Bot wird auf das neue Startverfahren umgestellt und gleich neu gestartet.');
             }
@@ -224,7 +224,7 @@ final class BotController
                 $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, $afterCrash ? 'Bot nach Absturz neu gestartet.' : 'Bot gestartet.');
                 $report[] = "{$botId}: gestartet";
             } elseif ($result === 'wrongdata') {
-                $this->db->run('UPDATE `bots` SET `b_running` = 0, `b_autostart` = 0 WHERE `b_id` = ?', [$botId]);
+                $this->db->query('UPDATE `bots` SET `b_running` = 0, `b_autostart` = 0 WHERE `b_id` = ?', [$botId]);
                 $this->log->write($botId, 'ERROR', self::SUPERVISOR_LOGGER, 'Chat-Login fehlgeschlagen, der Bot wird nicht mehr automatisch gestartet.');
                 $report[] = "{$botId}: Chat-Login fehlgeschlagen";
             } elseif ($result === 'error') {
@@ -252,7 +252,7 @@ final class BotController
                     : 'Bot abgestürzt (' . ($pod->exitCode !== null ? "Exit-Code {$pod->exitCode}, " : '') . "{$pod->reason}).");
                 $report[] = "{$botId}: {$pod->state->name} ({$pod->reason})";
                 if ($this->log->countRecent($botId, self::CRASH_LOGGER, self::CRASH_WINDOW) >= self::MAX_CRASHES) {
-                    $this->db->run('UPDATE `bots` SET `b_running` = 0, `b_autostart` = 0 WHERE `b_id` = ?', [$botId]);
+                    $this->db->query('UPDATE `bots` SET `b_running` = 0, `b_autostart` = 0 WHERE `b_id` = ?', [$botId]);
                     $this->log->write($botId, 'ERROR', self::SUPERVISOR_LOGGER, sprintf(
                         'Der Bot ist innerhalb von 24 Stunden %d-mal abgestürzt und wird nicht mehr automatisch gestartet. Bitte prüfe die Einstellungen und starte ihn dann wieder.',
                         self::MAX_CRASHES,
@@ -262,7 +262,7 @@ final class BotController
                 }
                 return [$shouldRun, true];
             case BotPodState::Exited:
-                $this->db->run('UPDATE `bots` SET `b_running` = 0 WHERE `b_id` = ?', [$botId]);
+                $this->db->query('UPDATE `bots` SET `b_running` = 0 WHERE `b_id` = ?', [$botId]);
                 $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, 'Bot hat sich beendet.');
                 $report[] = "{$botId}: beendet";
                 return [$wanted['autostart'], false];

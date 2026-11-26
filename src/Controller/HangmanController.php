@@ -53,7 +53,7 @@ final class HangmanController extends Controller
             $output = strtolower($imageSet) . ':' . $color;
         }
 
-        $this->app->db->run(
+        $this->app->db->query(
             'UPDATE `bots` SET `b_hmwords` = ?, `b_hmshow` = ?, `b_hmout` = ? WHERE `b_id` = ?',
             [trim(html_entity_decode(implode("\n", $words), ENT_QUOTES)), self::checked('hmshow'), $output, $bot['id']],
         );
@@ -67,7 +67,7 @@ final class HangmanController extends Controller
      */
     private function render(array $bot, array $notes): Response
     {
-        $row = $this->app->db->fetch('SELECT `b_hmwords`, `b_hmshow`, `b_hmout` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $this->app->db->one('SELECT `b_hmwords`, `b_hmshow`, `b_hmout` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $output = (string) ($row['b_hmout'] ?? 'text');
         if ($output === 'text') {
             $imageSet = 'text';

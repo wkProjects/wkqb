@@ -23,7 +23,7 @@ final class ApiController extends Controller
         if (!is_string($botId) || preg_match('/^[0-9a-f]{10}$/', $botId) !== 1) {
             return self::json((string) json_encode(['error' => 'invalid bot id']), 400);
         }
-        $bot = $this->app->db->fetch('SELECT * FROM `bots` WHERE `b_id` = ?', [$botId]);
+        $bot = $this->app->db->one('SELECT * FROM `bots` WHERE `b_id` = ?', [$botId]);
         if ($bot === null) {
             return self::json((string) json_encode(['error' => 'unknown bot']), 404);
         }

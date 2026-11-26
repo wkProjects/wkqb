@@ -23,7 +23,7 @@ final readonly class BotLog
         if (!in_array($level, self::LEVELS, true)) {
             throw new \InvalidArgumentException("Invalid log level '{$level}'.");
         }
-        $this->db->run(
+        $this->db->query(
             'INSERT INTO system_logs (`bot`, `logger`, `level`, `message`) VALUES (?, ?, ?, ?)',
             [$botId, mb_substr($logger, 0, 64), $level, mb_strimwidth($message, 0, 255, '…')],
         );
@@ -35,7 +35,7 @@ final readonly class BotLog
      */
     public function countRecent(string $botId, string $logger, int $seconds): int
     {
-        $row = $this->db->fetch(
+        $row = $this->db->one(
             'SELECT COUNT(*) AS `count` FROM system_logs WHERE `bot` = ? AND `logger` = ? AND `timestamp` >= NOW() - INTERVAL ? SECOND',
             [$botId, $logger, $seconds],
         );
@@ -45,6 +45,6 @@ final readonly class BotLog
     /** @return int number of deleted entries */
     public function deleteOlderThan(int $days): int
     {
-        return $this->db->run('DELETE FROM system_logs WHERE `timestamp` < CURRENT_DATE() - INTERVAL ? DAY', [$days])->rowCount();
+        return $this->db->query('DELETE FROM system_logs WHERE `timestamp` < CURRENT_DATE() - INTERVAL ? DAY', [$days])->rowCount();
     }
 }

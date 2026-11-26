@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Wkqb\Http\Response;
+use Wkqb\Mail;
 
 /**
  * Registration (disabled on purpose, see register()) and the activation link.
@@ -34,8 +35,9 @@ final class RegistrationController extends Controller
         if (self::post('tos') !== '1') {
             $notes[] = ['type' => 'error', 'text' => 'Das Einverständnis mit unseren Nutzungsbedingen und den Erläuterungen zum Datenschutz ist erforderlich.'];
         }
-        if (!empty($mail) && filter_var($mail, FILTER_VALIDATE_EMAIL) === false) {
-            $notes[] = ['type' => 'error', 'text' => 'Die eMail-Adresse hat kein gültiges Format.'];
+        $mailProblem = Mail::problem($mail);
+        if ($mailProblem !== null) {
+            $notes[] = ['type' => 'error', 'text' => $mailProblem];
         }
         if ($this->app->db->exists('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$username])) {
             $notes[] = ['type' => 'error', 'text' => 'Dieser Username ist leider schon vergeben.'];
@@ -54,7 +56,7 @@ final class RegistrationController extends Controller
         if (!$this->app->db->exists("SELECT `u_id` FROM `users` WHERE MD5(CONCAT_WS('%', `u_nick`, `u_mail`)) = ?", [$code])) {
             $note = ['type' => 'error', 'text' => 'Der Code ist ungültig.'];
         } else {
-            $this->app->db->run("UPDATE `users` SET `u_active` = 1 WHERE (MD5(CONCAT_WS('%', `u_nick`, `u_mail`)) = ?)", [$code]);
+            $this->app->db->query("UPDATE `users` SET `u_active` = 1 WHERE (MD5(CONCAT_WS('%', `u_nick`, `u_mail`)) = ?)", [$code]);
             $note = ['type' => 'success', 'text' => 'Deine Freischaltung war erfolgreich!'];
         }
         return $this->page('auth/activate.html.twig', ['notes' => [$note]]);

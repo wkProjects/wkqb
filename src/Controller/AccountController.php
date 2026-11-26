@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Wkqb\Http\Response;
+use Wkqb\Mail;
 use Wkqb\Password;
 
 /**
@@ -21,7 +22,7 @@ final class AccountController extends Controller
     {
         $db = $this->app->db;
         $userId = $this->userId();
-        $user = $db->fetch('SELECT * FROM `users` WHERE `u_id` = ?', [$userId]);
+        $user = $db->one('SELECT * FROM `users` WHERE `u_id` = ?', [$userId]);
         $username = trim(self::post('username'));
         $mail = trim(self::post('usermail'));
         if ($username === '') {
@@ -30,8 +31,9 @@ final class AccountController extends Controller
         if (mb_strlen($username) > 20) {
             return $this->error('Der Name darf höchstens 20 Zeichen lang sein.');
         }
-        if (!empty($mail) && filter_var($mail, FILTER_VALIDATE_EMAIL) === false) {
-            return $this->error('Die eMail-Adresse hat kein gültiges Format.');
+        $mailProblem = Mail::problem($mail);
+        if ($mailProblem !== null) {
+            return $this->error($mailProblem);
         }
         if ($user === null) {
             throw new \LogicException('The logged-in user does not exist');
@@ -57,8 +59,8 @@ final class AccountController extends Controller
             }
             $passwordHash = Password::hash($newPassword);
         }
-        $db->run('UPDATE `users` SET `u_nick` = ?, `u_pass` = ?, `u_mail` = ?, `u_updatenote` = ? WHERE `u_id` = ?', [$nick, $passwordHash, $mail, self::checked('updatenote'), $userId]);
-        $db->run('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [$nick, $userId]);
+        $db->query('UPDATE `users` SET `u_nick` = ?, `u_pass` = ?, `u_mail` = ?, `u_updatenote` = ? WHERE `u_id` = ?', [$nick, $passwordHash, $mail, self::checked('updatenote'), $userId]);
+        $db->query('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [$nick, $userId]);
         $_SESSION['u_nick'] = $nick;
         return $this->render([['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!']]);
     }
@@ -76,8 +78,8 @@ final class AccountController extends Controller
         }
         $userId = $this->userId();
         $db->transaction(static function ($db) use ($userId): void {
-            $db->run('DELETE FROM `users` WHERE `u_id` = ?', [$userId]);
-            $db->run('DELETE FROM `user_bots` WHERE `u_id` = ?', [$userId]);
+            $db->query('DELETE FROM `users` WHERE `u_id` = ?', [$userId]);
+            $db->query('DELETE FROM `user_bots` WHERE `u_id` = ?', [$userId]);
         });
         return Response::redirect('/logout');
     }
@@ -90,7 +92,7 @@ final class AccountController extends Controller
     /** @param list<array{type: string, text: string}> $notes */
     private function render(array $notes): Response
     {
-        $user = $this->app->db->fetch('SELECT `u_nick`, `u_mail`, `u_updatenote` FROM `users` WHERE `u_id` = ?', [$this->userId()]) ?? [];
+        $user = $this->app->db->one('SELECT `u_nick`, `u_mail`, `u_updatenote` FROM `users` WHERE `u_id` = ?', [$this->userId()]) ?? [];
         return $this->page('account/changedata.html.twig', [
             'form' => [
                 'nick' => (string) ($user['u_nick'] ?? ''),

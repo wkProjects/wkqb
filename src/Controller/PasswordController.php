@@ -39,7 +39,7 @@ final class PasswordController extends Controller
         }
         // Always exactly one INSERT, whether an account exists or not (no timing differences).
         // The answer is the same in every case, so nobody can find out which nicknames or addresses exist.
-        $this->app->db->run('INSERT INTO `reset_requests` (`r_login`, `r_time`) VALUES (?, ?)', [mb_substr($input, 0, 100), time()]);
+        $this->app->db->query('INSERT INTO `reset_requests` (`r_login`, `r_time`) VALUES (?, ?)', [mb_substr($input, 0, 100), time()]);
         return Response::redirect('/passwort?gesendet', 303);
     }
 
@@ -64,7 +64,7 @@ final class PasswordController extends Controller
             return $this->resetPage($token, $account, $problem);
         }
         // The token condition makes sure the link can only be used once, even with two parallel submits
-        $updated = $this->app->db->run(
+        $updated = $this->app->db->query(
             'UPDATE `users` SET `u_pass` = ?, `u_reset_hash` = NULL, `u_reset_expires` = NULL WHERE `u_id` = ? AND `u_reset_hash` = ?',
             [Password::hash($pass1), $account['u_id'], hash('sha256', $token)],
         );
@@ -80,7 +80,7 @@ final class PasswordController extends Controller
         if (preg_match('/^[0-9a-f]{64}$/D', $token) !== 1) {
             return null;
         }
-        $row = $this->app->db->fetch(
+        $row = $this->app->db->one(
             'SELECT `u_id`, `u_nick` FROM `users` WHERE `u_reset_hash` = ? AND `u_reset_expires` >= ? LIMIT 1',
             [hash('sha256', $token), time()],
         );

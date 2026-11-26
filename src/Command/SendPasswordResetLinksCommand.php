@@ -22,7 +22,7 @@ final class SendPasswordResetLinksCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $result = (new PasswordResetMailer($this->app->db, $this->app->mail, $this->app->baseUrl))->sendLinks();
+        $result = (new PasswordResetMailer($this->app->db, $this->app->mail, $this->app->siteUrl))->sendLinks();
         $output->writeln("{$result['requests']} Anfragen, {$result['sent']} Mails verschickt", OutputInterface::VERBOSITY_VERBOSE);
         return Command::SUCCESS;
     }

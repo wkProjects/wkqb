@@ -51,7 +51,7 @@ final class AddBotController extends Controller
 
         $db = $this->app->db;
         $userId = $this->userId();
-        $known = $db->fetch('SELECT `b_id`, `b_name` FROM `bots` WHERE `b_name` = ? AND `b_server` = ? AND `b_cid` = ?', [$botName, $server, $cid]);
+        $known = $db->one('SELECT `b_id`, `b_name` FROM `bots` WHERE `b_name` = ? AND `b_server` = ? AND `b_cid` = ?', [$botName, $server, $cid]);
         if ($known !== null) {
             return $this->assign($known, 'data');
         }
@@ -60,18 +60,18 @@ final class AddBotController extends Controller
         $encryptedSid = $this->app->secrets->encrypt($sid);
         $nick = $this->userNick();
         $db->transaction(function ($db) use ($newId, $server, $cid, $botName, $encryptedPassword, $encryptedSid, $userId, $nick) {
-            $db->run(
+            $db->query(
                 'INSERT INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_sid`, `b_sid_nonce`, `b_master`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$newId, $server, $cid, $botName, $encryptedPassword['password'], $encryptedPassword['nonce'], $encryptedSid['password'], $encryptedSid['nonce'], $userId],
             );
-            $db->run("INSERT INTO `user_bots` (`b_id`, `u_id`, `u_name`, `b_name`, `type`) VALUES (?, ?, ?, ?, 'data')", [$newId, $userId, $nick, $botName]);
+            $db->query("INSERT INTO `user_bots` (`b_id`, `u_id`, `u_name`, `b_name`, `type`) VALUES (?, ?, ?, ?, 'data')", [$newId, $userId, $nick, $botName]);
         });
         return $this->success();
     }
 
     private function addById(string $botId): Response
     {
-        $bot = $this->app->db->fetch('SELECT `b_id`, `b_name` FROM `bots` WHERE `b_id` = ?', [strtolower($botId)]);
+        $bot = $this->app->db->one('SELECT `b_id`, `b_name` FROM `bots` WHERE `b_id` = ?', [strtolower($botId)]);
         if ($bot === null) {
             return $this->error('Es gibt keinen Bot mit dieser ID.');
         }
@@ -89,7 +89,7 @@ final class AddBotController extends Controller
         if ($db->exists('SELECT `b_id` FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [$this->userId(), $bot['b_id']])) {
             return $this->error('Dieser Bot ist dir bereits zugeordnet.');
         }
-        $db->run('INSERT INTO `user_bots` (`b_id`, `u_id`, `u_name`, `b_name`, `type`) VALUES (?, ?, ?, ?, ?)', [$bot['b_id'], $this->userId(), $this->userNick(), $bot['b_name'], $type]);
+        $db->query('INSERT INTO `user_bots` (`b_id`, `u_id`, `u_name`, `b_name`, `type`) VALUES (?, ?, ?, ?, ?)', [$bot['b_id'], $this->userId(), $this->userNick(), $bot['b_name'], $type]);
         return $this->success();
     }
 

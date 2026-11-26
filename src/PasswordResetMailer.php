@@ -18,19 +18,19 @@ final readonly class PasswordResetMailer
     /** Requests per run, so a flood can't make one run endless */
     private const BATCH_SIZE = 100;
 
-    public function __construct(private Database $db, private Mail $mail, private string $baseUrl)
+    public function __construct(private Database $db, private Mail $mail, private string $siteUrl)
     {
     }
 
     /** @return array{requests: int, sent: int} */
     public function sendLinks(): array
     {
-        $requests = $this->db->fetchAll('SELECT `r_id`, `r_login` FROM `reset_requests` ORDER BY `r_id` LIMIT ' . self::BATCH_SIZE);
+        $requests = $this->db->all('SELECT `r_id`, `r_login` FROM `reset_requests` ORDER BY `r_id` LIMIT ' . self::BATCH_SIZE);
         $done = [];
         $sent = 0;
         foreach ($requests as $request) {
             // remove first: a request that fails is not retried forever (the user can simply ask again)
-            $this->db->run('DELETE FROM `reset_requests` WHERE `r_id` = ?', [$request['r_id']]);
+            $this->db->query('DELETE FROM `reset_requests` WHERE `r_id` = ?', [$request['r_id']]);
 
             $login = trim(is_string($request['r_login']) ? $request['r_login'] : '');
             $key = mb_strtolower($login);
@@ -40,7 +40,7 @@ final readonly class PasswordResetMailer
             $done[$key] = true;
 
             $column = str_contains($login, '@') ? 'u_mail' : 'u_nick';
-            $accounts = $this->db->fetchAll("SELECT `u_id`, `u_nick`, `u_mail`, `u_reset_expires` FROM `users` WHERE `{$column}` = ? AND `u_mail` != ''", [$login]);
+            $accounts = $this->db->all("SELECT `u_id`, `u_nick`, `u_mail`, `u_reset_expires` FROM `users` WHERE `{$column}` = ? AND `u_mail` != ''", [$login]);
             foreach ($accounts as $account) {
                 // a link was sent less than RESEND_AFTER ago: don't send another one
                 $expires = $account['u_reset_expires'];
@@ -48,15 +48,18 @@ final readonly class PasswordResetMailer
                     continue;
                 }
                 $token = bin2hex(random_bytes(32));
-                $this->db->run('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ? WHERE `u_id` = ?', [hash('sha256', $token), time() + self::VALIDITY, $account['u_id']]);
+                $this->db->query('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ? WHERE `u_id` = ?', [hash('sha256', $token), time() + self::VALIDITY, $account['u_id']]);
                 $nick = is_string($account['u_nick']) ? $account['u_nick'] : '';
                 $text = "Hallo {$nick},\n\n"
-                    . "für deinen Account auf {$this->baseUrl}/ wurde ein neues Passwort angefordert.\n"
+                    . "für deinen Account auf {$this->siteUrl}/ wurde ein neues Passwort angefordert.\n"
                     . "Über diesen Link kannst du innerhalb der nächsten Stunde ein neues Passwort festlegen:\n\n"
-                    . "{$this->baseUrl}/passwort/{$token}\n\n"
+                    . "{$this->siteUrl}/passwort/{$token}\n\n"
                     . 'Der Link funktioniert nur einmal. Wenn du kein neues Passwort angefordert hast, kannst du diese Mail ignorieren – dein bisheriges Passwort bleibt gültig.';
-                if ($this->mail->send(is_string($account['u_mail']) ? $account['u_mail'] : '', 'Neues Passwort für wkqb.de', $text)) {
+                try {
+                    $this->mail->send(is_string($account['u_mail']) ? $account['u_mail'] : '', 'Neues Passwort für wkqb.de', $text);
                     $sent++;
+                } catch (\Throwable $e) {
+                    error_log("password reset: mail for u_id {$account['u_id']} failed: " . $e->getMessage());
                 }
             }
         }

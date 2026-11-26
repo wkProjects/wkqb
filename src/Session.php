@@ -15,19 +15,19 @@ final class Session
     /**
      * Resumes an existing session, if the browser sent a session cookie.
      */
-    public static function resume(string $baseUrl): void
+    public static function resume(string $siteUrl): void
     {
         if (session_status() === PHP_SESSION_NONE && isset($_COOKIE[session_name()])) {
-            self::start($baseUrl);
+            self::start($siteUrl);
         }
     }
 
-    public static function login(string $baseUrl, int $userId, string $nick): void
+    public static function login(string $siteUrl, int $userId, string $nick): void
     {
-        self::start($baseUrl);
+        self::start($siteUrl);
         // new session ID on privilege change, against session fixation
         session_regenerate_id(true);
-        self::expireLegacyCookie($baseUrl);
+        self::expireLegacyCookie($siteUrl);
         $_SESSION = [
             'u_id' => $userId,
             'u_nick' => $nick,
@@ -35,9 +35,9 @@ final class Session
         ];
     }
 
-    public static function logout(string $baseUrl): void
+    public static function logout(string $siteUrl): void
     {
-        self::expireLegacyCookie($baseUrl);
+        self::expireLegacyCookie($siteUrl);
         if (session_status() !== PHP_SESSION_ACTIVE) {
             return;
         }
@@ -86,9 +86,9 @@ final class Session
      * and never deleted it on logout. Browsers keep it next to the new host-only
      * cookie and PHP would read the stale one first, so it's removed explicitly.
      */
-    private static function expireLegacyCookie(string $baseUrl): void
+    private static function expireLegacyCookie(string $siteUrl): void
     {
-        $host = (string) parse_url($baseUrl, PHP_URL_HOST);
+        $host = (string) parse_url($siteUrl, PHP_URL_HOST);
         if ($host === '' || $host === 'localhost' || filter_var($host, FILTER_VALIDATE_IP) !== false) {
             return;
         }
@@ -96,13 +96,13 @@ final class Session
             'expires' => time() - 3600,
             'path' => '/',
             'domain' => $host,
-            'secure' => str_starts_with($baseUrl, 'https://'),
+            'secure' => str_starts_with($siteUrl, 'https://'),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
     }
 
-    private static function start(string $baseUrl): void
+    private static function start(string $siteUrl): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
@@ -113,7 +113,7 @@ final class Session
             'lifetime' => 0,
             'path' => '/',
             // no domain: the cookie is bound to the exact host
-            'secure' => str_starts_with($baseUrl, 'https://'),
+            'secure' => str_starts_with($siteUrl, 'https://'),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);

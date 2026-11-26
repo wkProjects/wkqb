@@ -10,17 +10,6 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
-DROP TABLE IF EXISTS `actions`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `actions` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `b_id` varchar(10) NOT NULL,
-  `action` text NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `b_id` (`b_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `bots`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -75,35 +64,20 @@ CREATE TABLE `bots` (
   `b_tactiontimes` text DEFAULT NULL,
   `b_tactiontexts` text DEFAULT NULL,
   `b_tactionlasts` text DEFAULT NULL,
-  `b_lastran` int(11) NOT NULL DEFAULT 0,
-  `b_lastquote` text DEFAULT NULL,
   `b_chatmaster` varchar(20) DEFAULT '',
   `b_admins` text DEFAULT NULL,
   `b_mods` text DEFAULT NULL,
   `b_ignored` text DEFAULT NULL,
   `b_guestmode` tinyint(1) NOT NULL DEFAULT 1,
-  `b_lastinput` int(11) NOT NULL DEFAULT 0,
   `b_autostart` tinyint(1) NOT NULL DEFAULT 0,
   `b_running` tinyint(1) NOT NULL DEFAULT 0,
-  `b_version` varchar(10) DEFAULT '',
   `b_debug` tinyint(1) NOT NULL DEFAULT 0,
   `b_branch` varchar(32) DEFAULT '',
   PRIMARY KEY (`b_id`),
   KEY `b_autostart` (`b_autostart`),
-  KEY `b_version` (`b_version`),
   KEY `b_cid` (`b_cid`),
   KEY `b_server` (`b_server`),
   KEY `b_name` (`b_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `quotelogs`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `quotelogs` (
-  `bot` varchar(10) NOT NULL,
-  `timestamp` timestamp NOT NULL DEFAULT current_timestamp(),
-  `quote` text NOT NULL,
-  UNIQUE KEY `bot` (`bot`,`timestamp`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `reset_requests`;

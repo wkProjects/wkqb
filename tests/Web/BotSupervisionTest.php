@@ -7,11 +7,10 @@ namespace Wkqb\Tests\Web;
 use Wkqb\Tests\Support\FakeKubernetes;
 use Wkqb\Tests\Support\FakeWebkicks;
 use Wkqb\Tests\Support\TestDatabase;
-use Wkqb\Tests\Support\WebServer;
 use Wkqb\Tests\Support\WebTestCase;
 
 /**
- * The cron job's supervision (Wkqb\Bot\BotController::supervise()): starts bots that should run,
+ * The supervision by `bin/console bots:supervise` (Wkqb\Bot\BotController::supervise()): starts bots that should run,
  * restarts them after crashes (at most 3 within 24 hours) and evictions, migrates Deployments.
  */
 final class BotSupervisionTest extends WebTestCase
@@ -235,18 +234,20 @@ final class BotSupervisionTest extends WebTestCase
         }
     }
 
-    public function testCronNeedsToken(): void
+    public function testOldLogEntriesAreRemoved(): void
     {
-        $response = $this->browser->get('cronscripts/job.php');
+        TestDatabase::run("INSERT INTO `system_logs` (`timestamp`, `bot`, `level`, `logger`, `message`) VALUES (NOW() - INTERVAL 31 DAY, ?, 'INFO', 'Bot', 'alt')", [TestDatabase::BOT_ID]);
+        TestDatabase::run("INSERT INTO `system_logs` (`timestamp`, `bot`, `level`, `logger`, `message`) VALUES (NOW() - INTERVAL 2 DAY, ?, 'INFO', 'Bot', 'neu')", [TestDatabase::BOT_ID]);
 
-        $this->assertSame(403, $response->status);
+        $this->assertStringContainsString('1 alte Log-Einträge gelöscht', $this->runConsole('bots:supervise', '-v'));
+
+        $this->assertSame(['INFO Bot: neu'], $this->log());
     }
 
+    /** The scheduler (Coolify) runs it in the container; there is no HTTP endpoint any more. */
     private function runCron(): void
     {
-        $response = $this->browser->get('cronscripts/job.php', ['Authorization' => 'Bearer ' . WebServer::CRON_TOKEN]);
-        $this->assertOk($response, 'cron job');
-        $this->assertStringContainsString('total:', $response->body);
+        $this->runConsole('bots:supervise');
     }
 
     private function setBot(bool $running, bool $autostart): void

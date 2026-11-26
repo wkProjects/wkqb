@@ -41,4 +41,10 @@ final readonly class BotLog
         );
         return (int) ($row['count'] ?? 0);
     }
+
+    /** @return int number of deleted entries */
+    public function deleteOlderThan(int $days): int
+    {
+        return $this->db->run('DELETE FROM system_logs WHERE `timestamp` < CURRENT_DATE() - INTERVAL ? DAY', [$days])->rowCount();
+    }
 }

@@ -193,10 +193,11 @@ final class AccessControlTest extends WebTestCase
         $this->assertSame(403, $this->browser->post($path, ['token' => 'abc'])->status);
     }
 
-    public function testCronEndpointRequiresToken(): void
+    public function testCronEndpointsAreGone(): void
     {
-        $this->assertSame(403, $this->browser->get('cronscripts/job.php')->status);
-        $this->assertSame(403, $this->browser->get('cronscripts/job.php?token=falsch')->status);
+        // the jobs are console commands now (bin/console), nothing to call from outside
+        $this->assertSame(404, $this->browser->get('cronscripts/job.php')->status);
+        $this->assertSame(404, $this->browser->get('cronscripts/password_resets.php')->status);
     }
 
     public function testSecurityHeadersOfLoggedInPages(): void

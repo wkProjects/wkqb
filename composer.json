@@ -9,6 +9,7 @@
     "ext-pdo_mysql": "*",
     "ext-sodium": "*",
     "guzzlehttp/guzzle": "^7.0",
+    "symfony/console": "^8.0",
     "symfony/mailer": "^7.0",
     "twig/twig": "^3.0",
     "vlucas/phpdotenv": "^5.0",

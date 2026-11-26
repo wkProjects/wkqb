@@ -199,11 +199,6 @@ final class RegressionTest extends WebTestCase
         $this->assertSame('name@example.photography', TestDatabase::row('SELECT `u_mail` FROM `users` WHERE `u_id` = ?', [TestDatabase::MASTER_ID])['u_mail'] ?? null);
     }
 
-    public function testCronEndpointWithArrayTokenIsJustForbidden(): void
-    {
-        $this->assertSame(403, $this->browser->get('cronscripts/job.php?token[]=x')->status);
-    }
-
     /**
      * @param array<string, mixed> $overrides
      * @return array<string, mixed> all fields of the master form

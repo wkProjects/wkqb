@@ -71,11 +71,6 @@ if (($route['options']['auth'] ?? false) === true
     exit;
 }
 
-if (($route['options']['cron'] ?? false) === true && !\Wkqb\CronAccess::isAllowed($_SERVER, $_GET, $_ENV)) {
-    http_response_code(403);
-    exit('Forbidden');
-}
-
 // the logged-in area redirects visitors to the start page
 if (($route['options']['auth'] ?? false) === true && !\Wkqb\Session::isLoggedIn()) {
     \Wkqb\Http\Response::redirect('/start')->send();

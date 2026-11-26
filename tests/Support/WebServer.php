@@ -10,7 +10,6 @@ namespace Wkqb\Tests\Support;
  */
 final class WebServer
 {
-    public const CRON_TOKEN = 'test-cron-token';
     /** base64 of 32 bytes, only for the tests */
     public const SODIUM_KEY = 'dGVzdC1rZXktdGVzdC1rZXktdGVzdC1rZXktMzJieXQ=';
 
@@ -21,12 +20,17 @@ final class WebServer
     public readonly string $url;
     private readonly string $errorLog;
     private int $logOffset = 0;
+    /** @var array<string, string> */
+    private readonly array $env;
+    /** @var list<string> */
+    private readonly array $phpSettings;
+    private readonly string $root;
 
     private function __construct()
     {
         $port = self::freePort();
         $this->url = "http://127.0.0.1:{$port}/";
-        $root = dirname(__DIR__, 2);
+        $root = $this->root = dirname(__DIR__, 2);
         $this->errorLog = (string) tempnam(sys_get_temp_dir(), 'wkqb-php-errors-');
         $stateDir = sys_get_temp_dir() . '/wkqb-test-' . getmypid();
         @mkdir($stateDir);
@@ -44,7 +48,6 @@ final class WebServer
             'DB_USE_SSL' => '0',
             'SODIUM_KEY' => self::SODIUM_KEY,
             'MAILER_DSN' => 'null://null',
-            'CRON_TOKEN' => self::CRON_TOKEN,
             'COOLIFY_URL' => rtrim($this->url, '/'),
             'KUBE_API_ENDPOINT' => $this->url . '__k8s',
             'KUBE_API_TOKEN' => FakeKubernetes::TOKEN,
@@ -57,15 +60,19 @@ final class WebServer
             'PATH' => (string) getenv('PATH'),
         ];
 
-        $cmd = [
-            PHP_BINARY,
-            // production error settings (E_ALL & ~E_DEPRECATED), but shown and logged so tests see them
+        $this->env = $env;
+        // production error settings (E_ALL & ~E_DEPRECATED), but shown and logged so tests see them
+        $this->phpSettings = [
             '-d', 'display_errors=1',
             '-d', 'html_errors=0',
             '-d', 'error_reporting=' . (E_ALL & ~E_DEPRECATED),
             '-d', 'log_errors=1',
             '-d', 'error_log=' . $this->errorLog,
             '-d', 'variables_order=EGPCS',
+        ];
+        $cmd = [
+            PHP_BINARY,
+            ...$this->phpSettings,
             '-S', "127.0.0.1:{$port}",
             '-t', "{$root}/web",
             __DIR__ . '/router.php',
@@ -95,6 +102,24 @@ final class WebServer
     public static function get(): self
     {
         return self::$instance ??= new self();
+    }
+
+    /**
+     * Runs a console command (bin/console) in the test environment, as Coolify's scheduler does.
+     *
+     * @return array{int, string} exit code, output (stdout and stderr)
+     */
+    public function runConsole(string ...$arguments): array
+    {
+        // the CLI as in production: no $_ENV (variables_order without "E"), bin/console has to cope
+        $settings = array_map(static fn (string $s): string => $s === 'variables_order=EGPCS' ? 'variables_order=GPCS' : $s, $this->phpSettings);
+        $cmd = [PHP_BINARY, ...$settings, "{$this->root}/bin/console", '--no-ansi', ...array_values($arguments)];
+        $process = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root, $this->env);
+        if ($process === false) {
+            throw new \RuntimeException('Could not run bin/console');
+        }
+        $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+        return [proc_close($process), $output];
     }
 
     /** PHP errors logged since the last call (warnings, uncaught exceptions, error_log() of the app). */

@@ -7,6 +7,7 @@ RUN composer install --no-dev --ignore-platform-reqs
 FROM ghcr.io/wkprojects/docker-php-runtime:main
 
 COPY --from=builder /app/vendor /var/www/vendor
+COPY bin /var/www/bin
 COPY config /var/www/config
 COPY src /var/www/src
 COPY templates /var/www/templates

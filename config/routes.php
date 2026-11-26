@@ -11,7 +11,6 @@ use Wkqb\Controller\BotActionController;
 use Wkqb\Controller\CalendarController;
 use Wkqb\Controller\CmdsController;
 use Wkqb\Controller\ConfigController;
-use Wkqb\Controller\CronController;
 use Wkqb\Controller\GreetingsController;
 use Wkqb\Controller\HangmanController;
 use Wkqb\Controller\KiController;
@@ -35,7 +34,6 @@ use Wkqb\Router;
  * or closures, which run before the bootstrap (redirects, hangman images).
  *
  * Options:
- *   cron: true        - only callable by the cron runner (see Wkqb\CronAccess)
  *   auth: true        - logged-in area: visitors are redirected to /start, POST requests need the
  *                       session's CSRF token
  */
@@ -106,12 +104,10 @@ $router->redirect('/admin/(?:config|quotes|quotelist|hangman|wordmix|quiz|greeti
 $router->post('/js/botlogin\.php', [BotActionController::class, 'start'], $auth);
 $router->post('/js/botlogout\.php', [BotActionController::class, 'stop'], $auth);
 
-// machine endpoints: bot config (URL is baked into the bots' k8s secrets), stats, cron
+// machine endpoints: bot config (URL is baked into the bots' k8s secrets), stats
+// (the scheduled jobs are console commands, see bin/console)
 $router->get('/api/config\.php', [ApiController::class, 'config']);
 $router->get('/countbots\.php', [ApiController::class, 'countBots']);
-$router->add(['GET', 'POST'], '/cronscripts/job\.php', [CronController::class, 'job'], ['cron' => true]);
-// every minute: mails the links requested on /passwort
-$router->add(['GET', 'POST'], '/cronscripts/password_resets\.php', [CronController::class, 'passwordResets'], ['cron' => true]);
 
 // recoloured hangman images
 $router->add(

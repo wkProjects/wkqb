@@ -60,6 +60,15 @@ abstract class WebTestCase extends TestCase
         $this->assertSame($location, $response->header('Location'), "Location {$what}");
     }
 
+    /** Runs a console command and fails on a non-zero exit code or PHP errors in its output. */
+    protected function runConsole(string ...$arguments): string
+    {
+        [$exit, $output] = $this->server->runConsole(...$arguments);
+        $this->assertSame(0, $exit, "Exit code of bin/console {$arguments[0]}, output:\n{$output}");
+        $this->assertDoesNotMatchRegularExpression('/\b(Fatal error|Warning|Notice|Deprecated|Uncaught)\b/', $output, 'PHP error in the console output');
+        return $output;
+    }
+
     /** Log in as the master of the test bot (or another user) and fail if that doesn't work. */
     protected function loginAs(string $nick = TestDatabase::USER): void
     {

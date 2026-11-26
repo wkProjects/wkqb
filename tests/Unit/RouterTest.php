@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Wkqb\Controller\ApiController;
 use Wkqb\Controller\BotActionController;
 use Wkqb\Controller\ConfigController;
-use Wkqb\Controller\CronController;
+use Wkqb\Controller\AccountController;
 use Wkqb\Controller\LegalController;
 use Wkqb\Controller\PasswordController;
 use Wkqb\Controller\QuotesController;
@@ -134,9 +134,9 @@ final class RouterTest extends TestCase
 
     public function testOptionsAreKept(): void
     {
-        $router = (new Router())->add(['GET', 'POST'], '/cron', [CronController::class, 'job'], ['cron' => true]);
+        $router = (new Router())->add(['GET', 'POST'], '/konto', [AccountController::class, 'show'], ['auth' => true]);
 
-        self::assertSame(['cron' => true], $router->match('GET', '/cron')['options'] ?? null);
+        self::assertSame(['auth' => true], $router->match('GET', '/konto')['options'] ?? null);
     }
 
     public function testParamsContainOnlyNamedGroups(): void

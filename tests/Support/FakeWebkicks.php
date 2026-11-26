@@ -8,7 +8,8 @@ namespace Wkqb\Tests\Support;
  * Fake Webkicks servers behind /__webkicks/{server}/ (WEBKICKS_FETCH_URL), answering the
  * requests wkAPI makes:
  *
- * - chats named "gibtsnicht…" don't exist (404), chats named "kaputt…" fail with 503
+ * - chats named "gibtsnicht…" don't exist (404), chats named "kaputt…" fail with 503,
+ *   chats named "gesperrt…" are blocked (their page says "Chat gesperrt.")
  * - every account accepts PASSWORD only; its session id is SID
  * - messages sent to /cgi-bin/chat.cgi are recorded, see messages()
  */
@@ -54,6 +55,9 @@ final class FakeWebkicks
             return rawurldecode($index[1]) === self::SID
                 ? [200, 'text/html', '<html><body>Fehler: Timeout. Bitte neu einloggen.</body></html>']
                 : [200, 'text/html', '<html><body><a href="pass_remind">Passwort vergessen?</a></body></html>'];
+        }
+        if (str_starts_with($chat, 'gesperrt')) {
+            return [200, 'text/html', '<html><body>Chat gesperrt.</body></html>'];
         }
         return [200, 'text/html', "<html><head><title>{$chat}</title></head></html>"];
     }

@@ -76,6 +76,18 @@ final class BotController
     }
 
     /**
+     * Deletes the bot and its managers' assignments. Callers make sure it isn't running (isRunning());
+     * a leftover pod and secret are removed by the next supervise().
+     */
+    public function delete(string $botId): void
+    {
+        $this->db->transaction(static function (Database $db) use ($botId): void {
+            $db->query('DELETE FROM `bots` WHERE `b_id` = ?', [$botId]);
+            $db->query('DELETE FROM `user_bots` WHERE `b_id` = ?', [$botId]);
+        });
+    }
+
+    /**
      * Checks the chat credentials, then creates the bot's Secret and Pod.
      *
      * @return true|string true, or "nobot", "isloggedin" (running or still stopping),

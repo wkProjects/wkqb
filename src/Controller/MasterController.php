@@ -83,11 +83,7 @@ final class MasterController extends Controller
                 $notes[] = ['type' => 'error', 'text' => $busy];
                 $failed = true;
             } else {
-                $botId = $bot['id'];
-                $db->transaction(function ($db) use ($botId) {
-                    $db->query('DELETE FROM `bots` WHERE `b_id` = ?', [$botId]);
-                    $db->query('DELETE FROM `user_bots` WHERE `b_id` = ?', [$botId]);
-                });
+                $this->app->bots->delete($bot['id']);
                 return Response::redirect('/admin/start');
             }
         }

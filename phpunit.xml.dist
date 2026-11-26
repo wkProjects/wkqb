@@ -2,11 +2,13 @@
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
-         cacheDirectory=".phpunit.cache"
          colors="true"
+         cacheDirectory=".phpunit.cache"
          failOnWarning="true"
+         failOnNotice="true"
          failOnDeprecation="true"
-         failOnNotice="true">
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true">
     <testsuites>
         <testsuite name="unit">
             <directory>tests/Unit</directory>

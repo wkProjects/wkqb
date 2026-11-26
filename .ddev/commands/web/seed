@@ -1,0 +1,7 @@
+#!/bin/bash
+
+## Description: Fill the DDEV database with the seed data for manual tests (tests/fixtures/dev-seed.sql; idempotent)
+## Usage: seed
+## Example: "ddev seed"
+
+mysql < tests/fixtures/dev-seed.sql "$@"

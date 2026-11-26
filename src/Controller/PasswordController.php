@@ -21,8 +21,7 @@ final class PasswordController extends Controller
     /** Variables every render of password.html.twig gets, so the template needs no "is defined" checks. */
     private const DEFAULTS = ['form' => null, 'done' => null, 'error' => null, 'token' => null, 'nick' => null, 'minLength' => Password::MIN_LENGTH];
 
-    /** @param array<string, string> $params */
-    public function request(array $params): Response
+    public function request(): Response
     {
         $done = match (true) {
             isset($_GET['gesendet']) => 'sent',
@@ -32,8 +31,7 @@ final class PasswordController extends Controller
         return $this->passwordPage(['form' => $done === null ? 'request' : null, 'done' => $done]);
     }
 
-    /** @param array<string, string> $params */
-    public function sendLink(array $params): Response
+    public function sendLink(): Response
     {
         $input = trim(self::post('login'));
         if ($input === '') {
@@ -45,10 +43,8 @@ final class PasswordController extends Controller
         return Response::redirect('/passwort?gesendet', 303);
     }
 
-    /** @param array<string, string> $params */
-    public function resetForm(array $params): Response
+    public function resetForm(string $token): Response
     {
-        $token = (string) ($params['token'] ?? '');
         $account = $this->account($token);
         if ($account === null) {
             return $this->invalidLink();
@@ -56,10 +52,8 @@ final class PasswordController extends Controller
         return $this->resetPage($token, $account);
     }
 
-    /** @param array<string, string> $params */
-    public function reset(array $params): Response
+    public function reset(string $token): Response
     {
-        $token = (string) ($params['token'] ?? '');
         $account = $this->account($token);
         if ($account === null) {
             return $this->invalidLink();

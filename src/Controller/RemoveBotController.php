@@ -12,17 +12,15 @@ use Wkqb\Http\Response;
  */
 final class RemoveBotController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function show(array $params): Response
+    public function show(string $id): Response
     {
-        $bot = $this->managedBot($params);
+        $bot = $this->managedBot($id);
         return $bot === null ? Response::redirect('/admin/start') : $this->botPage('bots/removebot.html.twig', $bot, ['reload' => true]);
     }
 
-    /** @param array<string, string> $params */
-    public function save(array $params): Response
+    public function save(string $id): Response
     {
-        $bot = $this->managedBot($params);
+        $bot = $this->managedBot($id);
         if ($bot !== null) {
             $this->app->db->run('DELETE FROM `user_bots` WHERE `b_id` = ? AND `u_id` = ?', [$bot['id'], $this->userId()]);
         }
@@ -30,12 +28,11 @@ final class RemoveBotController extends Controller
     }
 
     /**
-     * @param array<string, string> $params
      * @return array{index: int, server: string, cid: string, name: string, id: string, master: int}|null the bot, unless it isn't the user's or they are its master
      */
-    private function managedBot(array $params): ?array
+    private function managedBot(string $id): ?array
     {
-        $bot = $this->ownBot($params['id'] ?? null);
+        $bot = $this->ownBot($id);
         return $bot === null || $bot['master'] === $this->userId() ? null : $bot;
     }
 }

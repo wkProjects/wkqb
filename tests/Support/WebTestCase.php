@@ -36,7 +36,7 @@ abstract class WebTestCase extends TestCase
         $this->assertSame('', $errors, "PHP logged errors during this test:\n{$errors}");
     }
 
-    /** Fails on PHP errors/warnings in the output and on server errors. */
+    /** Fails on PHP errors/warnings in the output, the error page of bootstrap.php and server errors. */
     protected function assertClean(Response $response, string $what = ''): void
     {
         $this->assertDoesNotMatchRegularExpression(
@@ -44,6 +44,7 @@ abstract class WebTestCase extends TestCase
             $response->body,
             "PHP error in the output {$what}",
         );
+        $this->assertStringNotContainsString('<!-- uncaught-error -->', $response->body, "Error page of bootstrap.php {$what}");
         $this->assertLessThan(500, $response->status, "Server error {$what}");
     }
 

@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Wkqb\Http;
 
+/** What a controller returns: status, headers, body. Sent once by the front controller. */
 final readonly class Response
 {
-    /**
-     * @param array<string, string> $headers
-     */
+    /** @param array<string, string> $headers */
     public function __construct(
         public string $body = '',
         public int $status = 200,
-        public array $headers = [],
+        public array $headers = ['Content-Type' => 'text/html; charset=UTF-8'],
     ) {
     }
 
-    /** 303 after a successful POST, so reloading the page doesn't submit the form again. */
+    /** Use 303 after a successful POST, so reloading the page doesn't submit the form again. */
     public static function redirect(string $location, int $status = 302): self
     {
         return new self('', $status, ['Location' => $location]);

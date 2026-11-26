@@ -16,17 +16,15 @@ use Wkqb\Text;
  */
 final class MasterController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function show(array $params): Response
+    public function show(string $id): Response
     {
-        $bot = $this->masterBot($params);
+        $bot = $this->masterBot($id);
         return $bot === null ? Response::redirect('/admin/start') : $this->render($bot, []);
     }
 
-    /** @param array<string, string> $params */
-    public function save(array $params): Response
+    public function save(string $id): Response
     {
-        $bot = $this->masterBot($params);
+        $bot = $this->masterBot($id);
         if ($bot === null) {
             return Response::redirect('/admin/start');
         }
@@ -113,12 +111,11 @@ final class MasterController extends Controller
     /**
      * The bot if it belongs to the user and they are its master.
      *
-     * @param array<string, string> $params
      * @return Bot|null
      */
-    private function masterBot(array $params): ?array
+    private function masterBot(string $id): ?array
     {
-        $bot = $this->ownBot($params['id'] ?? null);
+        $bot = $this->ownBot($id);
         return $bot === null || $bot['master'] !== $this->userId() ? null : $bot;
     }
 

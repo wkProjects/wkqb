@@ -14,12 +14,8 @@ use Wkqb\App;
 use Wkqb\Command\SendPasswordResetLinksCommand;
 use Wkqb\Command\SuperviseBotsCommand;
 
-require __DIR__ . '/../vendor/autoload.php';
-
-Dotenv\Dotenv::createImmutable(dirname(__DIR__))->safeLoad();
-// the PHP CLI often has no $_ENV (variables_order without "E"); the real environment comes first
-$env = $_ENV + getenv();
-$app = App::fromEnvironment($env, $_SERVER, dirname(__DIR__));
+/** @var App $app */
+$app = require __DIR__ . '/../bootstrap.php';
 
 $console = new Application('wkqb');
 $console->addCommands([new SuperviseBotsCommand($app), new SendPasswordResetLinksCommand($app)]);

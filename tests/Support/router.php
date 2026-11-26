@@ -37,4 +37,11 @@ if (preg_match('#^/__k8s(/.*)$#', $path, $m) === 1) {
     return true;
 }
 
-return require dirname(__DIR__, 2) . '/web/index.php';
+// existing files are served as usual, everything else goes to the front controller (fallback rule in web/.htaccess)
+$file = $_SERVER['DOCUMENT_ROOT'] . $path;
+if ($path !== '/' && !str_contains($path, '..') && is_file($file)) {
+    return false;
+}
+
+require dirname(__DIR__, 2) . '/web/index.php';
+return true;

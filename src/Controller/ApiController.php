@@ -16,10 +16,8 @@ final class ApiController extends Controller
     /**
      * GET /api/config.php?b_id=… — the bots download their config on start and on !reload
      * (WKQB_CONFIG_URL in their k8s secret). The bot id is the only credential, as before.
-     *
-     * @param array<string, string> $params
      */
-    public function config(array $params): Response
+    public function config(): Response
     {
         $botId = $_GET['b_id'] ?? null;
         if (!is_string($botId) || preg_match('/^[0-9a-f]{10}$/', $botId) !== 1) {
@@ -40,10 +38,8 @@ final class ApiController extends Controller
 
     /**
      * GET /countbots.php — the number of running bots, as plain text.
-     *
-     * @param array<string, string> $params
      */
-    public function countBots(array $params): Response
+    public function countBots(): Response
     {
         try {
             return new Response((string) count($this->app->bots->runningBotIds()), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);

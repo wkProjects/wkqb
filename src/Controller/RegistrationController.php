@@ -11,8 +11,7 @@ use Wkqb\Http\Response;
  */
 final class RegistrationController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function form(array $params): Response
+    public function form(): Response
     {
         return $this->registerPage([]);
     }
@@ -20,10 +19,8 @@ final class RegistrationController extends Controller
     /**
      * Registration is switched off: a valid form ends in the database error message and nothing is stored.
      * (To enable it again: INSERT INTO `users` (`u_nick`, `u_pass`, `u_mail`) VALUES (trim(username), Password::hash(userpass), usermail).)
-     *
-     * @param array<string, string> $params
      */
-    public function register(array $params): Response
+    public function register(): Response
     {
         if ($_POST === []) {
             return $this->registerPage([]);
@@ -52,10 +49,8 @@ final class RegistrationController extends Controller
         return $this->registerPage($notes);
     }
 
-    /** @param array<string, string> $params */
-    public function activate(array $params): Response
+    public function activate(string $code): Response
     {
-        $code = (string) ($params['code'] ?? '');
         if (!$this->app->db->exists("SELECT `u_id` FROM `users` WHERE MD5(CONCAT_WS('%', `u_nick`, `u_mail`)) = ?", [$code])) {
             $note = ['type' => 'error', 'text' => 'Der Code ist ungültig.'];
         } else {

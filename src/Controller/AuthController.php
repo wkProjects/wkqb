@@ -14,14 +14,12 @@ final class AuthController extends Controller
     /** Hash of a random password with the parameters of Password::ARGON_PARAMS, checked for unknown nicks. */
     private const DUMMY_PASSWORD_HASH = '$argon2id$v=19$m=16384,t=6,p=4$TzguTUkzaTBaNTg1R25kTg$nmvmVH87ogx6oeyY0pDZ+aQpJlXN8VTsZ4sbt7Dt1Nc';
 
-    /** @param array<string, string> $params */
-    public function form(array $params): Response
+    public function form(): Response
     {
         return $this->render([]);
     }
 
-    /** @param array<string, string> $params */
-    public function login(array $params): Response
+    public function login(): Response
     {
         if ($_POST === []) {
             return $this->render([]);
@@ -42,8 +40,7 @@ final class AuthController extends Controller
         return Response::redirect('/admin/start');
     }
 
-    /** @param array<string, string> $params */
-    public function logout(array $params): Response
+    public function logout(): Response
     {
         Session::logout($this->app->baseUrl);
         return Response::redirect('/start');

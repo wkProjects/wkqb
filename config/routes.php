@@ -27,93 +27,89 @@ use Wkqb\Controller\RemoveBotController;
 use Wkqb\Controller\StartController;
 use Wkqb\Controller\WordmixController;
 use Wkqb\HangmanImage;
-use Wkqb\Router;
+use Wkqb\Http\Response;
+use Wkqb\Http\Router;
 
 /*
  * All URLs of the web interface: controller methods ([Controller::class, 'method'], see src/Controller)
- * or closures, which run before the bootstrap (redirects, hangman images).
- *
- * Options:
- *   auth: true        - logged-in area: visitors are redirected to /start, POST requests need the
- *                       session's CSRF token
+ * or closures. Placeholders ({id}) are passed to the method as named arguments.
+ * Routes with login: true are the logged-in area: visitors are redirected to /start, POST requests need
+ * the session's CSRF token (see web/index.php).
  */
+return static function (Router $router): void {
+    $router
+        // public pages
+        ->get('/', [StartController::class, 'show'])
+        ->get('/index.php', [StartController::class, 'show'])
+        ->get('/start', [StartController::class, 'show'])
+        ->get('/impressum', [LegalController::class, 'impressum'])
+        ->get('/nutzungsbedingungen', [LegalController::class, 'nutzungsbedingungen'])
+        ->get('/datenschutz', [LegalController::class, 'datenschutz'])
+        ->get('/activate/{code}', [RegistrationController::class, 'activate'])
+        ->get('/login', [AuthController::class, 'form'])
+        ->post('/login', [AuthController::class, 'login'])
+        ->get('/logout', [AuthController::class, 'logout'])
+        ->post('/logout', [AuthController::class, 'logout'])
+        ->get('/passwort', [PasswordController::class, 'request'])
+        ->post('/passwort', [PasswordController::class, 'sendLink'])
+        ->get('/passwort/{token}', [PasswordController::class, 'resetForm'])
+        ->post('/passwort/{token}', [PasswordController::class, 'reset'])
+        ->redirect('/lostpw', '/passwort')
+        ->get('/register', [RegistrationController::class, 'form'])
+        ->post('/register', [RegistrationController::class, 'register'])
+        ->redirect('/changelog', 'https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805', 302)
 
-$router = new Router();
+        // account
+        ->get('/changedata', [AccountController::class, 'show'], login: true)
+        ->post('/changedata', [AccountController::class, 'save'], login: true)
+        ->get('/delete', [AccountController::class, 'confirmDelete'], login: true)
+        ->post('/delete', [AccountController::class, 'delete'], login: true)
 
-// public pages
-$router->get('/', [StartController::class, 'show']);
-$router->get('/index\.php', [StartController::class, 'show']);
-$router->get('/start', [StartController::class, 'show']);
-$router->get('/impressum', [LegalController::class, 'impressum']);
-$router->get('/nutzungsbedingungen', [LegalController::class, 'nutzungsbedingungen']);
-$router->get('/datenschutz', [LegalController::class, 'datenschutz']);
-$router->get('/activate/(?<code>[^/]+)', [RegistrationController::class, 'activate']);
-$router->get('/login', [AuthController::class, 'form']);
-$router->post('/login', [AuthController::class, 'login']);
-$router->add(['GET', 'POST'], '/logout', [AuthController::class, 'logout']);
-// the link route first: routes also match longer paths, the first match wins
-$router->get('/passwort/(?<token>[^/]+)', [PasswordController::class, 'resetForm']);
-$router->post('/passwort/(?<token>[^/]+)', [PasswordController::class, 'reset']);
-$router->get('/passwort', [PasswordController::class, 'request']);
-$router->post('/passwort', [PasswordController::class, 'sendLink']);
-$router->redirect('/lostpw', '/passwort');
-$router->get('/register', [RegistrationController::class, 'form']);
-$router->post('/register', [RegistrationController::class, 'register']);
-$router->redirect('/changelog', 'https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805');
+        // bot administration
+        ->get('/admin/start', [AdminStartController::class, 'show'], login: true)
+        ->get('/admin/addbot', [AddBotController::class, 'show'], login: true)
+        ->post('/admin/addbot', [AddBotController::class, 'save'], login: true)
+        // {id} is the position of the bot in the user's bot list (Controller::ownBot())
+        ->get('/admin/config/{id}', [ConfigController::class, 'show'], login: true)
+        ->post('/admin/config/{id}', [ConfigController::class, 'save'], login: true)
+        ->get('/admin/quotes/{id}', [QuotesController::class, 'show'], login: true)
+        ->post('/admin/quotes/{id}', [QuotesController::class, 'save'], login: true)
+        ->get('/admin/quotelist/{id}', [QuotelistController::class, 'show'], login: true)
+        ->get('/admin/hangman/{id}', [HangmanController::class, 'show'], login: true)
+        ->post('/admin/hangman/{id}', [HangmanController::class, 'save'], login: true)
+        ->get('/admin/wordmix/{id}', [WordmixController::class, 'show'], login: true)
+        ->post('/admin/wordmix/{id}', [WordmixController::class, 'save'], login: true)
+        ->get('/admin/quiz/{id}', [QuizController::class, 'show'], login: true)
+        ->post('/admin/quiz/{id}', [QuizController::class, 'save'], login: true)
+        ->get('/admin/greetings/{id}', [GreetingsController::class, 'show'], login: true)
+        ->post('/admin/greetings/{id}', [GreetingsController::class, 'save'], login: true)
+        ->get('/admin/cmds/{id}', [CmdsController::class, 'show'], login: true)
+        ->post('/admin/cmds/{id}', [CmdsController::class, 'save'], login: true)
+        ->get('/admin/ki/{id}', [KiController::class, 'show'], login: true)
+        ->post('/admin/ki/{id}', [KiController::class, 'save'], login: true)
+        ->get('/admin/polls/{id}', [PollsController::class, 'show'], login: true)
+        ->post('/admin/polls/{id}', [PollsController::class, 'save'], login: true)
+        ->get('/admin/calendar/{id}', [CalendarController::class, 'show'], login: true)
+        ->post('/admin/calendar/{id}', [CalendarController::class, 'save'], login: true)
+        ->get('/admin/log/{id}', [LogController::class, 'show'], login: true)
+        ->get('/admin/master/{id}', [MasterController::class, 'show'], login: true)
+        ->post('/admin/master/{id}', [MasterController::class, 'save'], login: true)
+        ->get('/admin/removebot/{id}', [RemoveBotController::class, 'show'], login: true)
+        ->post('/admin/removebot/{id}', [RemoveBotController::class, 'save'], login: true)
+        ->redirect('/admin/{page:config|quotes|quotelist|hangman|wordmix|quiz|greetings|cmds|ki|polls|calendar|log|master|removebot}', '/admin/start', 302)
 
-// account
-$auth = ['auth' => true];
-$router->get('/changedata', [AccountController::class, 'show'], $auth);
-$router->post('/changedata', [AccountController::class, 'save'], $auth);
-$router->get('/delete', [AccountController::class, 'confirmDelete'], $auth);
-$router->post('/delete', [AccountController::class, 'delete'], $auth);
+        // AJAX endpoints of the bot buttons (?id={n}); POST only, as they change state
+        ->post('/js/botlogin.php', [BotActionController::class, 'start'], login: true)
+        ->post('/js/botlogout.php', [BotActionController::class, 'stop'], login: true)
 
-// bot administration; {id} is the position of the bot in the user's bot list
-$router->get('/admin/start', [AdminStartController::class, 'show'], $auth);
-$router->get('/admin/addbot', [AddBotController::class, 'show'], $auth);
-$router->post('/admin/addbot', [AddBotController::class, 'save'], $auth);
-$router->get('/admin/config/(?<id>\d+)', [ConfigController::class, 'show'], $auth);
-$router->post('/admin/config/(?<id>\d+)', [ConfigController::class, 'save'], $auth);
-$router->get('/admin/quotes/(?<id>\d+)', [QuotesController::class, 'show'], $auth);
-$router->post('/admin/quotes/(?<id>\d+)', [QuotesController::class, 'save'], $auth);
-$router->get('/admin/quotelist/(?<id>\d+)', [QuotelistController::class, 'show'], $auth);
-$router->get('/admin/hangman/(?<id>\d+)', [HangmanController::class, 'show'], $auth);
-$router->post('/admin/hangman/(?<id>\d+)', [HangmanController::class, 'save'], $auth);
-$router->get('/admin/wordmix/(?<id>\d+)', [WordmixController::class, 'show'], $auth);
-$router->post('/admin/wordmix/(?<id>\d+)', [WordmixController::class, 'save'], $auth);
-$router->get('/admin/quiz/(?<id>\d+)', [QuizController::class, 'show'], $auth);
-$router->post('/admin/quiz/(?<id>\d+)', [QuizController::class, 'save'], $auth);
-$router->get('/admin/greetings/(?<id>\d+)', [GreetingsController::class, 'show'], $auth);
-$router->post('/admin/greetings/(?<id>\d+)', [GreetingsController::class, 'save'], $auth);
-$router->get('/admin/cmds/(?<id>\d+)', [CmdsController::class, 'show'], $auth);
-$router->post('/admin/cmds/(?<id>\d+)', [CmdsController::class, 'save'], $auth);
-$router->get('/admin/ki/(?<id>\d+)', [KiController::class, 'show'], $auth);
-$router->post('/admin/ki/(?<id>\d+)', [KiController::class, 'save'], $auth);
-$router->get('/admin/polls/(?<id>\d+)', [PollsController::class, 'show'], $auth);
-$router->post('/admin/polls/(?<id>\d+)', [PollsController::class, 'save'], $auth);
-$router->get('/admin/calendar/(?<id>\d+)', [CalendarController::class, 'show'], $auth);
-$router->post('/admin/calendar/(?<id>\d+)', [CalendarController::class, 'save'], $auth);
-$router->get('/admin/log/(?<id>\d+)', [LogController::class, 'show'], $auth);
-$router->get('/admin/master/(?<id>\d+)', [MasterController::class, 'show'], $auth);
-$router->post('/admin/master/(?<id>\d+)', [MasterController::class, 'save'], $auth);
-$router->get('/admin/removebot/(?<id>\d+)', [RemoveBotController::class, 'show'], $auth);
-$router->post('/admin/removebot/(?<id>\d+)', [RemoveBotController::class, 'save'], $auth);
-$router->redirect('/admin/(?:config|quotes|quotelist|hangman|wordmix|quiz|greetings|cmds|ki|polls|calendar|log|master|removebot)', '/admin/start');
+        // machine endpoints: bot config (the URL is in the bots' k8s secrets), number of running bots
+        // (the scheduled jobs are console commands, see bin/console)
+        ->get('/api/config.php', [ApiController::class, 'config'])
+        ->get('/countbots.php', [ApiController::class, 'countBots'])
 
-// AJAX endpoints of the bot buttons (?id={n}); POST only, as they change state
-$router->post('/js/botlogin\.php', [BotActionController::class, 'start'], $auth);
-$router->post('/js/botlogout\.php', [BotActionController::class, 'stop'], $auth);
-
-// machine endpoints: bot config (URL is baked into the bots' k8s secrets), stats
-// (the scheduled jobs are console commands, see bin/console)
-$router->get('/api/config\.php', [ApiController::class, 'config']);
-$router->get('/countbots\.php', [ApiController::class, 'countBots']);
-
-// recoloured hangman images
-$router->add(
-    ['GET'],
-    '/hangman/(?<mode>gerade|handgemalt|strichliste)/(?<color>[0-9a-f]{6})/hm(?<count>\d{1,2})\.gif',
-    static fn (array $params) => HangmanImage::response($params['mode'], $params['color'], (int) $params['count'])->send(),
-);
-
-return $router;
+        // recoloured hangman images: the URLs are in chat messages of the bots
+        ->getMatching(
+            '#^/hangman/(?<mode>gerade|handgemalt|strichliste)/(?<color>[0-9a-f]{6})/hm(?<count>\d{1,2})\.gif$#D',
+            static fn (string $mode, string $color, string $count): Response => HangmanImage::response($mode, $color, (int) $count),
+        );
+};

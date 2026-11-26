@@ -4,164 +4,147 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Unit;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Wkqb\Controller\ApiController;
-use Wkqb\Controller\BotActionController;
-use Wkqb\Controller\ConfigController;
-use Wkqb\Controller\AccountController;
-use Wkqb\Controller\LegalController;
-use Wkqb\Controller\PasswordController;
-use Wkqb\Controller\QuotesController;
-use Wkqb\Controller\StartController;
-use Wkqb\Router;
+use Wkqb\Http\Response;
+use Wkqb\Http\Router;
 
 final class RouterTest extends TestCase
 {
-    public function testMatchesPageAndExtractsNamedParams(): void
+    private function router(): Router
     {
-        $router = (new Router())->add(['GET', 'POST'], '/admin/config/(?<id>\d+)', [ConfigController::class, 'show'], ['auth' => true]);
-
-        $match = $router->match('GET', '/admin/config/12');
-
-        self::assertNotNull($match);
-        self::assertTrue($match['allowed']);
-        self::assertSame([ConfigController::class, 'show'], $match['target']);
-        self::assertSame(['id' => '12'], $match['params']);
-        self::assertSame(['auth' => true], $match['options']);
+        return (new Router())
+            ->get('/impressum', fn () => new Response('impressum'))
+            ->get('/ucp/{note}', fn (string $note) => new Response("note={$note}"))
+            ->post('/login', fn () => new Response('login'))
+            ->redirect('/old', '/impressum');
     }
 
-    public function testNoMatch(): void
+    public function testMatchesPathWithAndWithoutTrailingSlash(): void
     {
-        $router = (new Router())->add(['GET', 'POST'], '/start', [StartController::class, 'show']);
-
-        self::assertNull($router->match('GET', '/gibtsnicht'));
-        self::assertNull($router->match('GET', '/startx'));
-        self::assertNull($router->match('GET', '/x/start'));
+        $this->assertSame('impressum', $this->router()->dispatch('GET', '/impressum')?->body);
+        $this->assertSame('impressum', $this->router()->dispatch('GET', '/impressum/')?->body);
+        $this->assertSame('impressum', $this->router()->dispatch('HEAD', '/impressum')?->body);
     }
 
-    /** @return iterable<string, array{string}> */
-    public static function tolerantPaths(): iterable
+    public function testPassesPlaceholdersAsArguments(): void
     {
-        yield 'exact' => ['/start'];
-        yield 'trailing slash' => ['/start/'];
-        yield 'extra segments' => ['/start/foo/bar'];
-        yield 'case insensitive' => ['/START'];
+        $this->assertSame('note=saved', $this->router()->dispatch('GET', '/ucp/saved')?->body);
+        $this->assertNull($this->router()->dispatch('GET', '/ucp/a/b'));
     }
 
-    #[DataProvider('tolerantPaths')]
-    public function testTolerantMatching(string $path): void
+    public function testUnknownPathIsNull(): void
     {
-        $match = (new Router())->add(['GET', 'POST'], '/start', [StartController::class, 'show'])->match('GET', $path);
-
-        self::assertNotNull($match);
-        self::assertTrue($match['allowed']);
+        $this->assertNull($this->router()->dispatch('GET', '/impressumx'));
+        $this->assertNull($this->router()->dispatch('GET', '/x/impressum'));
+        $this->assertNull($this->router()->dispatch('GET', "/impressum\n"));
+        $this->assertNull($this->router()->dispatch('GET', '/IMPRESSUM'), 'case-sensitive');
     }
 
-    public function testIdMustBeNumeric(): void
+    public function testDotsInPathsAreLiteral(): void
     {
-        $router = (new Router())->add(['GET', 'POST'], '/admin/config/(?<id>\d+)', [ConfigController::class, 'show']);
-
-        self::assertNull($router->match('GET', '/admin/config/abc'));
-        self::assertNull($router->match('GET', '/admin/config'));
+        $router = (new Router())->get('/api/config.php', fn () => new Response('config'));
+        $this->assertSame('config', $router->dispatch('GET', '/api/config.php')?->body);
+        $this->assertNull($router->dispatch('GET', '/api/configXphp'));
     }
 
-    public function testWrongMethodIsNotAllowed(): void
+    public function testPlaceholderWithPattern(): void
     {
-        $router = (new Router())->add(['POST'], '/js/botlogin\.php', [BotActionController::class, 'start']);
-
-        $match = $router->match('GET', '/js/botlogin.php');
-
-        self::assertNotNull($match);
-        self::assertFalse($match['allowed']);
-        self::assertTrue($router->match('POST', '/js/botlogin.php')['allowed'] ?? false);
+        $router = (new Router())->get('/admin/{page:config|quotes}', fn (string $page) => new Response($page));
+        $this->assertSame('quotes', $router->dispatch('GET', '/admin/quotes')?->body);
+        $this->assertNull($router->dispatch('GET', '/admin/other'));
+        $this->assertNull($router->dispatch('GET', '/admin/configx'), 'the pattern must match the whole segment');
     }
 
-    public function testMethodIsCaseInsensitive(): void
+    public function testWrongMethodIs405(): void
     {
-        $router = (new Router())->add(['post'], '/x', [StartController::class, 'show']);
-
-        self::assertTrue($router->match('post', '/x')['allowed'] ?? false);
-        self::assertTrue($router->match('POST', '/x')['allowed'] ?? false);
+        $response = $this->router()->dispatch('GET', '/login');
+        $this->assertSame(405, $response?->status);
+        $this->assertSame('POST', $response->headers['Allow']);
     }
 
-    public function testHeadIsAllowedWhereGetIs(): void
+    public function testLaterRouteWithMatchingMethodWins(): void
     {
         $router = (new Router())
-            ->add(['GET'], '/api', [ApiController::class, 'config'])
-            ->add(['POST'], '/post-only', [ApiController::class, 'countBots']);
-
-        self::assertTrue($router->match('HEAD', '/api')['allowed'] ?? false);
-        self::assertFalse($router->match('HEAD', '/post-only')['allowed'] ?? true);
+            ->get('/same', fn () => new Response('show'))
+            ->post('/same', fn () => new Response('save'));
+        $this->assertSame('show', $router->dispatch('GET', '/same')?->body);
+        $this->assertSame('save', $router->dispatch('POST', '/same')?->body);
+        $this->assertSame('GET, POST', $router->dispatch('PUT', '/same')?->headers['Allow']);
     }
 
-    public function testLaterRouteWithMatchingMethodWinsOverEarlierWrongMethod(): void
+    public function testRedirect(): void
     {
-        $router = (new Router())
-            ->add(['GET'], '/same', [QuotesController::class, 'show'])
-            ->add(['POST'], '/same', [QuotesController::class, 'save']);
+        $response = $this->router()->dispatch('GET', '/old');
+        $this->assertSame(301, $response?->status);
+        $this->assertSame('/impressum', $response->headers['Location']);
 
-        self::assertSame([QuotesController::class, 'save'], $router->match('POST', '/same')['target'] ?? null);
-        self::assertSame([QuotesController::class, 'show'], $router->match('GET', '/same')['target'] ?? null);
-        self::assertFalse($router->match('DELETE', '/same')['allowed'] ?? true);
+        $temporary = (new Router())->redirect('/admin/{page}', '/admin/start', 302)->dispatch('GET', '/admin/config');
+        $this->assertSame(302, $temporary?->status, 'placeholders are ignored');
+        $this->assertSame('/admin/start', $temporary->headers['Location']);
     }
 
-    public function testFirstMatchingRouteWins(): void
+    public function testControllerHandlers(): void
     {
-        $router = (new Router())->add(['GET', 'POST'], '/a', [LegalController::class, 'impressum'])->add(['GET', 'POST'], '/a', [LegalController::class, 'datenschutz']);
+        $created = [];
+        $router = (new Router(function (string $class) use (&$created): object {
+            $created[] = $class;
+            return new $class('from the factory');
+        }))->get('/c/{name}', [RouterTestController::class, 'show']);
 
-        self::assertSame([LegalController::class, 'impressum'], $router->match('GET', '/a')['target'] ?? null);
+        $this->assertSame('from the factory: x', $router->dispatch('GET', '/c/x')?->body);
+        $this->assertSame([RouterTestController::class], $created);
     }
 
-    public function testPageAllowsGetAndPost(): void
+    public function testControllerHandlerNeedsFactory(): void
     {
-        $router = (new Router())->add(['GET', 'POST'], '/p', [ApiController::class, 'countBots']);
-
-        self::assertTrue($router->match('GET', '/p')['allowed'] ?? false);
-        self::assertTrue($router->match('POST', '/p')['allowed'] ?? false);
-        self::assertFalse($router->match('PUT', '/p')['allowed'] ?? true);
+        $this->expectException(\LogicException::class);
+        (new Router())->get('/c', [RouterTestController::class, 'show']);
     }
 
-    public function testRedirectTargetIsAClosure(): void
+    public function testLoggedInRoutes(): void
     {
-        $router = (new Router())->redirect('/changelog', 'https://example.org/');
+        $methods = [];
+        $routes = fn (Router $router): Router => $router
+            ->get('/codes', fn () => new Response('codes'), login: true)
+            ->post('/codes', fn () => new Response('saved'), login: true)
+            ->get('/impressum', fn () => new Response('impressum'));
+        $visitor = $routes(new Router(null, fn () => new Response('login first', 403)));
+        $member = $routes(new Router(null, function (string $method) use (&$methods): ?Response {
+            $methods[] = $method;
+            return null;
+        }));
 
-        $match = $router->match('GET', '/changelog');
-
-        self::assertNotNull($match);
-        self::assertInstanceOf(\Closure::class, $match['target']);
+        $this->assertSame('login first', $visitor->dispatch('GET', '/codes')?->body);
+        $this->assertSame('impressum', $visitor->dispatch('GET', '/impressum')?->body, 'public route not checked');
+        $this->assertSame('codes', $member->dispatch('HEAD', '/codes')?->body);
+        $this->assertSame('saved', $member->dispatch('POST', '/codes')?->body);
+        $this->assertSame(['GET', 'POST'], $methods, 'the guard gets the method (HEAD as GET)');
     }
 
-    public function testOptionsAreKept(): void
+    public function testLoggedInRouteNeedsGuard(): void
     {
-        $router = (new Router())->add(['GET', 'POST'], '/konto', [AccountController::class, 'show'], ['auth' => true]);
-
-        self::assertSame(['auth' => true], $router->match('GET', '/konto')['options'] ?? null);
+        $this->expectException(\LogicException::class);
+        (new Router())->get('/codes', fn () => new Response('codes'), login: true);
     }
 
-    public function testParamsContainOnlyNamedGroups(): void
+    public function testRegexRoutes(): void
     {
-        $router = (new Router())->add(['GET', 'POST'], '/h/(?<mode>a|b)/(\d+)', [StartController::class, 'show']);
+        $router = (new Router())->getMatching('#^/t/(?<key>[a-z]+)(?<today>/today)?#i', fn (string $key, string $today = '') => new Response("{$key}|{$today}"));
+        $this->assertSame('abc|', $router->dispatch('GET', '/t/abc')?->body);
+        $this->assertSame('ABC|/today', $router->dispatch('GET', '/T/ABC/today/more')?->body);
+        $this->assertNull($router->dispatch('GET', '/t/1'));
+    }
+}
 
-        self::assertSame(['mode' => 'a'], $router->match('GET', '/h/a/5')['params'] ?? null);
+/** A controller for testControllerHandlers(). */
+final readonly class RouterTestController
+{
+    public function __construct(private string $origin)
+    {
     }
 
-    public function testControllerRoutesByMethod(): void
+    public function show(string $name): Response
     {
-        $router = (new Router())
-            ->get('/passwort/(?<token>[^/]+)', [PasswordController::class, 'resetForm'])
-            ->post('/passwort/(?<token>[^/]+)', [PasswordController::class, 'reset']);
-
-        $get = $router->match('GET', '/passwort/abc');
-        $post = $router->match('POST', '/passwort/abc');
-        $put = $router->match('PUT', '/passwort/abc');
-
-        self::assertNotNull($get);
-        self::assertSame([PasswordController::class, 'resetForm'], $get['target']);
-        self::assertSame(['token' => 'abc'], $get['params']);
-        self::assertNotNull($post);
-        self::assertSame([PasswordController::class, 'reset'], $post['target']);
-        self::assertNotNull($put);
-        self::assertFalse($put['allowed']);
+        return new Response("{$this->origin}: {$name}");
     }
 }

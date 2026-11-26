@@ -14,8 +14,7 @@ use Wkqb\Kubernetes\KubernetesException;
  */
 final class BotActionController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function start(array $params): Response
+    public function start(): Response
     {
         $bot = $this->ownBot($_GET['id'] ?? null);
         if ($bot === null) {
@@ -42,8 +41,7 @@ final class BotActionController extends Controller
         return self::text('false');
     }
 
-    /** @param array<string, string> $params */
-    public function stop(array $params): Response
+    public function stop(): Response
     {
         $bot = $this->ownBot($_GET['id'] ?? null);
         if ($bot === null) {

@@ -18,7 +18,7 @@ final class View
 {
     private readonly Environment $twig;
 
-    public function __construct(private readonly string $templateDir, private readonly Layout $layout, private readonly string $baseUrl)
+    public function __construct(private readonly string $templateDir, private readonly Layout $layout, string $baseUrl)
     {
         $this->twig = new Environment(new FilesystemLoader($templateDir), [
             'cache' => sys_get_temp_dir() . '/wkqb-twig',
@@ -42,13 +42,7 @@ final class View
      */
     public function page(string $template, array $vars = [], int $status = 200): Response
     {
-        return new Response($this->twig->render($template, $vars + ['layout' => $this->layout->data()]), $status, [
-            'Content-Type' => 'text/html; charset=UTF-8',
-            'Content-Security-Policy' => "default-src 'self' ; script-src 'self' 'unsafe-inline' ; style-src 'self' 'unsafe-inline'; frame-ancestors 'none' ; form-action 'self' ; base-uri {$this->baseUrl}/; manifest-src 'none' ; ",
-            'Referrer-Policy' => 'no-referrer',
-            'X-Content-Type-Options' => 'nosniff',
-            'X-XSS-Protection' => '1; mode=block',
-        ]);
+        return new Response($this->twig->render($template, $vars + ['layout' => $this->layout->data()]), $status);
     }
 
     /**

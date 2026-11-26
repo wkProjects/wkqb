@@ -11,10 +11,9 @@ use Wkqb\Http\Response;
  */
 final class LogController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function show(array $params): Response
+    public function show(string $id): Response
     {
-        $bot = $this->ownBot($params['id'] ?? null);
+        $bot = $this->ownBot($id);
         if ($bot === null) {
             return Response::redirect('/admin/start');
         }

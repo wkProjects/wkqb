@@ -9,8 +9,7 @@ use Wkqb\Http\Response;
 /** The public start page (/, /index.php, /start). */
 final class StartController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function show(array $params): Response
+    public function show(): Response
     {
         return $this->page('start.html.twig');
     }

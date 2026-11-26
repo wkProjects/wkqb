@@ -14,20 +14,18 @@ use Wkqb\Text;
  */
 final class HangmanController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function show(array $params): Response
+    public function show(string $id): Response
     {
-        $bot = $this->ownBot($params['id'] ?? null);
+        $bot = $this->ownBot($id);
         if ($bot === null) {
             return Response::redirect('/admin/start');
         }
         return $this->render($bot, []);
     }
 
-    /** @param array<string, string> $params */
-    public function save(array $params): Response
+    public function save(string $id): Response
     {
-        $bot = $this->ownBot($params['id'] ?? null);
+        $bot = $this->ownBot($id);
         if ($bot === null) {
             return Response::redirect('/admin/start');
         }

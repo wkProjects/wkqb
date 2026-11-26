@@ -12,20 +12,18 @@ use Wkqb\Http\Response;
  */
 final class QuotesController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function show(array $params): Response
+    public function show(string $id): Response
     {
-        $bot = $this->ownBot($params['id'] ?? null);
+        $bot = $this->ownBot($id);
         if ($bot === null) {
             return Response::redirect('/admin/start');
         }
         return $this->botPage('bots/quotes.html.twig', $bot, ['form' => $this->stored($bot['id']), 'notes' => []]);
     }
 
-    /** @param array<string, string> $params */
-    public function save(array $params): Response
+    public function save(string $id): Response
     {
-        $bot = $this->ownBot($params['id'] ?? null);
+        $bot = $this->ownBot($id);
         if ($bot === null) {
             return Response::redirect('/admin/start');
         }

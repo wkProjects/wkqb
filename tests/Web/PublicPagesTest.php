@@ -66,6 +66,8 @@ final class PublicPagesTest extends WebTestCase
 
     public function testBotPageWithNonNumericIdRedirectsToStart(): void
     {
+        $this->assertRedirect($this->browser->get('/admin/config/abc'), '/start', 'visitors, like every page of the logged-in area');
+        $this->loginAs();
         $this->assertRedirect($this->browser->get('/admin/config/abc'), '/admin/start');
     }
 
@@ -97,6 +99,8 @@ final class PublicPagesTest extends WebTestCase
 
     public function testOldPasswordPageRedirects(): void
     {
-        $this->assertRedirect($this->browser->get('/lostpw'), '/passwort');
+        $response = $this->browser->get('/lostpw');
+        $this->assertSame(301, $response->status, 'permanent');
+        $this->assertSame('/passwort', $response->header('Location'));
     }
 }

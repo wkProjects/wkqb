@@ -15,14 +15,12 @@ use Wkqb\Webkicks\ChatFactory;
  */
 final class AddBotController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function show(array $params): Response
+    public function show(): Response
     {
         return $this->render([]);
     }
 
-    /** @param array<string, string> $params */
-    public function save(array $params): Response
+    public function save(): Response
     {
         $botId = trim(self::post('botid'));
         if ($botId !== '') {

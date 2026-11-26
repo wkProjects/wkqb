@@ -12,14 +12,12 @@ use Wkqb\Password;
  */
 final class AccountController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function show(array $params): Response
+    public function show(): Response
     {
         return $this->render([]);
     }
 
-    /** @param array<string, string> $params */
-    public function save(array $params): Response
+    public function save(): Response
     {
         $db = $this->app->db;
         $userId = $this->userId();
@@ -65,14 +63,12 @@ final class AccountController extends Controller
         return $this->render([['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!']]);
     }
 
-    /** @param array<string, string> $params */
-    public function confirmDelete(array $params): Response
+    public function confirmDelete(): Response
     {
         return $this->deletePage([]);
     }
 
-    /** @param array<string, string> $params */
-    public function delete(array $params): Response
+    public function delete(): Response
     {
         $db = $this->app->db;
         if ($db->exists('SELECT `b_name` FROM `bots` WHERE `b_master` = ?', [$this->userId()])) {

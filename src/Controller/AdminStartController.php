@@ -9,8 +9,7 @@ use Wkqb\Http\Response;
 /** /admin/start: the start page of the logged-in area. */
 final class AdminStartController extends Controller
 {
-    /** @param array<string, string> $params */
-    public function show(array $params): Response
+    public function show(): Response
     {
         return $this->page('admin/start.html.twig');
     }

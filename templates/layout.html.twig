@@ -29,7 +29,7 @@
 						<li class="spacer"></li>
 {% endif %}
 {% for bot in layout.bots %}
-						<li><a id="bot{{ bot.index }}" style="{{ bot.running ? 'color:#090;' : 'color:#900;' }}" href="/admin/config/{{ bot.index }}">{{ bot.name }}</a></li>
+						<li><a id="bot{{ bot.index }}" style="{{ bot.running is null ? 'color:#666;' : (bot.running ? 'color:#090;' : 'color:#900;') }}" href="/admin/config/{{ bot.index }}"{% if bot.running is null %} title="Status gerade unbekannt"{% endif %}>{{ bot.name }}</a></li>
 {% endfor %}
 {% else %}
 						<li><a href="/start">Start</a></li>
@@ -48,7 +48,11 @@
 {% block content %}{% endblock %}
 <div id="footer">
 	&copy; 2011-{{ 'now'|date('Y') }} by wkqb.de - <a href="/impressum">Impressum</a> - <a href="/datenschutz">Datenschutz & Cookies</a> - <a href="/nutzungsbedingungen">Nutzungsbedingungen</a>
+{% if layout.runningCount is null %}
+	<div style="text-align:center;">{{ layout.botCount }} registrierte Bots – wie viele gerade laufen, lässt sich im Moment nicht feststellen.</div>
+{% else %}
 	<div style="text-align:center;">Von den {{ layout.botCount }} registrierten Bots laufen im Moment {{ layout.runningCount }}!</div>
+{% endif %}
 	<br />
 	</div>
 </div>

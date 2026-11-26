@@ -24,6 +24,9 @@ final class FakeKubernetes
      */
     public static function handle(string $method, string $path, string $query, string $authorization, string $body): array
     {
+        if (is_file(self::downFile())) {
+            return self::status(503, 'the API is down (FakeKubernetes::setDown())');
+        }
         parse_str($query, $params);
         $selector = [];
         $labelSelector = is_string($params['labelSelector'] ?? null) ? $params['labelSelector'] : '';
@@ -157,8 +160,15 @@ final class FakeKubernetes
         ));
     }
 
+    /** Lets every request fail with 503, like an unreachable cluster. */
+    public static function setDown(bool $down): void
+    {
+        $down ? touch(self::downFile()) : @unlink(self::downFile());
+    }
+
     public static function reset(): void
     {
+        self::setDown(false);
         @unlink(self::file());
     }
 
@@ -210,6 +220,11 @@ final class FakeKubernetes
     private static function status(int $code, string $message): array
     {
         return [$code, (string) json_encode(['kind' => 'Status', 'status' => $code < 400 ? 'Success' : 'Failure', 'message' => $message, 'code' => $code])];
+    }
+
+    private static function downFile(): string
+    {
+        return (getenv('FAKE_STATE_DIR') ?: sys_get_temp_dir()) . '/kubernetes-down';
     }
 
     private static function file(): string

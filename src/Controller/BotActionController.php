@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Wkqb\Http\Response;
+use Wkqb\Kubernetes\KubernetesException;
 
 /**
  * The Login/Logout buttons of the bot pages (web/js/functions.js): POST /js/botlogin.php?id={n} and
@@ -20,7 +21,12 @@ final class BotActionController extends Controller
         if ($bot === null) {
             return self::text('false');
         }
-        $result = $this->app->bots->start($bot['id']);
+        try {
+            $result = $this->app->bots->start($bot['id']);
+        } catch (KubernetesException $e) {
+            error_log('Kubernetes: ' . $e->getMessage());
+            $result = 'error';
+        }
         if ($result === true) {
             $this->app->log->write($bot['id'], 'INFO', 'Admin-Panel', 'Bot gestartet.');
             return self::text('true');
@@ -43,7 +49,12 @@ final class BotActionController extends Controller
         if ($bot === null) {
             return self::text('false');
         }
-        $result = $this->app->bots->stop($bot['id']);
+        try {
+            $result = $this->app->bots->stop($bot['id']);
+        } catch (KubernetesException $e) {
+            error_log('Kubernetes: ' . $e->getMessage());
+            $result = 'error';
+        }
         if ($result === true) {
             $this->app->log->write($bot['id'], 'INFO', 'Admin-Panel', 'Bot ausgeloggt.');
             return self::text('true');

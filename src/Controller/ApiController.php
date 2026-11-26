@@ -6,6 +6,7 @@ namespace Wkqb\Controller;
 
 use Wkqb\Bot\ConfigExporter;
 use Wkqb\Http\Response;
+use Wkqb\Kubernetes\KubernetesException;
 
 /**
  * Machine endpoints: the config download of the bots and the number of running bots.
@@ -44,7 +45,12 @@ final class ApiController extends Controller
      */
     public function countBots(array $params): Response
     {
-        return new Response((string) count($this->app->bots->runningBotIds()), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        try {
+            return new Response((string) count($this->app->bots->runningBotIds()), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        } catch (KubernetesException $e) {
+            error_log('Kubernetes: ' . $e->getMessage());
+            return new Response('', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
     }
 
     private static function json(string $body, int $status = 200): Response

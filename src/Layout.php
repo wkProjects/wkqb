@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Wkqb;
 
+use Wkqb\Kubernetes\KubernetesException;
+
 /**
  * Data of layout.html.twig on every page: the logged-in user with their bots (top navigation,
  * green = running) and the bot counts in the footer.
@@ -15,23 +17,34 @@ final readonly class Layout
     }
 
     /**
-     * @return array{user: array{id: int, nick: string}|null, bots: list<array{index: int, name: string, running: bool}>, botCount: int, runningCount: int, csrfToken: string|null}
+     * running/runningCount are null if Kubernetes can't be asked: the pages keep working then, only
+     * starting and stopping bots fails.
+     *
+     * @return array{user: array{id: int, nick: string}|null, bots: list<array{index: int, name: string, running: bool|null}>, botCount: int, runningCount: int|null, csrfToken: string|null}
      */
     public function data(): array
     {
+        // one request to Kubernetes per page, also when it fails (every bot would wait for the timeout)
+        try {
+            $running = $this->app->bots->runningBotIds();
+        } catch (KubernetesException $e) {
+            error_log('Kubernetes: ' . $e->getMessage());
+            $running = null;
+        }
+
         $user = null;
         $bots = [];
         if (Session::isLoggedIn()) {
             $user = ['id' => (int) $_SESSION['u_id'], 'nick' => (string) $_SESSION['u_nick']];
             foreach ($this->app->ownBots($user['id']) as $index => $bot) {
-                $bots[] = ['index' => $index, 'name' => $bot['name'], 'running' => $this->app->bots->isRunning($bot['id'])];
+                $bots[] = ['index' => $index, 'name' => $bot['name'], 'running' => $running === null ? null : in_array($bot['id'], $running, true)];
             }
         }
         return [
             'user' => $user,
             'bots' => $bots,
             'botCount' => (int) $this->app->db->fetchValue('SELECT COUNT(`b_id`) FROM `bots`'),
-            'runningCount' => count($this->app->bots->runningBotIds()),
+            'runningCount' => $running === null ? null : count($running),
             'csrfToken' => $user !== null ? Session::csrfToken() : null,
         ];
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Wkqb\Http\Response;
+use Wkqb\Kubernetes\KubernetesException;
 use Wkqb\Text;
 
 /**
@@ -34,8 +35,9 @@ final class MasterController extends Controller
         $failed = false;
 
         if (self::post('newid') === '1') {
-            if ($this->app->bots->isRunning($bot['id'])) {
-                $notes[] = ['type' => 'error', 'text' => 'Der Bot kann keine neue ID bekommen, solange er eingeloggt ist!'];
+            $busy = $this->busy($bot['id'], 'keine neue ID bekommen');
+            if ($busy !== null) {
+                $notes[] = ['type' => 'error', 'text' => $busy];
                 $failed = true;
             } else {
                 $newId = $this->app->bots->newId();
@@ -78,8 +80,9 @@ final class MasterController extends Controller
         }
 
         if (self::post('delbot') === '1') {
-            if ($this->app->bots->isRunning($bot['id'])) {
-                $notes[] = ['type' => 'error', 'text' => 'Der Bot kann nicht gelöscht werden, solange er eingeloggt ist!'];
+            $busy = $this->busy($bot['id'], 'nicht gelöscht werden');
+            if ($busy !== null) {
+                $notes[] = ['type' => 'error', 'text' => $busy];
                 $failed = true;
             } else {
                 $botId = $bot['id'];
@@ -151,5 +154,19 @@ final class MasterController extends Controller
             'managers' => $managers,
             'notes' => $notes,
         ]);
+    }
+
+    /**
+     * Why the bot can't get a new id or be deleted now (it's running, or Kubernetes can't be asked),
+     * null if it can.
+     */
+    private function busy(string $botId, string $action): ?string
+    {
+        try {
+            return $this->app->bots->isRunning($botId) ? "Der Bot kann {$action}, solange er eingeloggt ist!" : null;
+        } catch (KubernetesException $e) {
+            error_log('Kubernetes: ' . $e->getMessage());
+            return "Der Bot kann gerade {$action}, weil sich nicht prüfen lässt, ob er läuft. Bitte versuche es später noch einmal.";
+        }
     }
 }

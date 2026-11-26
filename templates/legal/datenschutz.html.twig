@@ -5,38 +5,91 @@
 	<div id="right-content">
 		<h3 class="headline">Datenschutz</h3>
 		<div class="part">
-			<p>Bei einer Registrierung f&uuml;r wkqb.de werden folgende Daten gespeichert:</p>
-			<ol>
-				<li>Benutzername</li>
-				<li>Gehashtes Kennwort (BCrypt oder Argon2)</li>
-				<li>Falls angegeben: E-Mail-Adresse zum Zur&uumlcksetzen des Kennworts</li>
-				<li>Datum der Registrierung</li>
-			</ol>
-			<p>Es kann festgelegt werden, ob der Bot bei Neuerungen eine private Chat-Nachricht an seinen Master schickt. Ob das gew&uuml;nscht wird wird ebenfalls im Benutzerkonto gespeichert</p>
+			<p>Verantwortlich für die Verarbeitung personenbezogener Daten auf wkqb.de und durch die hier verwalteten Bots ist der im <a href="/impressum">Impressum</a> genannte Betreiber, eine Privatperson. Für alle Fragen zum Datenschutz und für die unten genannten Rechte erreicht ihr ihn per Mail an bs@chainbear.de.</p>
+			<p><strong>IP-Adressen werden nirgendwo gespeichert.</strong> Es gibt kein Tracking, keine Werbung und keine automatisierten Entscheidungen im Sinne von Art. 22 DSGVO.</p>
+		</div>
 
-			<p>Der wkQB muss f&uuml;r seine Funktionalit&auml;t Chat-Nachrichten lesen und verarbeiten k&ouml;nnen. Gespeichert werden diese jedoch nicht.</p>
-		</div>
-		<h3 class="headline">L&ouml;schung von Daten</h3>
+		<h3 class="headline">Konto auf wkqb.de</h3>
 		<div class="part">
-			<p>Jeder Nutzer kann sich selbst l&ouml;schen, wenn er kein Master eines Bots mehr ist. Dies l&auml;sst sich nicht r&uuml;ckg&auml;ngig machen.</p>
-			<p>Innerhalb von sieben Tagen werden die Daten auch aus den Backups entfernt.</p>
+			<p>Für euer Konto wird gespeichert:</p>
+			<ul>
+				<li>Benutzername und Zeitpunkt der Registrierung</li>
+				<li>Gehashtes Kennwort (BCrypt oder Argon2)</li>
+				<li>Falls angegeben: E-Mail-Adresse zum Zurücksetzen des Kennworts</li>
+				<li>Welche Bots ihr verwaltet</li>
+				<li>Anzahl fehlgeschlagener Login-Versuche und gegebenenfalls das Ende einer vorübergehenden Login-Sperre, zum Schutz vor dem Erraten von Kennwörtern</li>
+			</ul>
+			<p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO, die Daten sind für die Nutzung von wkqb.de erforderlich. Die Angabe einer E-Mail-Adresse ist freiwillig; ohne sie könnt ihr ein vergessenes Kennwort nicht selbst zurücksetzen.</p>
+			<p><strong>Wer die Daten sieht:</strong> Der Master eines Bots sieht die Benutzernamen der anderen Verwalter dieses Bots. Sonst ist nichts davon für andere sichtbar.</p>
+			<p><strong>Speicherdauer:</strong> bis zur Löschung des Kontos.</p>
 		</div>
-		<h3 class="headline">Cookies</h3>
+
+		<h3 class="headline">Bots und ihre Einstellungen</h3>
 		<div class="part">
-			<p>Wenn ihr euch einloggt setzen wir ein Cookie, um euch f&uuml;r diese Sitzung erkennen zu k&ouml;nnen. Dieses wird beim Beenden des Browsers gel&ouml;scht. Es enth&auml;lt keinerlei pers&ouml;nliche Daten.</p>
+			<p>Für jeden Bot wird gespeichert:</p>
+			<ul>
+				<li>Server, Chatname und Benutzername des Bots im Chat</li>
+				<li>Das Kennwort des Bots im Chat, verschlüsselt</li>
+				<li>Alles, was ihr auf den Seiten des Bots einstellt: Texte, Sprüche, Spiele, eigene Befehle, KI-Regeln, Umfragen und Kalender</li>
+				<li>Nicknames anderer Chat-User, soweit ihr sie eintragt: Chat-Master, Admins und Mods des Bots, ignorierte User und User mit eigener Begrüßung</li>
+			</ul>
+			<p>Mit Benutzername und Kennwort meldet sich der Bot bei Webkicks im Chat an; beim Hinzufügen eines Bots und beim Ändern des Kennworts prüft wkqb.de die Daten dort. Webkicks ist ein eigenständiger Anbieter, für den Chat selbst gilt dessen Datenschutzerklärung.</p>
+			<p><strong>Rechtsgrundlage:</strong> Für euch als Verwalter Art. 6 Abs. 1 lit. b DSGVO. Für eingetragene Nicknames anderer Chat-User Art. 6 Abs. 1 lit. f DSGVO: Das berechtigte Interesse ist das Interesse der Verwalter, ihren Bot in ihrem Chat zu steuern (wer ihn bedienen darf, wen er ignoriert, wen er wie begrüßt). Bitte tragt nur ein, was der Bot dafür braucht.</p>
+			<p><strong>Wer die Daten sieht:</strong> alle Verwalter des Bots. Master, Admins, Mods und ignorierte User kann außerdem jeder im Chat mit einem Befehl vom Bot auflisten lassen. Wer die ID eines Bots kennt, kann sich als Verwalter eintragen; der Bot lädt mit ihr seine Einstellungen. Gebt die ID deshalb nur an Leute weiter, die den Bot mitverwalten sollen.</p>
+			<p><strong>Speicherdauer:</strong> bis ihr die Einträge entfernt oder der Master den Bot löscht.</p>
 		</div>
-		<h3 class="headline">Hosting</h3>
+
+		<h3 class="headline">Chat-Nachrichten</h3>
 		<div class="part">
-			<p>wkqb.de wird auf einem virtuellen Server der Hetzner Online GmbH gehostet. Zugang zu diesem Server hat der im Impressum genannte Administrator.</p>
-			<p>E-Mails zum Zur&uuml;cksetzen des Kennworts werden &uuml;ber einen virtuellen Server versendet, der bei der Hetzner Online GmbH gehostet wird. Zugang zu diesem Server hat der im Impressum genannte Administrator.</p>
+			<p>Ein laufender Bot liest die Nachrichten in seinem Chat und an ihn geflüsterte Nachrichten, um auf Befehle zu reagieren, Spiele zu führen, User zu begrüßen und KI-Regeln anzuwenden. Dafür merkt er sich während er läuft auch, wer wann den Chat betreten hat. Das alles geschieht nur im Arbeitsspeicher; die Nachrichten werden nicht gespeichert.</p>
+			<p>Zur Fehlersuche kann der Administrator für einzelne Bots einen Debug-Modus einschalten. Dann schreibt der Bot die empfangenen Chat-Zeilen, auch geflüsterte, in sein technisches Protokoll. Dieses sieht nur der Administrator. Es besteht nur, solange der Bot läuft, und wird spätestens wenige Minuten nach seinem Ende gelöscht.</p>
+			<p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist das Interesse der Chat-Betreiber, einen Bot mit diesen Funktionen in ihrem Chat einzusetzen.</p>
+		</div>
+
+		<h3 class="headline">Bot-Log</h3>
+		<div class="part">
+			<p>Zu jedem Bot führt wkqb.de ein Log, das alle Verwalter des Bots sehen: Starts und Stopps, Abstürze, fehlgeschlagene Anmeldungen im Chat und Hinweise zu ungültigen Einstellungen. Chat-Nachrichten stehen dort nicht drin. Einträge werden nach 30 Tagen gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
 		</div>
 
 		<h3 class="headline">E-Mails</h3>
 		<div class="part">
-			<p>Zum Zur&uuml;cksetzen des Kennworts bekommen Nutzer eine E-Mail. Dieser Vorgang wird durch den Nutzer angesto&szlig;en.</p>
-			<p>In Ausnahmef&auml;llen k&ouml;nnen E-Mails an alle Nutzer versendet werden. Diese dienen lediglich der Information &uuml;ber diesen Dienst und enthalten keine Werbung.</p>
+			<p>Die einzigen von wkqb.de versendeten E-Mails dienen zum Zurücksetzen des Kennworts. Dies wird ausschließlich vom Benutzer angefordert.</p>
+			<p>Die Anfrage (Benutzername oder E-Mail-Adresse) wird gespeichert, bis sie verarbeitet ist, in der Regel weniger als eine Minute. Der Link in der Mail ist eine Stunde gültig und funktioniert nur einmal; gespeichert wird nur ein Hash davon. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
 		</div>
 
+		<h3 class="headline">Cookies</h3>
+		<div class="part">
+			<p>Wenn ihr euch einloggt, setzen wir ein Cookie, um euch für diese Sitzung erkennen zu können. Es enthält nur eine zufällige Kennung und wird beim Logout oder beim Beenden des Browsers gelöscht. Wer nicht eingeloggt ist, bekommt kein Cookie.</p>
+			<p>Das Cookie ist für den Login technisch erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Wir setzen keine Cookies zu Werbe- oder Analysezwecken.</p>
+		</div>
+
+		<h3 class="headline">Hosting</h3>
+		<div class="part">
+			<p>wkqb.de und die Bots laufen auf virtuellen Servern der Hetzner Online GmbH in Deutschland. Dort liegen auch die Zugangsdaten der Bots. E-Mails zum Zurücksetzen des Kennworts werden über einen virtuellen Server versendet, der ebenfalls bei der Hetzner Online GmbH in Deutschland gehostet wird. Zugang zu diesen Servern hat der im Impressum genannte Administrator.</p>
+			<p>Hetzner verarbeitet die Daten als Auftragsverarbeiter (Art. 28 DSGVO). Es werden keine Daten in Länder außerhalb der EU übermittelt.</p>
+		</div>
+
+		<h3 class="headline">Löschung von Daten</h3>
+		<div class="part">
+			<p>Jeder Nutzer kann sein Konto selbst löschen, wenn er kein Master eines Bots mehr ist. Dabei werden das Konto und die Zuordnungen zu Bots gelöscht. Dies lässt sich nicht rückgängig machen.</p>
+			<p>Der Master eines Bots kann den Bot mit allen Einstellungen löschen, andere Verwalter können einen Bot abgeben. Die Einträge im Bot-Log werden spätestens nach 30 Tagen gelöscht.</p>
+			<p>Chat-User, deren Nickname in einem Bot eingetragen ist, können sich an die Verwalter des Bots oder per Mail an bs@chainbear.de wenden.</p>
+			<p>Innerhalb von sieben Tagen werden die Daten auch aus den Backups entfernt.</p>
+		</div>
+
+		<h3 class="headline">Eure Rechte</h3>
+		<div class="part">
+			<p>Ihr habt gegenüber dem Verantwortlichen das Recht auf</p>
+			<ul>
+				<li>Auskunft über die zu euch gespeicherten Daten (Art. 15 DSGVO),</li>
+				<li>Berichtigung unrichtiger Daten (Art. 16 DSGVO),</li>
+				<li>Löschung (Art. 17 DSGVO) und Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+				<li>Datenübertragbarkeit (Art. 20 DSGVO).</li>
+			</ul>
+			<p><strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Der Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO (euer Nickname in den Einstellungen eines Bots, das Lesen eurer Nachrichten durch einen Bot) könnt ihr jederzeit aus Gründen widersprechen, die sich aus eurer besonderen Situation ergeben. Schreibt dazu eine Mail an bs@chainbear.de.</p>
+			<p>Außerdem habt ihr das Recht, euch bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), insbesondere in dem EU-Land, in dem ihr wohnt.</p>
+			<p><small>Stand: November 2026</small></p>
+		</div>
 	</div>
 	<div class="clear">&nbsp;</div>
 </div>

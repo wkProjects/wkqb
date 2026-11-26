@@ -6,12 +6,16 @@ declare(strict_types=1);
 // time zone. Returns the services (App). Lives outside the web root on purpose; classes are in src/
 // (namespace Wkqb, PSR-4 via Composer).
 
+use Symfony\Component\Dotenv\Dotenv;
 use Wkqb\App;
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-// .env doesn't override real environment variables
-Dotenv\Dotenv::createImmutable(__DIR__)->safeLoad();
+// Local configuration (.env.example). Variables the environment already has win (container, test server);
+// the Docker image has no .env and gets everything from the environment.
+if (is_file(__DIR__ . '/.env')) {
+    (new Dotenv())->load(__DIR__ . '/.env');
+}
 
 // Stack traces in logs must not contain function arguments (query parameters, passwords)
 ini_set('zend.exception_ignore_args', '1');

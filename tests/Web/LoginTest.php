@@ -29,6 +29,22 @@ final class LoginTest extends WebTestCase
         $this->assertRedirect($this->browser->get('admin/start'), '/start');
     }
 
+    public function testWrongPasswordWithUmlautSuggestsReset(): void
+    {
+        $plain = $this->browser->login(TestDatabase::USER, 'falsch');
+        $this->assertStringNotContainsString('Umlaute', $plain->body, 'no hint for ASCII passwords');
+
+        foreach ([TestDatabase::USER, 'gibtsnicht'] as $nick) {   // the same for unknown nicknames
+            $response = $this->browser->login($nick, 'größer');
+
+            $this->assertClean($response);
+            $this->assertSame(422, $response->status);
+            $this->assertStringContainsString('Nickname oder Passwort ist falsch', $response->body);
+            $this->assertStringContainsString('Dein Passwort enthält Umlaute oder andere Sonderzeichen', $response->body);
+        }
+        TestDatabase::run('UPDATE `users` SET `u_login_failures` = 0 WHERE `u_id` = ?', [TestDatabase::MASTER_ID]);
+    }
+
     public function testSessionIdChangesOnLogin(): void
     {
         $this->loginAs();

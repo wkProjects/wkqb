@@ -11,6 +11,9 @@ use Wkqb\Session;
 /** Login and logout. */
 final class AuthController extends Controller
 {
+    /** Passwords with umlauts and other non-ASCII characters were once stored in the wrong encoding and no longer match */
+    public const NON_ASCII_HINT = 'Dein Passwort enthält Umlaute oder andere Sonderzeichen. Solche Passwörter wurden früher falsch gespeichert. Hast du es seitdem nicht geändert, setze es bitte einmal über „Passwort vergessen“ zurück.';
+
     public function form(): Response
     {
         return $this->render([]);
@@ -21,9 +24,15 @@ final class AuthController extends Controller
         if ($_POST === []) {
             return $this->render([]);
         }
-        $error = (new Auth($this->app->db))->attempt(trim(self::post('username')), self::post('password'));
+        $password = self::post('password');
+        $error = (new Auth($this->app->db))->attempt(trim(self::post('username')), $password);
         if ($error !== null) {
-            return $this->render([['type' => 'error', 'text' => $error]], 422);
+            $notes = [['type' => 'error', 'text' => $error]];
+            // Depends only on what was typed, so it reveals nothing about the account
+            if (preg_match('/[^\x00-\x7F]/', $password) === 1) {
+                $notes[] = ['type' => 'warning', 'text' => self::NON_ASCII_HINT];
+            }
+            return $this->render($notes, 422);
         }
         return Response::redirect('/admin/start');
     }

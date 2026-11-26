@@ -10,12 +10,14 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
 /** E-mail addresses entered in forms, and plain-text mails sent via MAILER_DSN (Symfony Mailer). */
-final readonly class Mail
+final class Mail
 {
     /** Maximum length of an address, as in the database (u_mail) */
     public const MAX_LENGTH = 100;
 
-    public function __construct(private string $dsn, private Address $from)
+    private ?Mailer $mailer = null;
+
+    public function __construct(private readonly string $dsn, private readonly Address $from)
     {
     }
 
@@ -38,8 +40,16 @@ final readonly class Mail
     /** Send a plain-text mail. Throws on failure (Symfony Mailer exceptions). */
     public function send(string $to, string $subject, string $text): void
     {
-        (new Mailer(Transport::fromDsn($this->dsn)))->send(
-            (new Email())->from($this->from)->to($to)->subject($subject)->text($text),
-        );
+        $this->mailer()->send((new Email())->from($this->from)->to($to)->subject($subject)->text($text));
+    }
+
+    /**
+     * One mailer per process: the password reset job sends a batch of mails over the same SMTP connection
+     * instead of connecting (and logging in) again for every mail. Created on the first mail, so requests that
+     * send none need no MAILER_DSN.
+     */
+    private function mailer(): Mailer
+    {
+        return $this->mailer ??= new Mailer(Transport::fromDsn($this->dsn !== '' ? $this->dsn : throw new \RuntimeException('MAILER_DSN is not set')));
     }
 }

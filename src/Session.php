@@ -37,14 +37,19 @@ final class Session
         $_SESSION = ['u_id' => $userId] + $values;
     }
 
-    /** Log out: empty and destroy the session and remove its cookie(s), so the browser doesn't keep sending a dead ID. */
+    /**
+     * Log out: empty and destroy the session and remove its cookie(s), so the browser doesn't keep sending a dead ID.
+     * Does nothing if the request brought no session cookie, e.g. a POST from another site (SameSite=Lax):
+     * deleting the cookie anyway would let any site log visitors out.
+     */
     public static function logout(): void
     {
         self::resume();
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            $_SESSION = [];
-            session_destroy();
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return;
         }
+        $_SESSION = [];
+        session_destroy();
         setcookie((string) session_name(), '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
         self::expireLegacyCookie();
     }
@@ -55,6 +60,13 @@ final class Session
         self::resume();
         $id = $_SESSION['u_id'] ?? null;
         return is_numeric($id) && (int) $id > 0 ? (int) $id : null;
+    }
+
+    /** A value stored at login (login()'s $values), or null. */
+    public static function value(string $key): mixed
+    {
+        self::resume();
+        return $_SESSION[$key] ?? null;
     }
 
     /**

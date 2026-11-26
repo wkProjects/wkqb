@@ -132,6 +132,12 @@ final class Database
         return $this->value($sql, $params) !== null;
     }
 
+    /** ID of the row the last INSERT created (AUTO_INCREMENT). */
+    public function insertId(): int
+    {
+        return (int) $this->connection()->lastInsertId();
+    }
+
     /**
      * Run $work in a transaction: committed if it returns, rolled back (and rethrown) if it throws.
      *

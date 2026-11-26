@@ -125,7 +125,6 @@ CREATE TABLE `users` (
   `u_pass` varchar(255) NOT NULL,
   `u_mail` varchar(100) NOT NULL,
   `u_active` tinyint(1) NOT NULL DEFAULT 1,
-  `u_updatenote` tinyint(1) NOT NULL DEFAULT 1,
   `u_reg` timestamp NOT NULL DEFAULT current_timestamp(),
   `u_reset_hash` char(64) DEFAULT NULL,
   `u_reset_expires` int(11) DEFAULT NULL,

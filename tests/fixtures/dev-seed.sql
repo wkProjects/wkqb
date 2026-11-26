@@ -10,9 +10,9 @@ DELETE FROM `bots` WHERE `b_id` = 'abcdef1234';
 DELETE FROM `users` WHERE `u_id` IN (1, 2);
 
 -- Password for both users: tester123 (Argon2id)
-INSERT INTO `users` (`u_id`, `u_nick`, `u_pass`, `u_mail`, `u_active`, `u_updatenote`) VALUES
-(1, 'tester', '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ', 'tester@example.org', 1, 1),
-(2, 'comanager', '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ', 'comanager@example.org', 1, 1);
+INSERT INTO `users` (`u_id`, `u_nick`, `u_pass`, `u_mail`, `u_active`) VALUES
+(1, 'tester', '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ', 'tester@example.org', 1),
+(2, 'comanager', '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ', 'comanager@example.org', 1);
 
 INSERT INTO `bots` (
   `b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_sid`, `b_sid_nonce`, `b_master`,

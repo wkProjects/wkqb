@@ -60,7 +60,7 @@ final class AccountController extends Controller
             }
             $passwordHash = Password::hash($newPassword);
         }
-        $db->query('UPDATE `users` SET `u_nick` = ?, `u_pass` = ?, `u_mail` = ?, `u_updatenote` = ? WHERE `u_id` = ?', [$nick, $passwordHash, $mail, self::checked('updatenote'), $userId]);
+        $db->query('UPDATE `users` SET `u_nick` = ?, `u_pass` = ?, `u_mail` = ? WHERE `u_id` = ?', [$nick, $passwordHash, $mail, $userId]);
         $db->query('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [$nick, $userId]);
         return $this->render([['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!']]);
     }
@@ -93,12 +93,11 @@ final class AccountController extends Controller
     /** @param list<array{type: string, text: string}> $notes */
     private function render(array $notes): Response
     {
-        $user = $this->app->db->one('SELECT `u_nick`, `u_mail`, `u_updatenote` FROM `users` WHERE `u_id` = ?', [$this->userId()]) ?? [];
+        $user = $this->app->db->one('SELECT `u_nick`, `u_mail` FROM `users` WHERE `u_id` = ?', [$this->userId()]) ?? [];
         return $this->page('account/changedata.html.twig', [
             'form' => [
                 'nick' => (string) ($user['u_nick'] ?? ''),
                 'mail' => (string) ($user['u_mail'] ?? ''),
-                'updatenote' => (int) ($user['u_updatenote'] ?? 0) === 1,
             ],
             'notes' => $notes,
         ]);

@@ -38,15 +38,6 @@ final class AccountTest extends WebTestCase
         $this->assertStringContainsString('value="neu@example.org"', $this->browser->get('changedata')->body);
     }
 
-    public function testUpdateNoteCheckbox(): void
-    {
-        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'updatenote' => '1']);
-        $this->assertSame(1, (int) $this->userValue('u_updatenote'));
-
-        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org']);
-        $this->assertSame(0, (int) $this->userValue('u_updatenote'));
-    }
-
     public function testEmptyPasswordFieldKeepsPassword(): void
     {
         $before = $this->userValue('u_pass');
@@ -290,7 +281,7 @@ final class AccountTest extends WebTestCase
     {
         $this->loginAs(TestDatabase::COMANAGER);
         try {
-            $response = $this->browser->submit('changedata', ['username' => '  neuername  ', 'usermail' => ' comanager@example.org ', 'updatenote' => '1']);
+            $response = $this->browser->submit('changedata', ['username' => '  neuername  ', 'usermail' => ' comanager@example.org ']);
 
             $this->assertOk($response);
             $this->assertSame('neuername', TestDatabase::row('SELECT `u_nick` FROM `users` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID])['u_nick'] ?? null);

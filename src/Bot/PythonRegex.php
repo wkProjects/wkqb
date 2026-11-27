@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Wkqb\Bot;
 
 /**
- * Best-effort check whether the bot (Python's re module) can compile a regex entered in the
- * web interface. An invalid pattern crashes the bot on the next chat message, so these are
- * filtered out of the exported config.
+ * Best-effort check whether the bot can compile a regex entered in the web interface. The bot uses
+ * Python's regex module, which accepts everything Python's re does; this checks for re, so it is a
+ * little stricter than needed. Invalid patterns are left out of the exported config (the bot would
+ * skip them, too, with a warning).
  *
  * The pattern has to compile with PCRE, and must not use PCRE features Python rejects:
  * escapes like \p{L}, \h, \K, \Q…\E or \e, "(?<name>…)" groups and recursion.

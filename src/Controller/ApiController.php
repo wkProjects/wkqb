@@ -29,7 +29,7 @@ final class ApiController extends Controller
         }
 
         // the bots run in Europe/Berlin (see Wkqb\Kubernetes\BotManifests::pod())
-        $export = (new ConfigExporter())->export($bot, new \DateTimeImmutable('now', new \DateTimeZone('Europe/Berlin')));
+        $export = (new ConfigExporter($this->app->siteUrl))->export($bot, new \DateTimeImmutable('now', new \DateTimeZone('Europe/Berlin')));
         foreach ($export->warnings as $warning) {
             $this->app->log->write($botId, 'WARN', 'Konfiguration', $warning);
         }

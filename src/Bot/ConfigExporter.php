@@ -21,8 +21,20 @@ final class ConfigExporter
     /** Quote schedule used when the configured one is invalid; the quote list is empty then */
     private const FALLBACK_QUOTE_CRON = '0 0 * * *';
 
+    /** Hangman pictures (see Wkqb\HangmanImage) */
+    private const HANGMAN_IMAGE_SETS = ['gerade', 'handgemalt', 'strichliste'];
+    /** Hangman as chat smileys :hangman0 to :hangman10, which chat admins can define for their own pictures */
+    private const HANGMAN_SMILEYS = 'smilies';
+
     /** @var list<string> */
     private array $warnings = [];
+
+    /**
+     * @param string|null $siteUrl of the web interface, for the Hangman pictures (none without it)
+     */
+    public function __construct(private readonly ?string $siteUrl = null)
+    {
+    }
 
     /**
      * @param array<string, mixed>    $bot a row of the `bots` table
@@ -34,6 +46,8 @@ final class ConfigExporter
 
         $config = [
             'guest_mode' => (int) ($bot['b_guestmode'] ?? 0),
+            'command_sign' => self::commandSign($bot['b_cmdsign'] ?? null),
+            'can_start_games' => max(0, min(4, (int) ($bot['b_canstartgames'] ?? 0))),
             'jointext' => self::str($bot['b_jointext'] ?? ''),
             'quote' => $this->quote($bot),
             'calendar' => ['entries' => $this->calendar($bot, $now)],
@@ -45,14 +59,19 @@ final class ConfigExporter
                 'ignored' => self::names($bot['b_ignored'] ?? null),
             ],
             'commands' => ['list' => $this->commands($bot)],
-            'pattern' => ['list' => $this->patterns($bot)],
+            'pattern' => [
+                'whisper' => (bool) ($bot['b_kifluest'] ?? true),
+                'list' => $this->patterns($bot),
+            ],
             'hangman' => [
                 'show_solution' => (bool) ($bot['b_hmshow'] ?? false),
                 'words' => self::lines($bot['b_hmwords'] ?? null),
+                'picture' => $this->hangmanPicture(self::str($bot['b_hmout'] ?? 'text')),
             ],
             'wordmix' => [
                 'show_solution' => (bool) ($bot['b_wmshow'] ?? false),
                 'words' => self::lines($bot['b_wmwords'] ?? null),
+                'hint' => (bool) ($bot['b_wmhint'] ?? false),
             ],
             'quiz' => [
                 'show_solution' => (bool) ($bot['b_quizshow'] ?? false),
@@ -280,6 +299,34 @@ final class ConfigExporter
             }
         }
         return $quizzes;
+    }
+
+    /**
+     * As ConfigController checks it on saving: 1-5 characters, not a chat command; "!" otherwise.
+     */
+    private static function commandSign(mixed $value): string
+    {
+        $sign = trim(self::str($value));
+        return $sign === '' || str_starts_with($sign, '/') || mb_strlen($sign) > 5 || preg_match('/\s/u', $sign) === 1
+            ? '!'
+            : $sign;
+    }
+
+    /**
+     * What the bot shows with the Hangman state, "{n}" being the number of used tries (0-10); null for text.
+     * b_hmout is "text", "smilies" or "<set>:<colour>", e.g. "gerade:ff6600" (see HangmanController).
+     * Images only show if the bot is a chat admin; smileys work for every bot.
+     */
+    private function hangmanPicture(string $output): ?string
+    {
+        if ($output === self::HANGMAN_SMILEYS) {
+            return ':hangman{n}';
+        }
+        [$set, $color] = explode(':', $output, 2) + [1 => ''];
+        if ($this->siteUrl === null || !in_array($set, self::HANGMAN_IMAGE_SETS, true) || preg_match('/^[0-9a-f]{6}$/', $color) !== 1) {
+            return null;
+        }
+        return "<img src=\"{$this->siteUrl}/hangman/{$set}/{$color}/hm{n}.gif\">";
     }
 
     /**

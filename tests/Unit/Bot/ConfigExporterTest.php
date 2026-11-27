@@ -62,9 +62,58 @@ final class ConfigExporterTest extends TestCase
     /**
      * @param array<string, mixed> $overrides
      */
-    private static function export(array $overrides = [], string $now = '2026-11-25 12:00'): ExportedConfig
+    private static function export(array $overrides = [], string $now = '2026-11-25 12:00', ?string $siteUrl = 'https://wkqb.de'): ExportedConfig
     {
-        return (new ConfigExporter())->export(self::bot($overrides), new \DateTimeImmutable($now));
+        return (new ConfigExporter($siteUrl))->export(self::bot($overrides), new \DateTimeImmutable($now));
+    }
+
+    public function testGameSettings(): void
+    {
+        $config = self::export(['b_cmdsign' => ' # ', 'b_canstartgames' => '2', 'b_wmhint' => 1, 'b_kifluest' => 0])->config;
+
+        self::assertSame('#', $config['command_sign']);
+        self::assertSame(2, $config['can_start_games']);
+        self::assertTrue($config['wordmix']['hint']);
+        self::assertFalse($config['pattern']['whisper']);
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function invalidCommandSigns(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'null' => [null];
+        yield 'chat command' => ['/x'];
+        yield 'too long' => ['123456'];
+        yield 'space' => ['a b'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('invalidCommandSigns')]
+    public function testInvalidCommandSignsBecomeTheDefault(mixed $sign): void
+    {
+        self::assertSame('!', self::export(['b_cmdsign' => $sign])->config['command_sign']);
+    }
+
+    public function testCanStartGamesIsALevel(): void
+    {
+        self::assertSame(4, self::export(['b_canstartgames' => 9])->config['can_start_games']);
+        self::assertSame(0, self::export(['b_canstartgames' => -1])->config['can_start_games']);
+    }
+
+    public function testHangmanPictures(): void
+    {
+        self::assertSame(
+            '<img src="https://wkqb.de/hangman/gerade/ff6600/hm{n}.gif">',
+            self::export(['b_hmout' => 'gerade:ff6600'])->config['hangman']['picture'],
+        );
+        self::assertSame(':hangman{n}', self::export(['b_hmout' => 'smilies'])->config['hangman']['picture']);
+        self::assertNull(self::export(['b_hmout' => 'text'])->config['hangman']['picture']);
+        self::assertNull(self::export(['b_hmout' => 'kaputt:ff6600'])->config['hangman']['picture']);
+        self::assertNull(self::export(['b_hmout' => 'gerade:"><script>'])->config['hangman']['picture']);
+        // without the site URL there are no image URLs, smileys still work
+        self::assertNull(self::export(['b_hmout' => 'gerade:ff6600'], siteUrl: null)->config['hangman']['picture']);
+        self::assertSame(':hangman{n}', self::export(['b_hmout' => 'smilies'], siteUrl: null)->config['hangman']['picture']);
     }
 
     public function testMinimalBotHasEverythingTheBotReads(): void
@@ -74,7 +123,7 @@ final class ConfigExporterTest extends TestCase
 
         self::assertSame([], $export->warnings);
         self::assertSame(
-            ['guest_mode', 'jointext', 'quote', 'calendar', 'greeting', 'users', 'commands', 'pattern', 'hangman', 'wordmix', 'quiz'],
+            ['guest_mode', 'command_sign', 'can_start_games', 'jointext', 'quote', 'calendar', 'greeting', 'users', 'commands', 'pattern', 'hangman', 'wordmix', 'quiz'],
             array_keys($config),
         );
         self::assertSame(1, $config['guest_mode']);
@@ -86,9 +135,11 @@ final class ConfigExporterTest extends TestCase
         self::assertSame(['entries' => []], $config['calendar']);
         self::assertSame(['master' => 'Linus', 'admins' => [], 'mods' => [], 'ignored' => []], $config['users']);
         self::assertSame(['list' => []], $config['commands']);
-        self::assertSame(['list' => []], $config['pattern']);
-        self::assertSame(['show_solution' => false, 'words' => []], $config['hangman']);
-        self::assertSame(['show_solution' => true, 'words' => []], $config['wordmix']);
+        self::assertSame(['whisper' => true, 'list' => []], $config['pattern']);
+        self::assertSame(['show_solution' => false, 'words' => [], 'picture' => null], $config['hangman']);
+        self::assertSame(['show_solution' => true, 'words' => [], 'hint' => false], $config['wordmix']);
+        self::assertSame('!', $config['command_sign']);
+        self::assertSame(0, $config['can_start_games']);
         self::assertSame(['show_solution' => false, 'quizzes' => []], $config['quiz']);
     }
 

@@ -44,7 +44,13 @@ final class ConfigExporter
     {
         $this->warnings = [];
 
+        $botId = self::str($bot['b_id'] ?? '');
         $config = [
+            'bot_id' => $botId,
+            // where the bot changes settings that are managed in the chat
+            'api' => [
+                'ignored' => $this->siteUrl === null ? null : "{$this->siteUrl}/api/ignored.php?b_id=" . rawurlencode($botId),
+            ],
             'guest_mode' => (int) ($bot['b_guestmode'] ?? 0),
             'command_sign' => self::commandSign($bot['b_cmdsign'] ?? null),
             'can_start_games' => max(0, min(4, (int) ($bot['b_canstartgames'] ?? 0))),
@@ -361,7 +367,7 @@ final class ConfigExporter
      *
      * @return list<string>
      */
-    private static function names(mixed $value): array
+    public static function names(mixed $value): array
     {
         $names = preg_split('/[:\r\n]+/', self::str($value)) ?: [];
         return array_values(array_filter(array_map('trim', $names), static fn (string $name): bool => $name !== ''));

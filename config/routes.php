@@ -106,6 +106,7 @@ return static function (Router $router): void {
         // machine endpoints: bot config (the URL is in the bots' k8s secrets), number of running bots
         // (the scheduled jobs are console commands, see bin/console)
         ->get('/api/config.php', [ApiController::class, 'config'])
+        ->post('/api/ignored.php', [ApiController::class, 'ignored'])
         ->get('/countbots.php', [ApiController::class, 'countBots'])
 
         // recoloured hangman images: the URLs are in chat messages of the bots

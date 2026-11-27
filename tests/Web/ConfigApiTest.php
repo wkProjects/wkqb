@@ -51,4 +51,42 @@ final class ConfigApiTest extends WebTestCase
             TestDatabase::run('UPDATE `bots` SET `b_interval` = ? WHERE `b_id` = ?', ['0,10,20,30,40,50', TestDatabase::BOT_ID]);
         }
     }
+
+    public function testIgnoreListIsManagedByTheBot(): void
+    {
+        $url = 'api/ignored.php?b_id=' . TestDatabase::BOT_ID;
+        $before = TestDatabase::row('SELECT `b_ignored` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID])['b_ignored'] ?? null;
+        try {
+            TestDatabase::run('UPDATE `bots` SET `b_ignored` = ? WHERE `b_id` = ?', ["Spam:Alt", TestDatabase::BOT_ID]);
+
+            $response = $this->browser->post($url, ['add' => 'Neu']);
+            $this->assertOk($response);
+            $this->assertSame(['ignored' => ['Spam', 'Alt', 'Neu']], json_decode($response->body, true, flags: JSON_THROW_ON_ERROR));
+
+            // case-insensitive: adding again changes nothing but the spelling
+            $this->assertSame(['ignored' => ['Spam', 'Alt', 'neu']], json_decode($this->browser->post($url, ['add' => 'neu'])->body, true));
+            $this->assertSame(['ignored' => ['Alt', 'neu']], json_decode($this->browser->post($url, ['remove' => 'SPAM'])->body, true));
+            $this->assertSame(['ignored' => ['Alt', 'neu']], json_decode($this->browser->post($url, ['remove' => 'gibtsnicht'])->body, true));
+
+            $stored = TestDatabase::row('SELECT `b_ignored` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID])['b_ignored'] ?? null;
+            $this->assertSame("Alt\nneu", $stored);
+            $config = json_decode($this->browser->get('api/config.php?b_id=' . TestDatabase::BOT_ID)->body, true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame(['Alt', 'neu'], $config['users']['ignored']);
+        } finally {
+            TestDatabase::run('UPDATE `bots` SET `b_ignored` = ? WHERE `b_id` = ?', [$before, TestDatabase::BOT_ID]);
+        }
+    }
+
+    public function testInvalidIgnoreRequests(): void
+    {
+        $url = 'api/ignored.php?b_id=' . TestDatabase::BOT_ID;
+        foreach ([[], ['add' => ' '], ['add' => 'a', 'remove' => 'b'], ['add' => 'a b'], ['add' => 'a:b'], ['add' => str_repeat('x', 51)]] as $data) {
+            $response = $this->browser->post($url, $data);
+            $this->assertClean($response);
+            $this->assertSame(400, $response->status, json_encode($data) ?: '');
+        }
+        $this->assertSame(400, $this->browser->post('api/ignored.php?b_id=../etc', ['add' => 'x'])->status);
+        $this->assertSame(404, $this->browser->post('api/ignored.php?b_id=0000000000', ['add' => 'x'])->status);
+        $this->assertSame(405, $this->browser->get($url)->status);
+    }
 }

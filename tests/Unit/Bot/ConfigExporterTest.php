@@ -123,7 +123,7 @@ final class ConfigExporterTest extends TestCase
 
         self::assertSame([], $export->warnings);
         self::assertSame(
-            ['guest_mode', 'command_sign', 'can_start_games', 'jointext', 'quote', 'calendar', 'greeting', 'users', 'commands', 'pattern', 'hangman', 'wordmix', 'quiz'],
+            ['bot_id', 'api', 'guest_mode', 'command_sign', 'can_start_games', 'jointext', 'quote', 'calendar', 'greeting', 'users', 'commands', 'pattern', 'hangman', 'wordmix', 'quiz'],
             array_keys($config),
         );
         self::assertSame(1, $config['guest_mode']);
@@ -140,6 +140,8 @@ final class ConfigExporterTest extends TestCase
         self::assertSame(['show_solution' => true, 'words' => [], 'hint' => false], $config['wordmix']);
         self::assertSame('!', $config['command_sign']);
         self::assertSame(0, $config['can_start_games']);
+        self::assertSame('abcdef1234', $config['bot_id']);
+        self::assertSame(['ignored' => 'https://wkqb.de/api/ignored.php?b_id=abcdef1234'], $config['api']);
         self::assertSame(['show_solution' => false, 'quizzes' => []], $config['quiz']);
     }
 

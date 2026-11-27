@@ -95,6 +95,35 @@ final class BotLifecycleTest extends WebTestCase
         }
     }
 
+    public function testStartWhileTheChatAccountIsStillLoggedIn(): void
+    {
+        TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', ['eingeloggtchat', TestDatabase::BOT_ID]);
+        try {
+            $response = $this->browser->submit('js/botlogin.php?id=0', []);
+
+            $this->assertOk($response);
+            $this->assertSame('true', $response->body);
+            $this->assertSame([self::NAME], FakeKubernetes::names('Pod'));
+        } finally {
+            TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', [TestDatabase::BOT_CHAT, TestDatabase::BOT_ID]);
+        }
+    }
+
+    public function testStartWithUnknownWebkicksAnswer(): void
+    {
+        TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', ['wartungchat', TestDatabase::BOT_ID]);
+        try {
+            $response = $this->browser->submit('js/botlogin.php?id=0', []);
+
+            $this->assertOk($response);
+            $this->assertSame('false', $response->body);
+            $this->assertSame([], FakeKubernetes::objects());
+            $this->assertStringContainsString('Webkicks: unknown user status', $this->server->newErrors());
+        } finally {
+            TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', [TestDatabase::BOT_CHAT, TestDatabase::BOT_ID]);
+        }
+    }
+
     public function testStartWhileWebkicksIsDown(): void
     {
         TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', ['kaputtchat', TestDatabase::BOT_ID]);

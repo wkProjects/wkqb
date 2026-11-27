@@ -19,16 +19,23 @@ use wkprojects\wkapi\Exception\WkApiException;
  * run is stored in the database: `b_running` (set by the login/logout buttons) or `b_autostart`.
  * supervise() compares that with the pods: it restarts bots after a crash (at most MAX_CRASHES
  * within CRASH_WINDOW, then they stay off), after the cluster ended their pod, or when their pod
- * is missing, and it migrates bots still running as Deployments.
+ * is missing, and it migrates bots still running as Deployments. A bot whose chat login fails is
+ * only switched off after MAX_LOGIN_FAILURES runs within LOGIN_FAILURE_WINDOW, as Webkicks can
+ * look like it rejects the credentials while it restarts (nightly maintenance).
  */
 final class BotController
 {
     public const MAX_CRASHES = 3;
     public const CRASH_WINDOW = 86400;
+    public const MAX_LOGIN_FAILURES = 3;
+    /** The cron job runs every 5 minutes, so this covers 3 runs with some slack */
+    public const LOGIN_FAILURE_WINDOW = 1800;
 
     /** Logger of the crash entries in the bot log; they are counted for MAX_CRASHES */
     public const CRASH_LOGGER = 'Absturz';
     public const SUPERVISOR_LOGGER = 'Überwachung';
+    /** Logger of the failed chat logins of supervise(); they are counted for MAX_LOGIN_FAILURES */
+    public const LOGIN_FAILURE_LOGGER = 'Chat-Login';
 
     /** @var array<string, list<BotPod>>|null pods by bot id, fetched once per request */
     private ?array $pods = null;
@@ -90,8 +97,12 @@ final class BotController
     /**
      * Checks the chat credentials, then creates the bot's Secret and Pod.
      *
+     * The chat account may still be logged in, e.g. after a crash without logout: the bot logs in
+     * again anyway.
+     *
      * @return true|string true, or "nobot", "isloggedin" (running or still stopping),
-     *                     "wrongdata" (chat or credentials wrong), "error" (Webkicks not reachable)
+     *                     "wrongdata" (chat or credentials wrong), "error" (Webkicks not reachable
+     *                     or its answer not understood)
      */
     public function start(string $botId): true|string
     {
@@ -121,8 +132,12 @@ final class BotController
         } catch (WkApiException | \InvalidArgumentException) {
             return 'wrongdata';
         }
-        if ($status !== Constants::USER_CREDENTIALS_CORRECT) {
+        if ($status === Constants::USER_NOT_FOUND || $status === Constants::USER_CREDENTIALS_INCORRECT) {
             return 'wrongdata';
+        }
+        if ($status !== Constants::USER_CREDENTIALS_CORRECT && $status !== Constants::USER_CREDENTIALS_CORRECT_AND_LOGGED_IN) {
+            error_log("Webkicks: unknown user status {$status} for bot {$botId}");
+            return 'error';
         }
 
         // an ended pod would block the name
@@ -236,9 +251,17 @@ final class BotController
                 $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, $afterCrash ? 'Bot nach Absturz neu gestartet.' : 'Bot gestartet.');
                 $report[] = "{$botId}: gestartet";
             } elseif ($result === 'wrongdata') {
-                $this->db->query('UPDATE `bots` SET `b_running` = 0, `b_autostart` = 0 WHERE `b_id` = ?', [$botId]);
-                $this->log->write($botId, 'ERROR', self::SUPERVISOR_LOGGER, 'Chat-Login fehlgeschlagen, der Bot wird nicht mehr automatisch gestartet.');
-                $report[] = "{$botId}: Chat-Login fehlgeschlagen";
+                $this->log->write($botId, 'WARN', self::LOGIN_FAILURE_LOGGER, 'Chat-Login fehlgeschlagen.');
+                if ($this->log->countRecent($botId, self::LOGIN_FAILURE_LOGGER, self::LOGIN_FAILURE_WINDOW) >= self::MAX_LOGIN_FAILURES) {
+                    $this->db->query('UPDATE `bots` SET `b_running` = 0, `b_autostart` = 0 WHERE `b_id` = ?', [$botId]);
+                    $this->log->write($botId, 'ERROR', self::SUPERVISOR_LOGGER, sprintf(
+                        'Chat-Login %d-mal fehlgeschlagen, der Bot wird nicht mehr automatisch gestartet. Bitte prüfe die Zugangsdaten.',
+                        self::MAX_LOGIN_FAILURES,
+                    ));
+                    $report[] = "{$botId}: Chat-Login fehlgeschlagen, automatische Starts gestoppt";
+                } else {
+                    $report[] = "{$botId}: Chat-Login fehlgeschlagen, neuer Versuch beim nächsten Lauf";
+                }
             } elseif ($result === 'error') {
                 $this->log->write($botId, 'ERROR', self::SUPERVISOR_LOGGER, 'Webkicks ist nicht erreichbar, neuer Versuch beim nächsten Lauf.');
                 $report[] = "{$botId}: Webkicks nicht erreichbar";

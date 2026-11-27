@@ -201,20 +201,75 @@ final class BotSupervisionTest extends WebTestCase
         $this->assertSame([], FakeKubernetes::objects());
     }
 
-    public function testWrongChatPasswordStopsAutostart(): void
+    public function testWrongChatPasswordStopsAutostartAfterThreeRuns(): void
     {
         $this->setBot(running: true, autostart: true);
-        $encrypted = TestDatabase::encrypt('falsch');
-        TestDatabase::run('UPDATE `bots` SET `b_sodium_pw` = ?, `b_sodium_nonce` = ? WHERE `b_id` = ?', [$encrypted['password'], $encrypted['nonce'], TestDatabase::BOT_ID]);
+        $this->setBotPassword('falsch');
+        try {
+            $this->runCron();
+            $this->runCron();
+
+            $this->assertSame([], FakeKubernetes::objects());
+            $this->assertSame([1, 1], $this->flags());
+            $this->assertSame(['WARN Chat-Login: Chat-Login fehlgeschlagen.', 'WARN Chat-Login: Chat-Login fehlgeschlagen.'], $this->log());
+
+            $this->runCron();
+
+            $this->assertSame([0, 0], $this->flags());
+            $this->assertSame('ERROR Überwachung: Chat-Login 3-mal fehlgeschlagen, der Bot wird nicht mehr automatisch gestartet. Bitte prüfe die Zugangsdaten.', $this->log()[3] ?? null);
+        } finally {
+            $this->setBotPassword(FakeWebkicks::PASSWORD);
+        }
+    }
+
+    public function testOlderLoginFailuresDontCount(): void
+    {
+        $this->setBot(running: true, autostart: true);
+        foreach ([1, 2] as $i) {
+            TestDatabase::run(
+                "INSERT INTO `system_logs` (`timestamp`, `bot`, `level`, `logger`, `message`) VALUES (NOW() - INTERVAL 31 MINUTE, ?, 'WARN', 'Chat-Login', 'Chat-Login fehlgeschlagen.')",
+                [TestDatabase::BOT_ID],
+            );
+        }
+        $this->setBotPassword('falsch');
+        try {
+            $this->runCron();
+
+            $this->assertSame([1, 1], $this->flags());
+        } finally {
+            $this->setBotPassword(FakeWebkicks::PASSWORD);
+        }
+    }
+
+    /** After a crash without logout (e.g. the chat server's nightly restart) the account can still be logged in. */
+    public function testStartsBotWhoseChatAccountIsStillLoggedIn(): void
+    {
+        $this->setBot(running: true, autostart: true);
+        TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', ['eingeloggtchat', TestDatabase::BOT_ID]);
+        try {
+            $this->runCron();
+
+            $this->assertSame([self::POD], FakeKubernetes::names('Pod'));
+            $this->assertSame([1, 1], $this->flags());
+            $this->assertSame(['INFO Überwachung: Bot gestartet.'], $this->log());
+        } finally {
+            TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', [TestDatabase::BOT_CHAT, TestDatabase::BOT_ID]);
+        }
+    }
+
+    public function testUnknownWebkicksAnswerKeepsTheBotScheduled(): void
+    {
+        $this->setBot(running: true, autostart: true);
+        TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', ['wartungchat', TestDatabase::BOT_ID]);
         try {
             $this->runCron();
 
             $this->assertSame([], FakeKubernetes::objects());
-            $this->assertSame([0, 0], $this->flags());
-            $this->assertSame(['ERROR Überwachung: Chat-Login fehlgeschlagen, der Bot wird nicht mehr automatisch gestartet.'], $this->log());
+            $this->assertSame([1, 1], $this->flags());
+            $this->assertSame(['ERROR Überwachung: Webkicks ist nicht erreichbar, neuer Versuch beim nächsten Lauf.'], $this->log());
+            $this->assertStringContainsString('Webkicks: unknown user status', $this->server->newErrors());
         } finally {
-            $encrypted = TestDatabase::encrypt(FakeWebkicks::PASSWORD);
-            TestDatabase::run('UPDATE `bots` SET `b_sodium_pw` = ?, `b_sodium_nonce` = ? WHERE `b_id` = ?', [$encrypted['password'], $encrypted['nonce'], TestDatabase::BOT_ID]);
+            TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', [TestDatabase::BOT_CHAT, TestDatabase::BOT_ID]);
         }
     }
 
@@ -248,6 +303,12 @@ final class BotSupervisionTest extends WebTestCase
     private function runCron(): void
     {
         $this->runConsole('cron:supervise-bots');
+    }
+
+    private function setBotPassword(string $password): void
+    {
+        $encrypted = TestDatabase::encrypt($password);
+        TestDatabase::run('UPDATE `bots` SET `b_sodium_pw` = ?, `b_sodium_nonce` = ? WHERE `b_id` = ?', [$encrypted['password'], $encrypted['nonce'], TestDatabase::BOT_ID]);
     }
 
     private function setBot(bool $running, bool $autostart): void

@@ -10,6 +10,8 @@ namespace Wkqb\Tests\Support;
  *
  * - chats named "gibtsnicht…" don't exist (404), chats named "kaputt…" fail with 503,
  *   chats named "gesperrt…" are blocked (their page says "Chat gesperrt.")
+ * - in chats named "eingeloggt…" the account is still logged in (checkUser(): CORRECT_AND_LOGGED_IN),
+ *   chats named "wartung…" answer the status check with a page wkAPI doesn't know (USER_STATUS_UNKNOWN)
  * - every account accepts PASSWORD only; its session id is SID
  * - messages sent to /cgi-bin/chat.cgi are recorded, see messages()
  */
@@ -52,9 +54,14 @@ final class FakeWebkicks
             return [200, 'application/json', '{}'];
         }
         if (preg_match('#^/index/[^/]+/([^/]+)/start/main$#', $rest, $index) === 1) {
-            return rawurldecode($index[1]) === self::SID
-                ? [200, 'text/html', '<html><body>Fehler: Timeout. Bitte neu einloggen.</body></html>']
-                : [200, 'text/html', '<html><body><a href="pass_remind">Passwort vergessen?</a></body></html>'];
+            if (rawurldecode($index[1]) !== self::SID) {
+                return [200, 'text/html', '<html><body><a href="pass_remind">Passwort vergessen?</a></body></html>'];
+            }
+            return match (true) {
+                str_starts_with($chat, 'eingeloggt') => [200, 'text/html', '<html><head><title>Chat-Input</title></head></html>'],
+                str_starts_with($chat, 'wartung') => [200, 'text/html', '<html><body>Wartungsarbeiten</body></html>'],
+                default => [200, 'text/html', '<html><body>Fehler: Timeout. Bitte neu einloggen.</body></html>'],
+            };
         }
         if (str_starts_with($chat, 'gesperrt')) {
             return [200, 'text/html', '<html><body>Chat gesperrt.</body></html>'];

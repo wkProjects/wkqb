@@ -12,7 +12,7 @@
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach dem Spielende die richtige Lösung angezeigt.&lt;/p&gt;');">
 						<label for="wmshow">Lösungsanzeige:</label><span class="formw"><input type="checkbox" value="1" {% if form.show %}checked='checked'{% endif %} name="wmshow" id="wmshow" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, verrät der Bot nach einer Minute den ersten Buchstaben und nach 90 Sekunden auch den letzten. Eine Runde dauert 2 Minuten. Jeder angezeigte Hinweis reduziert die Gesamtpunkte!&lt;/p&gt;');">
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, verrät der Bot nach 2½ Minuten den ersten und den letzten Buchstaben und nach 4 Minuten einen weiteren. Eine Runde dauert 5 Minuten. Jeder angezeigte Hinweis reduziert die Gesamtpunkte!&lt;/p&gt;');">
 						<label for="wmhint">Hinweis:</label><span class="formw"><input type="checkbox" value="1" {% if form.hint %}checked='checked'{% endif %} name="wmhint" id="wmhint" /></span>
 					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Gib hier die Wordmix-Wörter ein. Pro Zeile ein Begriff, es sind nur die 26 Buchstaben des Alphabets erlaubt!&lt;/p&gt;&lt;p&gt;Die minimale Wortlänge ist 6 Zeichen!&lt;/p&gt;');">

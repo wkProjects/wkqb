@@ -44,9 +44,7 @@ final readonly class Auth
             return self::ERROR;
         }
 
-        if ((int) $account['u_login_failures'] > 0 || $account['u_login_locked_until'] !== null) {
-            $this->db->query('UPDATE `users` SET `u_login_failures` = 0, `u_login_locked_until` = NULL WHERE `u_id` = ?', [$id]);
-        }
+        $this->db->query('UPDATE `users` SET `u_last_login` = CURRENT_TIMESTAMP, `u_login_failures` = 0, `u_login_locked_until` = NULL WHERE `u_id` = ?', [$id]);
         if (Password::needsRehash($hash)) {
             $this->db->query('UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?', [Password::hash($password), $id]);
         }

@@ -143,6 +143,7 @@ CREATE TABLE `users` (
   `u_pass` varchar(255) NOT NULL,
   `u_mail` varchar(100) NOT NULL,
   `u_reg` timestamp NOT NULL DEFAULT current_timestamp(),
+  `u_last_login` timestamp NULL DEFAULT NULL,
   `u_reset_hash` char(64) DEFAULT NULL,
   `u_reset_expires` int(11) DEFAULT NULL,
   `u_login_failures` int(11) NOT NULL DEFAULT 0,

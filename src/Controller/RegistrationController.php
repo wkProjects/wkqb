@@ -82,7 +82,7 @@ final class RegistrationController extends Controller
         }
 
         $userId = $this->app->db->transaction(function (Database $db) use ($nick, $password, $mail, $claim): int {
-            $db->query('INSERT INTO `users` (`u_nick`, `u_pass`, `u_mail`) VALUES (?, ?, ?)', [$nick, Password::hash($password), $mail]);
+            $db->query('INSERT INTO `users` (`u_nick`, `u_pass`, `u_mail`, `u_last_login`) VALUES (?, ?, ?, CURRENT_TIMESTAMP)', [$nick, Password::hash($password), $mail]);
             $userId = $db->insertId();
             $claim->assign($db, $userId, $nick);
             return $userId;

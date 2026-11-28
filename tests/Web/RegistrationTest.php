@@ -138,6 +138,7 @@ final class RegistrationTest extends WebTestCase
         $this->assertNotNull($user);
         $this->assertSame('neuling@example.org', $user['u_mail']);
         $this->assertTrue(password_verify(self::PASSWORD, (string) $user['u_pass']));
+        $this->assertNotNull($user['u_last_login'], 'registering logs in');
         $link = TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [$user['u_id']]);
         $this->assertSame(TestDatabase::BOT_ID, $link['b_id'] ?? null);
         $this->assertSame('id', $link['type'] ?? null);

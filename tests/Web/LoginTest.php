@@ -86,6 +86,18 @@ final class LoginTest extends WebTestCase
         $this->assertSame(0, $this->failures());
     }
 
+    public function testLoginIsRecorded(): void
+    {
+        TestDatabase::run('UPDATE `users` SET `u_last_login` = NULL WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]);
+
+        $this->browser->login(TestDatabase::OUTSIDER, 'falsch');
+        $this->assertNull($this->lastLogin(), 'a failed attempt is no login');
+
+        $this->loginAs(TestDatabase::OUTSIDER);
+        $this->assertNotNull($this->lastLogin());
+        $this->assertLessThan(60, abs((int) TestDatabase::value('SELECT TIMESTAMPDIFF(SECOND, `u_last_login`, CURRENT_TIMESTAMP) FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID])));
+    }
+
     public function testDeletedAccountIsLoggedOut(): void
     {
         $this->loginAs(TestDatabase::OUTSIDER);
@@ -119,6 +131,11 @@ final class LoginTest extends WebTestCase
 
         $this->assertSame(403, $response->status);
         $this->assertSame("Erster Spruch\nZweiter Spruch", TestDatabase::row('SELECT `b_quotes` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID])['b_quotes'] ?? null);
+    }
+
+    private function lastLogin(): mixed
+    {
+        return TestDatabase::value('SELECT `u_last_login` FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]);
     }
 
     private function failures(): mixed

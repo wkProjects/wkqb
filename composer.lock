@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "efaf53d75dfadd514467fc5e7b94df30",
+    "content-hash": "e206da0034f4408f6637f33c5f192105",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -2335,7 +2335,7 @@
         },
         {
             "name": "wkprojects/wkapi",
-            "version": "v4.x-dev",
+            "version": "v4.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wkProjects/wkAPI.git",
@@ -2371,10 +2371,10 @@
             "description": "Provides methods for interaction with the API of Webkicks chats",
             "support": {
                 "issues": "https://github.com/wkProjects/wkAPI/issues",
-                "source": "https://github.com/wkProjects/wkAPI/tree/v4"
+                "source": "https://github.com/wkProjects/wkAPI/tree/v4.0.0"
             },
             "time": "2026-11-25T19:06:32+00:00",
-            "published-time": "2026-11-25T19:06:40+00:00"
+            "published-time": "2026-11-28T18:58:31+00:00"
         }
     ],
     "packages-dev": [
@@ -4339,9 +4339,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "wkprojects/wkapi": 20
-    },
+    "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {

@@ -16,7 +16,9 @@ final class HangmanImage
 
     public static function response(string $mode, string $color, int $count): Response
     {
-        $file = dirname(__DIR__) . "/web/hangman/{$mode}/hm{$count}.gif";
+        // the document root is web/ only in the repo, the image has it at /var/www/html (see View::asset)
+        $root = ($_SERVER['DOCUMENT_ROOT'] ?? '') !== '' ? rtrim((string) $_SERVER['DOCUMENT_ROOT'], '/') : dirname(__DIR__) . '/web';
+        $file = "{$root}/hangman/{$mode}/hm{$count}.gif";
         if (!in_array($mode, self::MODES, true) || preg_match('/^[0-9a-f]{6}$/', $color) !== 1 || !is_file($file)) {
             return new Response('', 404);
         }

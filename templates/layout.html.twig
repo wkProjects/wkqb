@@ -24,8 +24,10 @@
 {% if layout.bots %}
 						<li class="spacer"></li>
 {% endif %}
+{#- the chat in the tooltip tells apart bots with the same name; web/js/functions.js resets the title to data-chat after login/logout -#}
 {% for bot in layout.bots %}
-						<li><a id="bot{{ bot.index }}" class="bot-{{ bot.running is null ? 'unknown' : (bot.running ? 'running' : 'stopped') }}" href="/admin/config/{{ bot.index }}"{% if bot.running is null %} title="Status gerade unbekannt"{% endif %}>{{ bot.name }}</a></li>
+{% set chat = 'server' ~ bot.server ~ ' / ' ~ bot.cid %}
+						<li><a id="bot{{ bot.index }}" class="bot-{{ bot.running is null ? 'unknown' : (bot.running ? 'running' : 'stopped') }}" href="/admin/config/{{ bot.index }}" title="{{ chat }}{% if bot.running is null %} – Status gerade unbekannt{% endif %}" data-chat="{{ chat }}">{{ bot.name }}</a></li>
 {% endfor %}
 {% else %}
 						<li><a href="/start">Start</a></li>

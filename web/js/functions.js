@@ -85,7 +85,7 @@ function botAction(url, id, answers){
 			var name = document.getElementById("bot" + id);
 			if (name) {
 				name.className = "bot-" + answer[1];
-				name.removeAttribute("title");
+				name.title = name.dataset.chat;
 			}
 		}
 		status.innerHTML = answer[0];

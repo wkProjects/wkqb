@@ -49,8 +49,8 @@ final class BotLifecycleTest extends WebTestCase
         $this->assertSame(1, $this->running());
 
         $this->assertSame('Bot gestartet.', $this->lastLogMessage());
-        // the header shows the bot as running (green)
-        $this->assertStringContainsString('id="bot0" class="bot-running"', $this->browser->get('admin/config/0')->body);
+        // the header shows the bot as running (green), its chat as tooltip
+        $this->assertStringContainsString('id="bot0" class="bot-running" href="/admin/config/0" title="server1 / testchat" data-chat="server1 / testchat"', $this->browser->get('admin/config/0')->body);
     }
 
     public function testStartWhenAlreadyRunning(): void

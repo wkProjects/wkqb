@@ -8,7 +8,7 @@ use Wkqb\Http\Response;
 use Wkqb\Text;
 
 /**
- * /admin/hangman/{id}: words, solution display and output style (text or images) of the hangman game.
+ * /admin/hangman/{id}: words, solution display and output style (text, chat smileys or images) of the hangman game.
  *
  * @phpstan-import-type Bot from Controller
  */
@@ -46,7 +46,9 @@ final class HangmanController extends Controller
         $words = Text::uniqueCaseInsensitive($words);
 
         $imageSet = self::post('imgSet');
-        if (!in_array($imageSet, ['handgemalt', 'gerade', 'strichliste'], true)) {
+        if ($imageSet === 'smilies') {
+            $output = 'smilies';
+        } elseif (!in_array($imageSet, ['handgemalt', 'gerade', 'strichliste'], true)) {
             $output = 'text';
         } else {
             $color = preg_match('/^#?([0-9a-f]{6})$/i', self::post('imgColor'), $m) === 1 ? strtolower($m[1]) : 'ff6600';
@@ -69,8 +71,8 @@ final class HangmanController extends Controller
     {
         $row = $this->app->db->one('SELECT `b_hmwords`, `b_hmshow`, `b_hmout` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $output = (string) ($row['b_hmout'] ?? 'text');
-        if ($output === 'text') {
-            $imageSet = 'text';
+        if ($output === 'text' || $output === 'smilies') {
+            $imageSet = $output;
             $color = 'ff6600';
         } else {
             $parts = explode(':', $output);

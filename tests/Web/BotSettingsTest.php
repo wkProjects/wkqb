@@ -189,6 +189,15 @@ final class BotSettingsTest extends WebTestCase
         $this->assertStringContainsString("<option value=\"handgemalt\" selected='selected'>", $response->body);
     }
 
+    public function testHangmanSmileys(): void
+    {
+        $response = $this->browser->submit('admin/hangman/0', ['hmwords' => 'Apfel', 'imgSet' => 'smilies', 'imgColor' => '']);
+
+        $this->assertOk($response);
+        $this->assertSame('smilies', $this->bot()['b_hmout']);
+        $this->assertStringContainsString("<option value=\"smilies\" selected='selected'>", $response->body);
+    }
+
     public function testWordmix(): void
     {
         $response = $this->browser->submit('admin/wordmix/0', [

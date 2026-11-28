@@ -8,7 +8,7 @@ use Wkqb\Http\Response;
 use Wkqb\Text;
 
 /**
- * /admin/hangman/{id}: words, solution display and output style (text, chat smileys or images) of the hangman game.
+ * /admin/hangman/{id}: words, solution display and output style (text, chat smilies or images) of the hangman game.
  *
  * @phpstan-import-type Bot from Controller
  */

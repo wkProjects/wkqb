@@ -111,7 +111,7 @@ final class ConfigExporterTest extends TestCase
         self::assertNull(self::export(['b_hmout' => 'text'])->config['hangman']['picture']);
         self::assertNull(self::export(['b_hmout' => 'kaputt:ff6600'])->config['hangman']['picture']);
         self::assertNull(self::export(['b_hmout' => 'gerade:"><script>'])->config['hangman']['picture']);
-        // without the site URL there are no image URLs, smileys still work
+        // without the site URL there are no image URLs, smilies still work
         self::assertNull(self::export(['b_hmout' => 'gerade:ff6600'], siteUrl: null)->config['hangman']['picture']);
         self::assertSame(':hangman{n}', self::export(['b_hmout' => 'smilies'], siteUrl: null)->config['hangman']['picture']);
     }

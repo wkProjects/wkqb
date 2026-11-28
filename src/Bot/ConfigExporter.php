@@ -23,8 +23,8 @@ final class ConfigExporter
 
     /** Hangman pictures (see Wkqb\HangmanImage) */
     private const HANGMAN_IMAGE_SETS = ['gerade', 'handgemalt', 'strichliste'];
-    /** Hangman as chat smileys :hangman0 to :hangman10, which chat admins can define for their own pictures */
-    private const HANGMAN_SMILEYS = 'smilies';
+    /** Hangman as chat smilies :hangman0 to :hangman10, which chat admins can define for their own pictures */
+    private const HANGMAN_SMILIES = 'smilies';
 
     /** @var list<string> */
     private array $warnings = [];
@@ -324,11 +324,11 @@ final class ConfigExporter
     /**
      * What the bot shows with the Hangman state, "{n}" being the number of used tries (0-10); null for text.
      * b_hmout is "text", "smilies" or "<set>:<colour>", e.g. "gerade:ff6600" (see HangmanController).
-     * Images only show if the bot is a chat admin; smileys work for every bot.
+     * Images only show if the bot is a chat admin; smilies work for every bot.
      */
     private function hangmanPicture(string $output): ?string
     {
-        if ($output === self::HANGMAN_SMILEYS) {
+        if ($output === self::HANGMAN_SMILIES) {
             return ':hangman{n}';
         }
         [$set, $color] = explode(':', $output, 2) + [1 => ''];

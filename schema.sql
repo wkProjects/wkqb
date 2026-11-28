@@ -76,6 +76,16 @@ CREATE TABLE `bots` (
   KEY `b_name` (`b_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `captcha_used`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `captcha_used` (
+  `signature` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `expires` int(11) NOT NULL,
+  PRIMARY KEY (`signature`),
+  KEY `expires` (`expires`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `points`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -132,13 +142,13 @@ CREATE TABLE `users` (
   `u_nick` varchar(20) NOT NULL,
   `u_pass` varchar(255) NOT NULL,
   `u_mail` varchar(100) NOT NULL,
-  `u_active` tinyint(1) NOT NULL DEFAULT 1,
   `u_reg` timestamp NOT NULL DEFAULT current_timestamp(),
   `u_reset_hash` char(64) DEFAULT NULL,
   `u_reset_expires` int(11) DEFAULT NULL,
   `u_login_failures` int(11) NOT NULL DEFAULT 0,
   `u_login_locked_until` int(11) DEFAULT NULL,
   PRIMARY KEY (`u_id`),
+  UNIQUE KEY `u_nick` (`u_nick`),
   KEY `idx_reset_hash` (`u_reset_hash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

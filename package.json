@@ -1,0 +1,14 @@
+{
+  "name": "wkqb-web",
+  "private": true,
+  "description": "Front-end packages served by wkqb-web (copied into web/, no bundler)",
+  "scripts": {
+    "build": "rm -rf web/js/altcha/vendor && mkdir -p web/js/altcha/vendor && cp node_modules/altcha/dist/external/altcha.min.js node_modules/altcha/dist/external/altcha.css node_modules/altcha/dist/workers/pbkdf2.js node_modules/altcha/dist/i18n/de.js node_modules/altcha/LICENSE.txt web/js/altcha/vendor/"
+  },
+  "dependencies": {
+    "altcha": "3.7.0"
+  }
+}
+
+
+cp node_modules/altcha/dist/external/altcha.min.js node_modules/altcha/dist/external/altcha.css node_modules/altcha/dist/workers/pbkdf2.js node_modules/altcha/dist/i18n/de.js node_modules/altcha/LICENSE.txt web/js/altcha/vendor/"

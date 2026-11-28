@@ -6,7 +6,6 @@
 		<h3>Daten ändern</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
-			<p>Der Punkt "PM bei Update" hat nur einen Effekt, wenn ihr Bot-Hauptadmin eines Bots seid. Ist der Haken gesetzt, bekommt ihr eine PM, wenn der Bot sich aufgrund eines Updates neu startet.</p>
 			<div class="formwrapper">
 				<form method="post" action="/changedata">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />

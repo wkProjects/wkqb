@@ -51,7 +51,6 @@ final class PublicPagesTest extends WebTestCase
 
     public function testRegisterPageRenders(): void
     {
-        // registration is intentionally disabled (see RegistrationController), the page itself still renders
         $this->assertOk($this->browser->get('/register'));
     }
 

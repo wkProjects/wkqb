@@ -13,6 +13,8 @@ final class WebServer
 {
     /** base64 of 32 bytes, only for the tests */
     public const SODIUM_KEY = 'dGVzdC1rZXktdGVzdC1rZXktdGVzdC1rZXktMzJieXQ=';
+    /** Signs the captcha's challenges (Wkqb\Captcha); tests sign their own with it, see RegistrationTest */
+    public const ALTCHA_HMAC_KEY = 'test-altcha-key';
 
     private static ?self $instance = null;
 
@@ -50,6 +52,7 @@ final class WebServer
             'MAILER_DSN' => 'null://null',
             'COOLIFY_URL' => rtrim($this->url, '/'),
             'SODIUM_KEY' => self::SODIUM_KEY,
+            'ALTCHA_HMAC_KEY' => self::ALTCHA_HMAC_KEY,
             'KUBE_API_ENDPOINT' => $this->url . '__k8s',
             'KUBE_API_TOKEN' => FakeKubernetes::TOKEN,
             'KUBE_CA_CERT' => '',

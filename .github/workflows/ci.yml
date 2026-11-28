@@ -52,8 +52,18 @@ jobs:
           extensions: pdo_mysql, sodium, mbstring, curl
           coverage: none
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Same as the assets stage of the Dockerfile
+          node-version: '24'
+
       - name: Install dependencies
-        run: composer install --no-interaction --no-progress
+        run: |
+          composer install --no-interaction --no-progress
+          npm ci --ignore-scripts --no-fund --no-audit
+
+      - name: Build front-end files
+        run: npm run build
 
       - name: Lint
         run: composer lint

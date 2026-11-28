@@ -3,3 +3,5 @@ log/
 vendor/
 k8s-ca.crt
 .phpunit.cache/
+/node_modules/
+/web/js/altcha/vendor/

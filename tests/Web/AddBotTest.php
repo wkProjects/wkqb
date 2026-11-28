@@ -149,7 +149,7 @@ final class AddBotTest extends WebTestCase
         $this->assertStringContainsString('Der Chat konnte nicht gefunden werden', $response->body);
         $this->assertNull(TestDatabase::row('SELECT * FROM `bots` WHERE `b_name` = ?', ['NeuBot']));
         $this->assertSame(0, $this->countUserBots());
-        $this->assertSame([], FakeWebkicks::messages());
+        $this->assertSame([], FakeWebkicks::requests());
     }
 
     /** @return iterable<string, array{string}> */

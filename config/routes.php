@@ -52,7 +52,6 @@ return static function (Router $router): void {
         ->get('/hilfe/punkte', [HelpController::class, 'points'])
         ->get('/hilfe/einrichten', [HelpController::class, 'setup'])
         ->get('/hilfe', [HelpController::class, 'index'])
-        ->get('/activate/{code}', [RegistrationController::class, 'activate'])
         ->get('/login', [AuthController::class, 'form'])
         ->post('/login', [AuthController::class, 'login'])
         // Logout is a form (POST), so links and images on other sites can't log anyone out; old links just go to the start page
@@ -63,6 +62,8 @@ return static function (Router $router): void {
         ->get('/passwort/{token}', [PasswordController::class, 'resetForm'])
         ->post('/passwort/{token}', [PasswordController::class, 'reset'])
         ->redirect('/lostpw', '/passwort')
+        // the captcha widget's challenge (Captcha); before /register, as routes also match longer paths
+        ->get('/register/challenge', [RegistrationController::class, 'challenge'])
         ->get('/register', [RegistrationController::class, 'form'])
         ->post('/register', [RegistrationController::class, 'register'])
         ->redirect('/changelog', 'https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805', 302)

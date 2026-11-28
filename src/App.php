@@ -29,6 +29,7 @@ final class App
         public readonly BotSecrets $secrets,
         public readonly ChatFactory $chats,
         public readonly Mail $mail,
+        public readonly Captcha $captcha,
         /** Public address without trailing slash (Url::site()), '' if not configured */
         public readonly string $siteUrl,
     ) {
@@ -58,7 +59,7 @@ final class App
             $secrets->decrypt(...),
             $siteUrl,
         );
-        return new self($db, $bots, $log, $secrets, $chats, Mail::fromEnv($env, new Address('system@wkqb.de', 'wkQB')), $siteUrl);
+        return new self($db, $bots, $log, $secrets, $chats, Mail::fromEnv($env, new Address('system@wkqb.de', 'wkQB')), Captcha::fromEnv($db, $env), $siteUrl);
     }
 
     /**

@@ -1,4 +1,11 @@
 {% extends 'layout.html.twig' %}
+{% block meta %}
+		{#- Captcha (Wkqb\Captcha), see web/js/altcha/README.md; module scripts run in this order -#}
+		<link href="{{ asset('js/altcha/vendor/altcha.css') }}" type="text/css" rel="stylesheet" />
+		<script type="module" src="{{ asset('js/altcha/vendor/de.js') }}"></script>
+		<script type="module" src="{{ asset('js/altcha/setup.js') }}"></script>
+		<script type="module" src="{{ asset('js/altcha/vendor/altcha.min.js') }}"></script>
+{% endblock %}
 {% block content %}
 <div id="content-container">
 {% include 'auth/_sidebar.html.twig' %}
@@ -9,17 +16,40 @@
 			<div class="formwrapper">
 				<form method="post" action="/register">
 					<div class="row">
-						<label for="username">Name:</label><span class="formw"><input type="text" size="25" maxlength="20" name="username" id="username" /></span>
+						<label for="username">Name:</label><span class="formw"><input type="text" size="25" maxlength="{{ maxNick }}" name="username" id="username" value="{{ form.username }}" /></span>
 					</div>
 					<div class="row">
-						<label for="userpass">Passwort:</label><span class="formw"><input type="password" size="25" name="userpass" id="userpass"/></span>
+						<label for="userpass">Passwort:</label><span class="formw"><input type="password" size="25" minlength="{{ minPassword }}" name="userpass" id="userpass" autocomplete="new-password" /></span>
 					</div>
 					<div class="row">
-						<label for="usermail">eMail-Addresse (optional):</label><span class="formw"><input type="text" size="25" name="usermail" id="usermail" /></span>
+						<label for="userpass2">Passwort wiederholen:</label><span class="formw"><input type="password" size="25" minlength="{{ minPassword }}" name="userpass2" id="userpass2" autocomplete="new-password" /></span>
+					</div>
+					<div class="row">
+						<label for="usermail">eMail-Adresse (optional):</label><span class="formw"><input type="email" size="25" maxlength="{{ maxMail }}" name="usermail" id="usermail" value="{{ form.usermail }}" /></span>
+					</div>
+					<div class="row"><strong>Solltest du keine E-Mail-Adresse angeben, kannst du dein Passwort nicht zur&uuml;cksetzen, falls du es vergisst!</strong></div>
+
+					<hr />
+					<p><strong>Dein Bot:</strong> Zu jedem Account geh&ouml;rt ein Bot. Hast du die ID eines Bots, den schon jemand anderes eingerichtet hat, gib sie hier ein:</p>
+					<div class="row">
+						<label for="botid">Bot-ID:</label><span class="formw"><input type="text" size="25" name="botid" id="botid" value="{{ form.botid }}" /></span>
+					</div>
+					<p>Ansonsten brauchst du die Zugangsdaten des Bots: Er muss im Chat schon als User registriert sein (siehe <a href="/hilfe/einrichten">Hilfe</a>).</p>
+					<div class="row">
+						<label for="chatserver">Chat-URL:</label><span class="formw"><select id="chatserver" name="chatserver">{% for server in ['1', '2', '3', '4'] %}<option value="{{ server }}"{% if form.chatserver == server %} selected="selected"{% endif %}>server{{ server }}</option>{% endfor %}</select>.webkicks.de/<input class="sformfield" type="text" name="chatname" id="chatname" value="{{ form.chatname }}" /></span>
+					</div>
+					<div class="row">
+						<label for="botname">Bot-Name:</label><span class="formw"><input type="text" size="25" maxlength="20" name="botname" id="botname" value="{{ form.botname }}" /></span>
+					</div>
+					<div class="row">
+						<label for="passwort">Passwort des Bots:</label><span class="formw"><input type="password" size="25" name="passwort" id="passwort" autocomplete="off" /></span>
 					</div>
 
-					<div class="row"><strong>Solltest du keine E-Mail-Adresse angeben kannst du dein Passwort nicht zur&uuml;cksetzen, falls du es vergisst!</strong></div>
-					<p><input type="checkbox" name="tos" id="tos" value="1" /><label for="tos">Ich habe die <a href="/nutzungsbedingungen">Nutzungsbedingungen</a> und die <a href="/datenschutz">Erl&auml;uterungen zum Datenschutz</a> gelesen und akzeptiere diese.</label></p>
+					<p><input type="checkbox" name="tos" id="tos" value="1"{% if form.tos == '1' %} checked="checked"{% endif %} /><label for="tos">Ich habe die <a href="/nutzungsbedingungen">Nutzungsbedingungen</a> und die <a href="/datenschutz">Erl&auml;uterungen zum Datenschutz</a> gelesen und akzeptiere diese.</label></p>
+					<div class="row">
+						<span class="label">&nbsp;</span><span class="formw"><altcha-widget challenge="/register/challenge" language="de" name="altcha"></altcha-widget></span>
+					</div>
+					<noscript><p><strong>Für die Registrierung muss JavaScript aktiviert sein.</strong></p></noscript>
 					<div class="row">
 						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Jetzt registrieren"/></span>
 					</div>

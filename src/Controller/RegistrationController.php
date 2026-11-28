@@ -4,67 +4,111 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Wkqb\Bot\BotClaim;
+use Wkqb\Database;
 use Wkqb\Http\Response;
 use Wkqb\Mail;
+use Wkqb\Password;
+use Wkqb\Session;
 
 /**
- * Registration (disabled on purpose, see register()) and the activation link.
+ * /register: a new account always comes with a bot (by its id or the credentials of its chat account, see
+ * BotClaim), so sign-up bots without a Webkicks account get nowhere. Before anything else the captcha
+ * (Captcha) must be solved, and Webkicks is only asked once everything else is fine, so bots can't make
+ * us send requests to Webkicks in bulk. Errors show the form again with the entered values (422, passwords are not repeated).
+ * Afterwards the new account is logged in and lands on /admin/start.
  */
 final class RegistrationController extends Controller
 {
+    /** Maximum length of a nickname, as in the database (u_nick) */
+    public const MAX_NICK = 20;
+
+    /** The form fields shown again after an error (not the passwords) */
+    private const FIELDS = ['username', 'usermail', 'botid', 'chatserver', 'chatname', 'botname', 'tos'];
+
     public function form(): Response
     {
-        return $this->registerPage([]);
+        return $this->alreadyLoggedIn() ?? $this->registerPage([]);
     }
 
-    /**
-     * Registration is switched off: a valid form ends in the database error message and nothing is stored.
-     * (To enable it again: INSERT INTO `users` (`u_nick`, `u_pass`, `u_mail`) VALUES (trim(username), Password::hash(userpass), usermail).)
-     */
+    /** A new challenge for the captcha widget of the form */
+    public function challenge(): Response
+    {
+        return new Response($this->app->captcha->challenge(), 200, ['Content-Type' => 'application/json; charset=utf-8', 'Cache-Control' => 'no-store']);
+    }
+
     public function register(): Response
     {
-        if ($_POST === []) {
-            return $this->registerPage([]);
+        if ($response = $this->alreadyLoggedIn()) {
+            return $response;
         }
-        $username = self::post('username');
-        $mail = self::post('usermail');
-        $notes = [];
-        if (empty($username) || empty(self::post('userpass'))) {
-            $notes[] = ['type' => 'error', 'text' => 'Es wurden nicht alle Felder ausgefüllt.'];
+        // First of all, and used up even if the form has errors: one solution, one attempt
+        if (!$this->app->captcha->verify(self::post('altcha'))) {
+            return $this->registerPage(['Die Prüfung, ob du ein Mensch bist, ist fehlgeschlagen oder abgelaufen. Bitte versuche es noch einmal.'], 422);
+        }
+        $nick = trim(self::post('username'));
+        $password = self::post('userpass');
+        $mail = trim(self::post('usermail'));
+        $bot = [self::post('botid'), self::post('chatserver'), self::post('chatname'), self::post('botname'), self::post('passwort')];
+
+        $errors = [];
+        if ($nick === '') {
+            $errors[] = 'Bitte gib einen Namen ein.';
+        } elseif (mb_strlen($nick) > self::MAX_NICK) {
+            $errors[] = 'Der Name darf höchstens ' . self::MAX_NICK . ' Zeichen lang sein.';
+        } elseif ($this->app->db->exists('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$nick])) {
+            $errors[] = 'Dieser Name ist leider schon vergeben.';
+        }
+        $errors[] = Password::problem($password, self::post('userpass2'));
+        $errors[] = Mail::problem($mail);
+        if ($mail !== '' && $this->app->db->exists('SELECT `u_id` FROM `users` WHERE `u_mail` = ?', [$mail])) {
+            $errors[] = 'Diese E-Mail-Adresse wird bereits benutzt.';
         }
         if (self::post('tos') !== '1') {
-            $notes[] = ['type' => 'error', 'text' => 'Das Einverständnis mit unseren Nutzungsbedingen und den Erläuterungen zum Datenschutz ist erforderlich.'];
+            $errors[] = 'Das Einverständnis mit unseren Nutzungsbedingungen und den Erläuterungen zum Datenschutz ist erforderlich.';
         }
-        $mailProblem = Mail::problem($mail);
-        if ($mailProblem !== null) {
-            $notes[] = ['type' => 'error', 'text' => $mailProblem];
+        if (!BotClaim::attempted($bot[0], $bot[2], $bot[3], $bot[4])) {
+            $errors[] = 'Gib bitte die ID deines Bots oder seine Zugangsdaten an.';
         }
-        if ($this->app->db->exists('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$username])) {
-            $notes[] = ['type' => 'error', 'text' => 'Dieser Username ist leider schon vergeben.'];
+        $errors = array_values(array_filter($errors, static fn (?string $e): bool => $e !== null));
+        if ($errors !== []) {
+            return $this->registerPage($errors, 422);
         }
-        if ($this->app->db->exists("SELECT `u_id` FROM `users` WHERE `u_mail` != '' AND `u_mail` = ?", [$mail])) {
-            $notes[] = ['type' => 'error', 'text' => 'Diese eMail-Adresse wird bereits benutzt.'];
+
+        // Only now, so invalid forms never reach Webkicks
+        $claim = BotClaim::check($this->app, ...$bot);
+        if (is_string($claim)) {
+            return $this->registerPage([$claim], 422);
         }
-        if ($notes === []) {
-            $notes[] = ['type' => 'error', 'text' => 'Ein Datenbank-Fehler ist aufgetreten, bitte wende dich an den Support!'];
-        }
-        return $this->registerPage($notes);
+
+        $userId = $this->app->db->transaction(function (Database $db) use ($nick, $password, $mail, $claim): int {
+            $db->query('INSERT INTO `users` (`u_nick`, `u_pass`, `u_mail`) VALUES (?, ?, ?)', [$nick, Password::hash($password), $mail]);
+            $userId = $db->insertId();
+            $claim->assign($db, $userId, $nick);
+            return $userId;
+        });
+        Session::login($userId);
+        return Response::redirect('/admin/start', 303);
     }
 
-    public function activate(string $code): Response
+    private function alreadyLoggedIn(): ?Response
     {
-        if (!$this->app->db->exists("SELECT `u_id` FROM `users` WHERE MD5(CONCAT_WS('%', `u_nick`, `u_mail`)) = ?", [$code])) {
-            $note = ['type' => 'error', 'text' => 'Der Code ist ungültig.'];
-        } else {
-            $this->app->db->query("UPDATE `users` SET `u_active` = 1 WHERE (MD5(CONCAT_WS('%', `u_nick`, `u_mail`)) = ?)", [$code]);
-            $note = ['type' => 'success', 'text' => 'Deine Freischaltung war erfolgreich!'];
-        }
-        return $this->page('auth/activate.html.twig', ['notes' => [$note]]);
+        return $this->app->user() === null ? null : Response::redirect('/admin/start');
     }
 
-    /** @param list<array{type: string, text: string}> $notes */
-    private function registerPage(array $notes): Response
+    /** @param list<string> $errors */
+    private function registerPage(array $errors, int $status = 200): Response
     {
-        return $this->page('auth/register.html.twig', ['notes' => $notes]);
+        $form = [];
+        foreach (self::FIELDS as $field) {
+            $form[$field] = trim(self::post($field));
+        }
+        return $this->page('auth/register.html.twig', [
+            'notes' => array_map(static fn (string $text): array => ['type' => 'error', 'text' => $text], $errors),
+            'form' => $form,
+            'maxNick' => self::MAX_NICK,
+            'maxMail' => Mail::MAX_LENGTH,
+            'minPassword' => Password::MIN_LENGTH,
+        ], $status);
     }
 }

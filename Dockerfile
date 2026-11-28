@@ -10,6 +10,13 @@ RUN composer install --no-dev --no-autoloader --no-scripts --ignore-platform-req
 COPY src ./src
 RUN composer dump-autoload --no-dev --optimize
 
+# Front-end packages (package.json): only copied into web/, no bundler. --ignore-scripts: packages run nothing
+FROM node:24-alpine AS assets
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-fund --no-audit && npm run build
+
 FROM ghcr.io/wkprojects/docker-php-runtime:main
 
 # Everything except web/ stays outside the document root (/var/www/html)
@@ -20,5 +27,6 @@ COPY config /var/www/config
 COPY bin /var/www/bin
 COPY templates /var/www/templates
 COPY web /var/www/html
+COPY --from=assets /app/web/js/altcha/vendor /var/www/html/js/altcha/vendor
 
 RUN chown -R www-data: /var/www

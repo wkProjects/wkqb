@@ -13,7 +13,7 @@ namespace Wkqb\Tests\Support;
  * - in chats named "eingeloggt…" the account is still logged in (checkUser(): CORRECT_AND_LOGGED_IN),
  *   chats named "wartung…" answer the status check with a page wkAPI doesn't know (USER_STATUS_UNKNOWN)
  * - every account accepts PASSWORD only; its session id is SID
- * - messages sent to /cgi-bin/chat.cgi are recorded, see messages()
+ * - messages sent to /cgi-bin/chat.cgi are recorded, see messages(); every request is, see requests()
  */
 final class FakeWebkicks
 {
@@ -26,6 +26,7 @@ final class FakeWebkicks
      */
     public static function handle(string $method, string $path, array $post): array
     {
+        self::append('requests', "{$method} {$path}");
         if ($path === '/cgi-bin/chat.cgi') {
             if (($post['pass'] ?? '') !== self::SID) {
                 return [200, 'text/html', 'Fehler: Timeout. Bitte neu einloggen.'];
@@ -72,12 +73,8 @@ final class FakeWebkicks
     /** @return list<array<string, string>> the messages sent to the chats, oldest first */
     public static function messages(): array
     {
-        $file = self::file();
-        if (!is_file($file)) {
-            return [];
-        }
         $messages = [];
-        foreach ((array) json_decode((string) file_get_contents($file), true) as $message) {
+        foreach (self::load('messages') as $message) {
             if (is_array($message)) {
                 $messages[] = array_map(static fn (mixed $value): string => is_scalar($value) ? (string) $value : '', $message);
             }
@@ -85,21 +82,41 @@ final class FakeWebkicks
         return $messages;
     }
 
+    /** @return list<string> every request to the fake servers ("POST /chat/api"), oldest first */
+    public static function requests(): array
+    {
+        return array_values(array_filter(self::load('requests'), is_string(...)));
+    }
+
     public static function reset(): void
     {
-        @unlink(self::file());
+        @unlink(self::file('messages'));
+        @unlink(self::file('requests'));
     }
 
     /** @param array<string, string> $post */
     private static function record(array $post): void
     {
-        $messages = self::messages();
-        $messages[] = $post;
-        file_put_contents(self::file(), json_encode($messages), LOCK_EX);
+        self::append('messages', $post);
     }
 
-    private static function file(): string
+    private static function append(string $log, mixed $entry): void
     {
-        return (getenv('FAKE_STATE_DIR') ?: sys_get_temp_dir()) . '/webkicks-messages.json';
+        $entries = self::load($log);
+        $entries[] = $entry;
+        file_put_contents(self::file($log), json_encode($entries), LOCK_EX);
+    }
+
+    /** @return list<mixed> */
+    private static function load(string $log): array
+    {
+        $file = self::file($log);
+        $entries = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+        return is_array($entries) ? array_values($entries) : [];
+    }
+
+    private static function file(string $log): string
+    {
+        return (getenv('FAKE_STATE_DIR') ?: sys_get_temp_dir()) . "/webkicks-{$log}.json";
     }
 }

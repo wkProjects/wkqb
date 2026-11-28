@@ -10,7 +10,7 @@ use Wkqb\Mail;
 use Wkqb\Password;
 
 /**
- * The account of the logged-in user: /changedata (name, password, e-mail, PM on update) and /delete.
+ * The account of the logged-in user: /changedata (name, password, e-mail) and /delete.
  */
 final class AccountController extends Controller
 {

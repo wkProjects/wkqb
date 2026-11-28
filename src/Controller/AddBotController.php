@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use wkprojects\wkapi\Exception\ApiException;
-use wkprojects\wkapi\Exception\ChatNotFoundException;
+use Wkqb\Bot\BotClaim;
+use Wkqb\Database;
 use Wkqb\Http\Response;
-use Wkqb\Webkicks\ChatFactory;
 
 /**
  * /admin/addbot: adds a bot to the account, either by its id or with the credentials of its chat account
- * (which are checked at Webkicks; an unknown bot is created, a known one is only assigned).
+ * (see BotClaim: checked at Webkicks; an unknown bot is created, a known one is only assigned).
  */
 final class AddBotController extends Controller
 {
@@ -22,79 +21,15 @@ final class AddBotController extends Controller
 
     public function save(): Response
     {
-        $botId = trim(self::post('botid'));
-        if ($botId !== '') {
-            return $this->addById($botId);
+        $claim = BotClaim::check($this->app, self::post('botid'), self::post('chatserver'), self::post('chatname'), self::post('botname'), self::post('passwort'));
+        if (is_string($claim)) {
+            return $this->error($claim);
         }
-
-        $server = trim(self::post('chatserver'));
-        $cid = strtolower(str_replace('/', '', trim(self::post('chatname'))));
-        $botName = trim(self::post('botname'));
-        $password = self::post('passwort');
-        if ($server === '' || $cid === '' || $password === '' || $botName === '') {
-            return $this->error('Es wurden nicht alle Felder ausgefüllt!');
-        }
-        if (!ChatFactory::isValidServer($server) || preg_match('/^[a-z0-9_.-]{1,20}$/', $cid) !== 1 || mb_strlen($botName) > 20) {
-            return $this->error('Der Chat konnte nicht gefunden werden! Bitte prüfe Server und Chatname.');
-        }
-        try {
-            $sid = $this->app->chats->chat($server, $cid, $botName, $password)->getApiSid();
-        } catch (ChatNotFoundException) {
-            return $this->error('Der Chat konnte nicht gefunden werden!');
-        } catch (ApiException $e) {
-            ChatFactory::logFailure($e);
-            return $this->error('Webkicks ist gerade nicht erreichbar. Bitte versuche es später noch einmal.');
-        }
-        if ($sid === null) {
-            return $this->error('Diese Bot-Daten stimmen nicht! Der Bot muss bereits im Chat registriert sein.');
-        }
-
         $db = $this->app->db;
-        $userId = $this->userId();
-        $known = $db->one('SELECT `b_id`, `b_name` FROM `bots` WHERE `b_name` = ? AND `b_server` = ? AND `b_cid` = ?', [$botName, $server, $cid]);
-        if ($known !== null) {
-            return $this->assign($known, 'data');
-        }
-        $newId = $this->app->bots->newId();
-        $encryptedPassword = $this->app->secrets->encrypt($password);
-        $encryptedSid = $this->app->secrets->encrypt($sid);
-        $nick = $this->userNick();
-        $db->transaction(function ($db) use ($newId, $server, $cid, $botName, $encryptedPassword, $encryptedSid, $userId, $nick) {
-            $db->query(
-                'INSERT INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_sid`, `b_sid_nonce`, `b_master`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                [$newId, $server, $cid, $botName, $encryptedPassword['password'], $encryptedPassword['nonce'], $encryptedSid['password'], $encryptedSid['nonce'], $userId],
-            );
-            $db->query("INSERT INTO `user_bots` (`b_id`, `u_id`, `u_name`, `b_name`, `type`) VALUES (?, ?, ?, ?, 'data')", [$newId, $userId, $nick, $botName]);
-        });
-        return $this->success();
-    }
-
-    private function addById(string $botId): Response
-    {
-        $bot = $this->app->db->one('SELECT `b_id`, `b_name` FROM `bots` WHERE `b_id` = ?', [strtolower($botId)]);
-        if ($bot === null) {
-            return $this->error('Es gibt keinen Bot mit dieser ID.');
-        }
-        return $this->assign($bot, 'id');
-    }
-
-    /**
-     * Assigns an existing bot to the user.
-     *
-     * @param array<string, mixed> $bot row of `bots` with b_id and b_name
-     */
-    private function assign(array $bot, string $type): Response
-    {
-        $db = $this->app->db;
-        if ($db->exists('SELECT `b_id` FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [$this->userId(), $bot['b_id']])) {
+        if ($claim->isAssignedTo($db, $this->userId())) {
             return $this->error('Dieser Bot ist dir bereits zugeordnet.');
         }
-        $db->query('INSERT INTO `user_bots` (`b_id`, `u_id`, `u_name`, `b_name`, `type`) VALUES (?, ?, ?, ?, ?)', [$bot['b_id'], $this->userId(), $this->userNick(), $bot['b_name'], $type]);
-        return $this->success();
-    }
-
-    private function success(): Response
-    {
+        $db->transaction(fn (Database $db) => $claim->assign($db, $this->userId(), $this->userNick()));
         return $this->render([['type' => 'success', 'text' => 'Der Bot wurde deinem Account zugeordnet.']]);
     }
 
@@ -108,5 +43,4 @@ final class AddBotController extends Controller
     {
         return $this->page('admin/addbot.html.twig', ['notes' => $notes]);
     }
-
 }

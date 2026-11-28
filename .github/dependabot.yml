@@ -7,6 +7,14 @@ updates:
     cooldown:
       default-days: 7
 
+  # The ALTCHA widget (package.json); RegistrationTest checks it against the PHP library
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7
+
   # Keeps the pinned action hashes in .github/workflows/ up to date (with the version comment)
   - package-ecosystem: "github-actions"
     directory: "/"

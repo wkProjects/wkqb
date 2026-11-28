@@ -40,8 +40,8 @@ final class ApiController extends Controller
 
     /**
      * POST /api/ignored.php?b_id=… with add=NAME or remove=NAME — !ignore and !unignore in the chat.
-     * The ignore list is only managed in the chat (the web interface doesn't show it). Names are
-     * compared case-insensitively. Answers with the new list.
+     * The master can also edit the list on /admin/master/{id}. Names are compared case-insensitively.
+     * Answers with the new list.
      */
     public function ignored(): Response
     {

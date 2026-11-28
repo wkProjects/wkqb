@@ -10,7 +10,7 @@ use Wkqb\Text;
 
 /**
  * /admin/master/{id}: settings only the master of a bot can change: new master, chat admins and mods,
- * new bot id, removing managers and deleting the bot.
+ * the ignore list, new bot id, removing managers and deleting the bot.
  *
  * @phpstan-import-type Bot from Controller
  */
@@ -94,8 +94,8 @@ final class MasterController extends Controller
             $failed = true;
         } else {
             $db->query(
-                'UPDATE `bots` SET `b_chatmaster` = ?, `b_admins` = ?, `b_mods` = ? WHERE `b_id` = ?',
-                [$chatmaster, self::chatNames(self::post('admins')), self::chatNames(self::post('mods')), $bot['id']],
+                'UPDATE `bots` SET `b_chatmaster` = ?, `b_admins` = ?, `b_mods` = ?, `b_ignored` = ? WHERE `b_id` = ?',
+                [$chatmaster, self::chatNames(self::post('admins')), self::chatNames(self::post('mods')), self::chatNames(self::post('ignored')), $bot['id']],
             );
         }
         if (!$failed) {
@@ -129,7 +129,7 @@ final class MasterController extends Controller
     private function render(array $bot, array $notes): Response
     {
         $db = $this->app->db;
-        $row = $db->one('SELECT `b_chatmaster`, `b_admins`, `b_mods` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
+        $row = $db->one('SELECT `b_chatmaster`, `b_admins`, `b_mods`, `b_ignored` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         // the current nick of each manager (user_bots.u_name is the nick at the time of adding)
         $managers = [];
         foreach ($db->all(
@@ -143,6 +143,7 @@ final class MasterController extends Controller
                 'chatmaster' => (string) ($row['b_chatmaster'] ?? ''),
                 'admins' => str_replace(':', PHP_EOL, (string) ($row['b_admins'] ?? '')),
                 'mods' => str_replace(':', PHP_EOL, (string) ($row['b_mods'] ?? '')),
+                'ignored' => str_replace(':', PHP_EOL, (string) ($row['b_ignored'] ?? '')),
             ],
             'managers' => $managers,
             'notes' => $notes,

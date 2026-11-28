@@ -58,7 +58,7 @@ final class OutputEscapingTest extends WebTestCase
             'cmds' => [['b_owncmds' => '', 'b_cmdout' => '', 'b_cmdfluest' => '0', 'b_cmdlevel' => '0'], 2],
             'ki' => [['b_kireg' => '', 'b_kiout' => '', 'b_kimode' => '0', 'b_kibname' => '0', 'b_kigmode' => '0'], 2],
             'calendar' => [['b_tactiontexts' => '', 'b_tactiontimes' => ' 1 1 1 * *'], 2],
-            'master' => [['b_chatmaster' => '', 'b_admins' => '', 'b_mods' => ''], 3],
+            'master' => [['b_chatmaster' => '', 'b_admins' => '', 'b_mods' => '', 'b_ignored' => ''], 4],
         ];
     }
 

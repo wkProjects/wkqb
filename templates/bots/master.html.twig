@@ -22,6 +22,9 @@
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter sollen Bot-Mod sein?&lt;/p&gt;');">
 						<label for="mods">Mods:</label><span class="formw"><textarea name="mods" rows="5" cols="30" id="mods" wrap="off">{{ form.mods }}</textarea></span>
 					</div>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter soll der Bot ignorieren? Er reagiert dann nicht auf ihre Befehle und Nachrichten und begrüßt sie nicht. Bot-Hauptadmin, Bot-Admins und Bot-Mods werden nie ignoriert.&lt;/p&gt;&lt;p&gt;Bot-Mods können die Liste auch im Chat mit !ignore NAME und !unignore NAME ändern. Änderungen hier gelten nach !reload oder dem nächsten Start des Bots.&lt;/p&gt;');">
+						<label for="ignored">Ignoriert:</label><span class="formw"><textarea name="ignored" rows="5" cols="30" id="ignored" wrap="off">{{ form.ignored }}</textarea></span>
+					</div>
 					<div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot eine neue ID bekommen?&lt;/p&gt;');">
 						<label for="newid">Neue ID erzeugen:</label><span class="formw"><input type="checkbox" name="newid" id="newid" value="1" /></span>
 					</div>

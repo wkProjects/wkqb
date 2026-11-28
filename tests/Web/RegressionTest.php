@@ -54,6 +54,17 @@ final class RegressionTest extends WebTestCase
         $this->assertSame('Frank', $this->bot()['b_chatmaster']);
     }
 
+    public function testMasterEditsTheIgnoreList(): void
+    {
+        // as the bot's !ignore stores it
+        TestDatabase::run('UPDATE `bots` SET `b_ignored` = ? WHERE `b_id` = ?', ["Spam\nAlt", TestDatabase::BOT_ID]);
+        $this->assertStringContainsString(">Spam\nAlt</textarea>", $this->browser->get('admin/master/0')->body);
+
+        $this->browser->submit('admin/master/0', $this->masterForm(['ignored' => "Alt\r\n\r\n neu \r\nALT"]));
+
+        $this->assertSame("Alt\nneu", $this->bot()['b_ignored']);
+    }
+
     public function testMasterSaveWithUntickedCheckboxes(): void
     {
         $response = $this->browser->submit('admin/master/0', ['newmaster' => '', 'botha' => 'Frank', 'admins' => '', 'mods' => '']);
@@ -205,7 +216,7 @@ final class RegressionTest extends WebTestCase
      */
     private function masterForm(array $overrides = []): array
     {
-        return $overrides + ['newmaster' => '', 'botha' => TestDatabase::USER, 'admins' => '', 'mods' => '', 'newid' => '0', 'delbot' => '0'];
+        return $overrides + ['newmaster' => '', 'botha' => TestDatabase::USER, 'admins' => '', 'mods' => '', 'ignored' => '', 'newid' => '0', 'delbot' => '0'];
     }
 
     private function errorNote(string $body): string

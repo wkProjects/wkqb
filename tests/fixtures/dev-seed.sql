@@ -22,7 +22,6 @@ INSERT INTO `bots` (
   `b_kireg`, `b_kiout`, `b_kimode`, `b_kibname`, `b_kigmode`,
   `b_hmwords`, `b_wmwords`,
   `b_quiztitles`, `b_quizquestions`, `b_quizanswers`,
-  `b_polltitles`, `b_polloptions`, `b_pollvotes`,
   `b_tactiontexts`, `b_tactiontimes`, `b_tactionlasts`,
   `b_chatmaster`
 ) VALUES (
@@ -33,7 +32,6 @@ INSERT INTO `bots` (
   'guten morgen', 'Guten Morgen, %USER%!', '0', '0', '1',
   'Haus\nBaum\nSonnenschein', 'Schmetterling\nRegenbogen',
   'Hauptstädte', 'Hauptstadt von Deutschland?%SEP%Hauptstadt von Frankreich?', 'Berlin%SEP%Paris',
-  'Lieblingsfarbe', 'Rot%SEP%Blau%SEP%Grün', 'NONE',
   'Zeit für Kaffee!', '0 12 * * * *', '0',
   'tester'
 );

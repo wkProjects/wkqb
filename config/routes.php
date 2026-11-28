@@ -18,7 +18,6 @@ use Wkqb\Controller\LegalController;
 use Wkqb\Controller\LogController;
 use Wkqb\Controller\MasterController;
 use Wkqb\Controller\PasswordController;
-use Wkqb\Controller\PollsController;
 use Wkqb\Controller\QuizController;
 use Wkqb\Controller\QuotelistController;
 use Wkqb\Controller\QuotesController;
@@ -88,8 +87,6 @@ return static function (Router $router): void {
         ->post('/admin/cmds/{id}', [CmdsController::class, 'save'], login: true)
         ->get('/admin/ki/{id}', [KiController::class, 'show'], login: true)
         ->post('/admin/ki/{id}', [KiController::class, 'save'], login: true)
-        ->get('/admin/polls/{id}', [PollsController::class, 'show'], login: true)
-        ->post('/admin/polls/{id}', [PollsController::class, 'save'], login: true)
         ->get('/admin/calendar/{id}', [CalendarController::class, 'show'], login: true)
         ->post('/admin/calendar/{id}', [CalendarController::class, 'save'], login: true)
         ->get('/admin/log/{id}', [LogController::class, 'show'], login: true)
@@ -97,7 +94,7 @@ return static function (Router $router): void {
         ->post('/admin/master/{id}', [MasterController::class, 'save'], login: true)
         ->get('/admin/removebot/{id}', [RemoveBotController::class, 'show'], login: true)
         ->post('/admin/removebot/{id}', [RemoveBotController::class, 'save'], login: true)
-        ->redirect('/admin/{page:config|quotes|quotelist|hangman|wordmix|quiz|greetings|cmds|ki|polls|calendar|log|master|removebot}', '/admin/start', 302)
+        ->redirect('/admin/{page:config|quotes|quotelist|hangman|wordmix|quiz|greetings|cmds|ki|calendar|log|master|removebot}', '/admin/start', 302)
 
         // AJAX endpoints of the bot buttons (?id={n}); POST only, as they change state
         ->post('/js/botlogin.php', [BotActionController::class, 'start'], login: true)

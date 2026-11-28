@@ -105,7 +105,6 @@ abstract class Controller
             'Begrüßungen' => "/admin/greetings/{$i}",
             'Eigene Befehle' => "/admin/cmds/{$i}",
             'KI' => "/admin/ki/{$i}",
-            'Umfragen' => "/admin/polls/{$i}",
             'Kalender' => "/admin/calendar/{$i}",
             'Log' => "/admin/log/{$i}",
             ($isMaster ? 'Master' : 'Bot abgeben') => $isMaster ? "/admin/master/{$i}" : "/admin/removebot/{$i}",

@@ -167,29 +167,6 @@ final class RegressionTest extends WebTestCase
         $this->assertSame("Mädchenname\nÜbergang", $this->bot()['b_wmwords']);
     }
 
-    // polls
-
-    public function testPollCreation(): void
-    {
-        $response = $this->browser->submit('admin/polls/0', ['newpolltitle' => 'Lieblingsfarbe', 'newpolloptions' => "Rot\r\nBlau"]);
-
-        $this->assertOk($response);
-        $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
-        $bot = $this->bot();
-        $this->assertSame('Lieblingsfarbe', $bot['b_polltitles']);
-        $this->assertSame('Rot%SEP%Blau', $bot['b_polloptions']);
-        $this->assertSame('NONE', $bot['b_pollvotes']);
-        $this->assertStringContainsString('value="Lieblingsfarbe"', $response->body);
-    }
-
-    public function testPollSaveWithoutNewPoll(): void
-    {
-        $response = $this->browser->submit('admin/polls/0', ['newpolltitle' => '', 'newpolloptions' => '']);
-
-        $this->assertOk($response);
-        $this->assertSame('', $this->bot()['b_polltitles']);
-    }
-
     // account and login
 
     public function testLoginDoesNotRevealWhichUsersExist(): void

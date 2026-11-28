@@ -35,7 +35,7 @@ final class BotSettingsTest extends WebTestCase
     /** @return iterable<string, array{string}> */
     public static function pages(): iterable
     {
-        foreach (['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'quiz', 'greetings', 'cmds', 'ki', 'polls', 'calendar', 'log', 'master'] as $page) {
+        foreach (['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'quiz', 'greetings', 'cmds', 'ki', 'calendar', 'log', 'master'] as $page) {
             yield $page => [$page];
         }
     }

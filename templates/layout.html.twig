@@ -3,7 +3,7 @@
 <html lang="de">
 	<head>
 		<meta charset="utf-8" />
-		<title>wkQuoteBot | wkqb.de</title>
+		<title>wkQuoteBot | wkQB.de</title>
 {% if layout.csrfToken %}
 		<meta name="csrf-token" content="{{ layout.csrfToken }}" />
 {% endif %}
@@ -45,7 +45,7 @@
 			</div>
 {% block content %}{% endblock %}
 <div id="footer">
-	&copy; 2011-{{ 'now'|date('Y') }} by wkqb.de - <a href="/impressum">Impressum</a> - <a href="/datenschutz">Datenschutz & Cookies</a> - <a href="/nutzungsbedingungen">Nutzungsbedingungen</a>
+	&copy; 2011-{{ 'now'|date('Y') }} by wkQB.de - <a href="/impressum">Impressum</a> - <a href="/datenschutz">Datenschutz & Cookies</a> - <a href="/nutzungsbedingungen">Nutzungsbedingungen</a>
 {% if layout.runningCount is null %}
 	<div>{{ layout.botCount }} registrierte Bots – wie viele gerade laufen, lässt sich im Moment nicht feststellen.</div>
 {% else %}

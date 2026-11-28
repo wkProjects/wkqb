@@ -56,7 +56,7 @@ final readonly class PasswordResetMailer
                     . "{$this->siteUrl}/passwort/{$token}\n\n"
                     . 'Der Link funktioniert nur einmal. Wenn du kein neues Passwort angefordert hast, kannst du diese Mail ignorieren – dein bisheriges Passwort bleibt gültig.';
                 try {
-                    $this->mail->send(is_string($account['u_mail']) ? $account['u_mail'] : '', 'Neues Passwort für wkqb.de', $text);
+                    $this->mail->send(is_string($account['u_mail']) ? $account['u_mail'] : '', 'Neues Passwort für wkQB.de', $text);
                     $sent++;
                 } catch (\Throwable $e) {
                     error_log("password reset: mail for u_id {$account['u_id']} failed: " . $e->getMessage());

@@ -13,6 +13,7 @@ use Wkqb\Controller\CmdsController;
 use Wkqb\Controller\ConfigController;
 use Wkqb\Controller\GreetingsController;
 use Wkqb\Controller\HangmanController;
+use Wkqb\Controller\HelpController;
 use Wkqb\Controller\KiController;
 use Wkqb\Controller\LegalController;
 use Wkqb\Controller\LogController;
@@ -45,6 +46,12 @@ return static function (Router $router): void {
         ->get('/impressum', [LegalController::class, 'impressum'])
         ->get('/nutzungsbedingungen', [LegalController::class, 'nutzungsbedingungen'])
         ->get('/datenschutz', [LegalController::class, 'datenschutz'])
+        // help pages; the longer path first, as routes also match longer paths
+        ->get('/hilfe/befehle', [HelpController::class, 'commands'])
+        ->get('/hilfe/spiele', [HelpController::class, 'games'])
+        ->get('/hilfe/punkte', [HelpController::class, 'points'])
+        ->get('/hilfe/einrichten', [HelpController::class, 'setup'])
+        ->get('/hilfe', [HelpController::class, 'index'])
         ->get('/activate/{code}', [RegistrationController::class, 'activate'])
         ->get('/login', [AuthController::class, 'form'])
         ->post('/login', [AuthController::class, 'login'])

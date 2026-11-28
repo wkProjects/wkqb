@@ -1,0 +1,36 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'help/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3 class="headline">Punkte</h3>
+		<div class="part">
+			<p>Wer ein <a href="/hilfe/spiele">Spiel</a> gewinnt, bekommt Punkte, wenn das Punktesystem des Bots eingeschaltet ist. Jeder Bot zählt seine Punkte für sich. Gäste bekommen keine Punkte.</p>
+			<p>Mit <code>!mypoints</code> siehst du deine Punkte und deinen Platz, <code>!toplist</code> zeigt die besten 10 Chatter, <code>!toplist 20</code> die besten 20.</p>
+		</div>
+
+		<h3 class="headline">So gibt es Punkte</h3>
+		<div class="part">
+			<table>
+				<tr><th>Spiel</th><th>Punkte</th></tr>
+				<tr><td>Hangman</td><td>1 für jeden richtig geratenen Buchstaben. Wer den ganzen Begriff löst, bekommt so viele Punkte, wie noch Versuche übrig sind.</td></tr>
+				<tr><td>Wordmix</td><td>Die halbe Wortlänge für Wörter bis 10 Buchstaben, 7 für Wörter bis 20 Buchstaben, 15 für längere. Nach dem ersten Hinweis gibt es die Hälfte davon, nach dem zweiten ein Drittel, jeweils abgerundet.</td></tr>
+				<tr><td>Quiz</td><td>2 für jede richtige Antwort. Wer die meisten Fragen richtig beantwortet hat, bekommt am Ende 10 dazu. Sind es mehrere, teilen sie sich die 10, abgerundet.</td></tr>
+				<tr><td>Zeitbombe</td><td>5, wenn du die Bombe entschärfst.</td></tr>
+				<tr><td>Heiße Kartoffel</td><td>5 für den Sieger. Wird die Kartoffel kalt, bekommt jeder, der noch dabei ist, 3.</td></tr>
+			</table>
+		</div>
+
+		<h3 class="headline">Für das Bot-Team</h3>
+		<div class="part">
+			<ul>
+				<li>Mods schalten das Punktesystem mit <code>!pointson</code> und <code>!pointsoff</code> ein und aus.</li>
+				<li>Admins schreiben mit <code>!modifypoints NAME PUNKTE</code> Punkte gut, mit Minus davor ziehen sie sie ab.</li>
+				<li>Der Master löscht mit <code>!resetpoints</code> alle Punkte.</li>
+			</ul>
+			<p>Die Verwalter können das alles auch auf wkqb.de auf der Seite „Punkte“ des Bots erledigen und dort einzelne Einträge ändern oder löschen.</p>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

@@ -13,7 +13,7 @@ final class PublicPagesTest extends WebTestCase
     /** @return iterable<string, array{string}> */
     public static function pages(): iterable
     {
-        foreach (['/', '/start', '/index.php', '/impressum', '/datenschutz', '/nutzungsbedingungen', '/login', '/passwort'] as $path) {
+        foreach (['/', '/start', '/index.php', '/impressum', '/datenschutz', '/nutzungsbedingungen', '/hilfe', '/hilfe/befehle', '/hilfe/spiele', '/hilfe/punkte', '/hilfe/einrichten', '/login', '/passwort'] as $path) {
             yield $path => [$path];
         }
     }

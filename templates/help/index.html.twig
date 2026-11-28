@@ -1,0 +1,48 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'help/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3 class="headline">So funktioniert der Bot</h3>
+		<div class="part">
+			<p>Der wkQB ist ein Chatter wie du: Er loggt sich in einen Webkicks-Chat ein, liest mit und schreibt Nachrichten. Was er genau macht, legen die Leute fest, die ihn hier auf wkqb.de verwalten. Je nach Einstellung sendet er Zitate und geplante Nachrichten, begrüßt Chatter, reagiert auf bestimmte Nachrichten, kennt eigene Befehle und spielt Spiele mit euch.</p>
+			<p>Diese Seiten erklären, wie du den Bot im Chat benutzt. Alle Befehle findest du unter <a href="/hilfe/befehle">Befehle</a>.</p>
+		</div>
+
+		<h3 class="headline">Befehle</h3>
+		<div class="part">
+			<p>Befehle sind Nachrichten, die mit einem Ausrufezeichen beginnen, zum Beispiel <code>!ping</code>. Groß- und Kleinschreibung ist egal. Die Verwalter eines Bots können statt des Ausrufezeichens ein anderes Befehlszeichen einstellen, dann gilt dieses für alle Befehle.</p>
+			<p>Du kannst dem Bot Befehle auch flüstern, zum Beispiel mit <code>/f wkQB !level</code> (statt wkQB der Name des Bots). Auf geflüsterte Befehle antwortet er ebenfalls flüsternd. Spiele laufen aber immer öffentlich, damit alle mitspielen können.</p>
+			<p>Damit Webkicks ihn nicht wegen Floodings verwarnt, schickt der Bot höchstens alle 2,5 Sekunden eine Nachricht. Wenn viel los ist, kann eine Antwort also einen Moment dauern.</p>
+		</div>
+
+		<h3 class="headline">Wer was darf</h3>
+		<div class="part">
+			<p>Der Bot teilt die Chatter in Level ein. Die Verwalter des Bots legen auf wkqb.de fest, wer welches Level hat. Mit den Rechten im Chat selbst hat das nichts zu tun: Ein Chat-Admin ist nicht automatisch Bot-Admin und umgekehrt.</p>
+			<ul>
+				<li><strong>Master</strong> (Bot-Hauptadmin): darf alles.</li>
+				<li><strong>Admin</strong>: darf fast alles, zum Beispiel den Bot ausloggen oder anderen eine Zeitbombe zuschieben.</li>
+				<li><strong>Mod</strong>: darf zum Beispiel die Einstellungen neu laden, Chatter ignorieren lassen und Spiele ohne Wartezeit starten.</li>
+				<li><strong>User</strong>: alle registrierten Chatter.</li>
+				<li><strong>Gast</strong>: Chatter, die als Gast eingeloggt sind.</li>
+				<li><strong>Ignoriert</strong>: Auf diese Chatter reagiert der Bot gar nicht. Master, Admins und Mods können nicht ignoriert werden.</li>
+			</ul>
+			<p>Dein Level verrät dir der Bot mit <code>!level</code>. Ein höheres Level darf immer auch alles, was die niedrigeren dürfen.</p>
+			<p>Wie der Bot mit Gästen umgeht, stellen die Verwalter ein: Er kann sie ignorieren, nur begrüßen oder wie registrierte Chatter behandeln. Nur im letzten Fall können Gäste Befehle benutzen. Punkte bekommen Gäste nie.</p>
+			<p>Wer Spiele starten darf, legen die Verwalter ebenfalls fest, von „jeder“ bis „nur der Master“. Mitspielen dürfen alle, die Befehle benutzen dürfen.</p>
+		</div>
+
+		<h3 class="headline">Begrüßungen</h3>
+		<div class="part">
+			<p>Wenn du dich einloggst oder aus einem anderen Raum kommst, begrüßt dich der Bot nach ein paar Sekunden. Hat er dich in den letzten sechs Stunden schon einmal begrüßt, oder kommst du von „abwesend“ zurück, heißt er dich stattdessen wieder willkommen. Die Texte legen die Verwalter fest, auch eigene für einzelne Chatter.</p>
+		</div>
+
+		<h3 class="headline">Die „KI“</h3>
+		<div class="part">
+			<p>Der Bot kann auf Nachrichten antworten, in denen ein bestimmtes Wort vorkommt oder die zu einem Muster (einem regulären Ausdruck) passen. Was er worauf antwortet, legen die Verwalter fest. Mit künstlicher Intelligenz im heutigen Sinne hat das nichts zu tun, die Funktion heißt nur schon seit 2011 so.</p>
+			<p>Passen mehrere Einträge zu einer Nachricht, antwortet nur der erste. Auf geflüsterte Nachrichten antwortet der Bot nur, wenn die Verwalter das eingeschaltet haben, und dann flüsternd.</p>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

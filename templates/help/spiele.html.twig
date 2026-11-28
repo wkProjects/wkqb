@@ -1,0 +1,68 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'help/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3 class="headline">Spiele</h3>
+		<div class="part">
+			<p>Der wkQB kennt fünf Spiele. Sie laufen immer öffentlich im Chat, auch wenn du den Startbefehl flüsterst. Jedes Spiel läuft höchstens einmal gleichzeitig, verschiedene Spiele können aber nebeneinander laufen. Wer Spiele starten darf, stellen die Verwalter des Bots ein, mitspielen dürfen alle, die Befehle benutzen dürfen. Bei Lösungen und Antworten ist die Groß- und Kleinschreibung egal.</p>
+			<p>Ist das Punktesystem eingeschaltet, gibt es für gewonnene Spiele <a href="/hilfe/punkte">Punkte</a>.</p>
+		</div>
+
+		<h3 class="headline">Hangman</h3>
+		<div class="part">
+			<p>Mit <code>!hangman</code> startest du das Spiel. Der Bot sucht sich einen Begriff aus und zeigt für jeden Buchstaben einen Strich. Mit <code>!hangman BUCHSTABE</code> ratet ihr einen Buchstaben, mit <code>!hangman LÖSUNG</code> den ganzen Begriff. <code>!hangman</code> allein zeigt, wie weit ihr seid.</p>
+			<ul>
+				<li>Ihr habt zusammen 10 Versuche.</li>
+				<li>Ein Buchstabe, der nicht vorkommt, kostet einen Versuch, eine falsche Lösung drei.</li>
+				<li>Was schon probiert wurde, kostet nichts mehr.</li>
+				<li>Rät 60 Sekunden lang niemand, endet das Spiel.</li>
+			</ul>
+			<p>Je nach Einstellung zeigt der Bot dazu einen Galgen und am Ende die Lösung.</p>
+		</div>
+
+		<h3 class="headline">Wordmix</h3>
+		<div class="part">
+			<p>Mit <code>!wordmix</code> startest du das Spiel. Der Bot würfelt die Buchstaben eines Wortes durcheinander, und ihr habt 5 Minuten Zeit, es mit <code>!wordmix LÖSUNG</code> zu erraten. <code>!wordmix</code> allein zeigt die Buchstaben noch einmal.</p>
+			<p>Haben die Verwalter Hinweise eingeschaltet, verrät der Bot nach 2½ Minuten den ersten und den letzten Buchstaben und nach 4 Minuten einen weiteren. Jeder Hinweis macht die Lösung aber weniger Punkte wert.</p>
+		</div>
+
+		<h3 class="headline">Quiz</h3>
+		<div class="part">
+			<p><code>!quiz</code> zeigt die Quizze, die der Bot kennt, <code>!quiz NR</code> startet eines davon.</p>
+			<ul>
+				<li>Der Bot stellt die Fragen in zufälliger Reihenfolge, höchstens 15 pro Quiz.</li>
+				<li>Für jede Frage habt ihr 30 Sekunden Zeit.</li>
+				<li>Antworten könnt ihr einfach in den Chat schreiben oder mit <code>!quiz ANTWORT</code> senden. Es zählt, wer zuerst richtig antwortet.</li>
+				<li>Am Ende gewinnt, wer die meisten Fragen richtig beantwortet hat.</li>
+				<li>User können nur alle 3 Minuten ein neues Quiz starten, Mods und höher jederzeit.</li>
+			</ul>
+		</div>
+
+		<h3 class="headline">Zeitbombe</h3>
+		<div class="part">
+			<p>Mit <code>!zeitbombe</code> schiebst du dir selbst eine Bombe zu. Sie hat drei Kabel in verschiedenen Farben, und der Timer steht auf 15 bis 30 Sekunden. Schneide mit <code>!schneide FARBE</code> das richtige Kabel durch, bevor die Zeit abläuft!</p>
+			<ul>
+				<li>Nur wer die Bombe hat, kann ein Kabel durchschneiden. Vertippst du dich bei der Farbe, zählt das nicht.</li>
+				<li>Ein falsches Kabel, und die Bombe geht hoch.</li>
+				<li>Mit <code>!cheat</code> verrät dir der Bot das richtige Kabel, auch geflüstert.</li>
+				<li>Bot-Admins können mit <code>!zeitbombe NAME</code> auch anderen eine Bombe zuschieben, nur nicht ignorierten Chattern.</li>
+				<li>User können nur alle 60 Sekunden eine Bombe starten, Mods und höher jederzeit.</li>
+			</ul>
+		</div>
+
+		<h3 class="headline">Heiße Kartoffel</h3>
+		<div class="part">
+			<p>Wer mit <code>!kartoffel</code> ein Spiel startet, spielt mit, und alle, die in den nächsten 60 Sekunden ebenfalls <code>!kartoffel</code> senden, auch. Es braucht mindestens drei Spieler, sonst fällt das Spiel aus.</p>
+			<ul>
+				<li>Dann wirft der Bot die Kartoffel einem zufälligen Spieler zu.</li>
+				<li>Wer sie hat, muss sie innerhalb von 10 Sekunden mit <code>!wurf</code> weiterwerfen. Sie landet wieder bei einem zufälligen Spieler, vielleicht auch wieder bei dir.</li>
+				<li>Wer zu langsam ist, verbrennt sich die Finger und scheidet aus.</li>
+				<li>Wer <code>!wurf</code> sendet, ohne die Kartoffel zu haben, scheidet ebenfalls aus.</li>
+				<li>Wer als Letzter übrig bleibt, gewinnt. Nach 10 bis 20 Würfen ist die Kartoffel kalt, dann gewinnen alle, die noch dabei sind.</li>
+			</ul>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

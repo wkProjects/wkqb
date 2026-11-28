@@ -1,0 +1,59 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'help/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3 class="headline">Bot einrichten</h3>
+		<div class="part">
+			<p>Diese Seite ist für alle, die einen wkQB auf wkqb.de verwalten. Die einzelnen Felder der Einstellungsseiten erklärt dort der Info-Kasten, wenn du mit der Maus darüberfährst.</p>
+		</div>
+
+		<h3 class="headline">Einen Bot hinzufügen</h3>
+		<div class="part">
+			<p>Der Bot braucht einen eigenen Account im Chat, den du dort wie für jeden anderen Chatter anlegst. Danach meldest du dich auf wkqb.de an und gibst unter „Bot hinzufügen“ die Chat-Adresse, den Namen und das Passwort dieses Accounts ein. wkqb.de prüft die Angaben mit einem Login im Chat. Damit bist du der <strong>Master</strong> des Bots, also sein Haupt-Verwalter.</p>
+			<p>Willst du einen Bot mitverwalten, den schon jemand anderes hinzugefügt hat, gibst du stattdessen nur seine <strong>Bot-ID</strong> ein. Die ID steht auf der Master-Seite des Bots, im Chat verrät der Bot sie seinen Admins, wenn sie ihm <code>!bid</code> flüstern. Wer die ID kennt, kann den Bot verwalten, gib sie also nur weiter, wenn du das willst.</p>
+		</div>
+
+		<h3 class="headline">Starten und stoppen</h3>
+		<div class="part">
+			<p>Gestartet und gestoppt wird der Bot mit den Knöpfen „Login“ und „Logout“ links auf jeder Einstellungsseite. In der Leiste oben ist ein laufender Bot grün, ein gestoppter rot. Grau heißt, dass sich das gerade nicht feststellen lässt.</p>
+			<p>Ist unter „Allgemein“ der automatische Start eingeschaltet, läuft der Bot immer: Wird er ausgeloggt, auch mit „Logout“ oder <code>!quit</code>, startet wkqb.de ihn kurz darauf wieder.</p>
+			<p>Nach der nächtlichen Wartung der Webkicks-Server loggt sich der Bot von selbst wieder ein. In dieser Zeit spielt wkqb.de auch neue Versionen des Bots ein. Stürzt ein Bot innerhalb von 24 Stunden dreimal ab, startet wkqb.de ihn nicht mehr von selbst. Was passiert ist, steht dann im Log.</p>
+		</div>
+
+		<h3 class="headline">Änderungen übernehmen</h3>
+		<div class="part">
+			<p>Ein laufender Bot kennt deine Änderungen erst, wenn ein Bot-Mod oder höher <code>!reload</code> sendet oder der Bot neu startet.</p>
+		</div>
+
+		<h3 class="headline">Die Einstellungsseiten</h3>
+		<div class="part">
+			<ul>
+				<li><strong>Allgemein</strong>: automatischer Start, Gastmodus, wer Spiele starten darf, Befehlszeichen, neues Passwort des Chat-Accounts und der Text, den der Bot beim Einloggen sagt.</li>
+				<li><strong>Sprüche</strong> und <strong>Spruchliste</strong>: die Zitate, und zu welchen Minuten und Stunden der Bot eines davon sendet.</li>
+				<li><strong>Hangman</strong>, <strong>Quiz</strong>, <strong>Wordmix</strong>: Begriffe, Fragen und Wörter der <a href="/hilfe/spiele">Spiele</a>, und ob der Bot am Ende die Lösung verrät.</li>
+				<li><strong>Punkte</strong>: das <a href="/hilfe/punkte">Punktesystem</a> ein- und ausschalten, Punkte ändern und löschen.</li>
+				<li><strong>Begrüßungen</strong>: die Texte beim Einloggen und zum Wiederkommen, auch eigene für einzelne Chatter.</li>
+				<li><strong>Eigene Befehle</strong>: Befehle, die nur dein Bot kennt.</li>
+				<li><strong>KI</strong>: Antworten auf Nachrichten mit bestimmten Wörtern oder Mustern.</li>
+				<li><strong>Kalender</strong>: Nachrichten zu festen Zeiten, zum Beispiel an Geburtstagen.</li>
+				<li><strong>Log</strong>: wann der Bot gestartet und gestoppt wurde, Abstürze und fehlgeschlagene Logins im Chat.</li>
+				<li><strong>Master</strong> (nur für den Master): wer im Chat Bot-Hauptadmin, Admin und Mod ist, wen der Bot ignoriert, wer den Bot noch verwaltet, eine neue Bot-ID, einen neuen Master und das Löschen des Bots. Alle anderen Verwalter sehen hier „Bot abgeben“, womit sie den Bot aus ihrem Account entfernen.</li>
+			</ul>
+		</div>
+
+		<h3 class="headline">Verwalter und Bot-Team</h3>
+		<div class="part">
+			<p>Verwalter sind Accounts auf wkqb.de, das Bot-Team (Bot-Hauptadmin, Admins und Mods) sind Namen im Chat. Das eine hat mit dem anderen nichts zu tun: Wer den Bot auf wkqb.de verwaltet, hat deshalb im Chat noch keine besonderen Rechte beim Bot, und umgekehrt. Der Bot-Hauptadmin hat im Chat das Level <a href="/hilfe">Master</a>.</p>
+			<p>Erzeugst du eine neue Bot-ID, funktioniert die alte nicht mehr. Wer den Bot schon verwaltet, behält ihn trotzdem. Wen du nicht mehr dabeihaben willst, entfernst du auf der Master-Seite.</p>
+		</div>
+
+		<h3 class="headline">Texte und HTML</h3>
+		<div class="part">
+			<p>In Sprüchen, Begrüßungen, eigenen Befehlen, KI-Antworten und Kalender-Nachrichten kannst du HTML benutzen. Ist der Bot im Chat Admin, funktioniert jedes HTML, sonst nur das, was Webkicks normalen Chattern erlaubt. Was Chatter dem Bot schreiben, gibt er dagegen nie als HTML aus, auch nicht mit <code>!say</code>.</p>
+			<p>Webkicks nimmt Nachrichten nur bis etwa 800 Zeichen an. Längere Texte kürzt der Bot, schreib deshalb lieber mehrere kurze. Welche Platzhalter wie <code>%USER%</code> es gibt, steht auf den jeweiligen Einstellungsseiten.</p>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

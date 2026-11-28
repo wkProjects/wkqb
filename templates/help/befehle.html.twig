@@ -1,0 +1,78 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'help/_sidebar.html.twig' %}
+	<div id="right-content">
+		<h3 class="headline">Befehle</h3>
+		<div class="part">
+			<p>Diese Befehle kennt jeder wkQB. Dazu kommen die eigenen Befehle, die die Verwalter eines Bots anlegen. Hat ein Bot ein anderes Befehlszeichen als das Ausrufezeichen, gilt dieses. Wörter in Großbuchstaben ersetzt du durch das Passende, Angaben in [eckigen Klammern] kannst du weglassen. Wer welches Level hat, erklärt <a href="/hilfe">So funktioniert der Bot</a>.</p>
+		</div>
+
+		<h3 class="headline">Für alle</h3>
+		<div class="part">
+			<table>
+				<tr><th>Befehl</th><th>Was er macht</th></tr>
+				<tr><td><code>!ping</code></td><td>Der Bot antwortet mit „Pong!“. So siehst du, ob er noch reagiert.</td></tr>
+				<tr><td><code>!level</code></td><td>Zeigt dein Level beim Bot.</td></tr>
+				<tr><td><code>!master</code>, <code>!admins</code>, <code>!mods</code></td><td>Zeigen, wer beim Bot Master, Admin oder Mod ist.</td></tr>
+				<tr><td><code>!ignored</code></td><td>Zeigt, wen der Bot ignoriert.</td></tr>
+				<tr><td><code>!quote [NR]</code> oder <code>!zitat [NR]</code></td><td>Sendet ein zufälliges Zitat, mit Nummer genau dieses.</td></tr>
+				<tr><td><code>!zitat TEXT</code> oder <code>!suche TEXT</code></td><td>Sendet ein zufälliges Zitat, in dem TEXT vorkommt.</td></tr>
+				<tr><td><code>!mypoints</code></td><td>Zeigt deine Punkte und deinen Platz.</td></tr>
+				<tr><td><code>!toplist [ANZAHL]</code></td><td>Zeigt die besten Chatter, normalerweise 10, höchstens 20. Wie es <a href="/hilfe/punkte">Punkte</a> gibt, steht auf einer eigenen Seite.</td></tr>
+			</table>
+		</div>
+
+		<h3 class="headline">Spiele</h3>
+		<div class="part">
+			<p>Spiele starten darf, wen die Verwalter dafür eingestellt haben, mitspielen dürfen alle. Die Regeln stehen unter <a href="/hilfe/spiele">Spiele</a>. Jedes Spiel kann nur einmal gleichzeitig laufen, verschiedene Spiele aber nebeneinander.</p>
+			<table>
+				<tr><th>Befehl</th><th>Was er macht</th></tr>
+				<tr><td><code>!hangman</code></td><td>Startet Hangman. Während des Spiels rätst du mit <code>!hangman BUCHSTABE</code> einen Buchstaben oder mit <code>!hangman LÖSUNG</code> das ganze Wort.</td></tr>
+				<tr><td><code>!wordmix</code></td><td>Startet Wordmix: Der Bot würfelt die Buchstaben eines Wortes durcheinander. Deine Lösung sendest du mit <code>!wordmix LÖSUNG</code>.</td></tr>
+				<tr><td><code>!quiz [NR]</code></td><td>Ohne Nummer zeigt der Bot die Quizze, die er kennt, mit Nummer startet er eines. Antworten kannst du einfach in den Chat schreiben oder mit <code>!quiz ANTWORT</code> senden. User können nur alle 3 Minuten ein Quiz starten.</td></tr>
+				<tr><td><code>!zeitbombe</code></td><td>Du bekommst eine Bombe mit drei Kabeln und musst mit <code>!schneide FARBE</code> das richtige durchschneiden, bevor der Timer abläuft. User können nur alle 60 Sekunden eine Bombe starten.</td></tr>
+				<tr><td><code>!cheat</code></td><td>Wenn du die Bombe hast, verrät dir der Bot das richtige Kabel. Das geht auch geflüstert.</td></tr>
+				<tr><td><code>!kartoffel</code></td><td>Startet „Heiße Kartoffel“, oder meldet dich für ein gerade startendes Spiel an. Wer die Kartoffel bekommt, muss sie schnell mit <code>!wurf</code> weiterwerfen.</td></tr>
+			</table>
+		</div>
+
+		<h3 class="headline">Für Mods</h3>
+		<div class="part">
+			<table>
+				<tr><th>Befehl</th><th>Was er macht</th></tr>
+				<tr><td><code>!reload</code></td><td>Lädt die Einstellungen von wkqb.de neu. Änderungen auf wkqb.de gelten erst danach (oder beim nächsten Start des Bots).</td></tr>
+				<tr><td><code>!ignore NAME</code>, <code>!unignore NAME</code></td><td>Der Bot ignoriert NAME ab sofort, oder nicht mehr. Die Liste ist auch auf wkqb.de zu sehen.</td></tr>
+				<tr><td><code>!pointson</code>, <code>!pointsoff</code></td><td>Schaltet das Punktesystem ein oder aus.</td></tr>
+			</table>
+			<p>Mods können Quiz und Zeitbombe außerdem ohne Wartezeit starten.</p>
+		</div>
+
+		<h3 class="headline">Für Admins</h3>
+		<div class="part">
+			<table>
+				<tr><th>Befehl</th><th>Was er macht</th></tr>
+				<tr><td><code>!say TEXT</code></td><td>Der Bot sagt TEXT im Chat. HTML sendet er dabei nicht mit.</td></tr>
+				<tr><td><code>!zeitbombe NAME</code></td><td>Schiebt NAME eine Bombe zu.</td></tr>
+				<tr><td><code>!modifypoints NAME PUNKTE</code></td><td>Schreibt NAME Punkte gut, mit Minus davor (z. B. <code>-5</code>) zieht er sie ab.</td></tr>
+				<tr><td><code>!bid</code></td><td>Nur geflüstert: Der Bot verrät seine ID. Mit ihr können weitere Leute den Bot auf wkqb.de verwalten, gib sie also nur an Leute weiter, denen du vertraust.</td></tr>
+				<tr><td><code>!quit</code></td><td>Der Bot loggt sich aus. Ist auf wkqb.de der automatische Start eingeschaltet, kommt er kurz darauf wieder, sonst muss ihn dort jemand starten.</td></tr>
+			</table>
+		</div>
+
+		<h3 class="headline">Für den Master</h3>
+		<div class="part">
+			<table>
+				<tr><th>Befehl</th><th>Was er macht</th></tr>
+				<tr><td><code>!resetpoints</code></td><td>Löscht alle Punkte. Das lässt sich nicht rückgängig machen!</td></tr>
+			</table>
+		</div>
+
+		<h3 class="headline">Eigene Befehle</h3>
+		<div class="part">
+			<p>Die Verwalter können dem Bot eigene Befehle beibringen, zum Beispiel <code>!hallo NAME</code>, worauf er „Hallo NAME!“ sagt. Für jeden eigenen Befehl legen sie fest, ab welchem Level er benutzt werden darf und ob er öffentlich, geflüstert oder beides funktioniert. Die Antwort sendet der Bot immer öffentlich. Kennt der Bot einen Befehl nicht, sagt er dir das.</p>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

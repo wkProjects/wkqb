@@ -56,7 +56,6 @@ CREATE TABLE `bots` (
   `b_wmwords` mediumtext DEFAULT NULL,
   `b_wmshow` tinyint(1) NOT NULL DEFAULT 0,
   `b_wmhint` tinyint(1) NOT NULL DEFAULT 0,
-  `b_points` text DEFAULT NULL,
   `b_pointsactive` tinyint(1) NOT NULL DEFAULT 1,
   `b_tactiontimes` text DEFAULT NULL,
   `b_tactiontexts` text DEFAULT NULL,
@@ -75,6 +74,18 @@ CREATE TABLE `bots` (
   KEY `b_cid` (`b_cid`),
   KEY `b_server` (`b_server`),
   KEY `b_name` (`b_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `points`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `points` (
+  `b_id` varchar(10) NOT NULL,
+  `p_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `p_name` varchar(50) NOT NULL,
+  `p_points` int(11) NOT NULL,
+  PRIMARY KEY (`b_id`,`p_key`),
+  KEY `toplist` (`b_id`,`p_points`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `reset_requests`;

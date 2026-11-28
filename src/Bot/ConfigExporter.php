@@ -50,6 +50,7 @@ final class ConfigExporter
             // where the bot changes settings that are managed in the chat
             'api' => [
                 'ignored' => $this->siteUrl === null ? null : "{$this->siteUrl}/api/ignored.php?b_id=" . rawurlencode($botId),
+                'points' => $this->siteUrl === null ? null : "{$this->siteUrl}/api/points.php?b_id=" . rawurlencode($botId),
             ],
             'guest_mode' => (int) ($bot['b_guestmode'] ?? 0),
             'command_sign' => self::commandSign($bot['b_cmdsign'] ?? null),
@@ -83,6 +84,8 @@ final class ConfigExporter
                 'show_solution' => (bool) ($bot['b_quizshow'] ?? false),
                 'quizzes' => $this->quizzes($bot),
             ],
+            // the points themselves are kept by wkqb-web (Wkqb\Bot\Points, /api/points.php)
+            'points' => ['active' => (bool) ($bot['b_pointsactive'] ?? true)],
         ];
 
         return new ExportedConfig($config, $this->warnings);

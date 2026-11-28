@@ -44,6 +44,7 @@ final class MasterController extends Controller
                     $db->query('UPDATE `bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
                     $db->query('UPDATE `user_bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
                     $db->query('UPDATE `system_logs` SET `bot` = ? WHERE `bot` = ?', [$newId, $oldId]);
+                    $db->query('UPDATE `points` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
                 });
                 $bot['id'] = $newId;
             }

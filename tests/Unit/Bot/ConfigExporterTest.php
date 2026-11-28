@@ -123,7 +123,7 @@ final class ConfigExporterTest extends TestCase
 
         self::assertSame([], $export->warnings);
         self::assertSame(
-            ['bot_id', 'api', 'guest_mode', 'command_sign', 'can_start_games', 'jointext', 'quote', 'calendar', 'greeting', 'users', 'commands', 'pattern', 'hangman', 'wordmix', 'quiz'],
+            ['bot_id', 'api', 'guest_mode', 'command_sign', 'can_start_games', 'jointext', 'quote', 'calendar', 'greeting', 'users', 'commands', 'pattern', 'hangman', 'wordmix', 'quiz', 'points'],
             array_keys($config),
         );
         self::assertSame(1, $config['guest_mode']);
@@ -141,8 +141,24 @@ final class ConfigExporterTest extends TestCase
         self::assertSame('!', $config['command_sign']);
         self::assertSame(0, $config['can_start_games']);
         self::assertSame('abcdef1234', $config['bot_id']);
-        self::assertSame(['ignored' => 'https://wkqb.de/api/ignored.php?b_id=abcdef1234'], $config['api']);
+        self::assertSame([
+            'ignored' => 'https://wkqb.de/api/ignored.php?b_id=abcdef1234',
+            'points' => 'https://wkqb.de/api/points.php?b_id=abcdef1234',
+        ], $config['api']);
         self::assertSame(['show_solution' => false, 'quizzes' => []], $config['quiz']);
+    }
+
+    public function testPointsActive(): void
+    {
+        self::assertSame(['active' => true], self::export()->config['points']);
+        self::assertSame(['active' => true], self::export(['b_pointsactive' => 1])->config['points']);
+        self::assertSame(['active' => false], self::export(['b_pointsactive' => 0])->config['points']);
+        self::assertSame(['active' => false], self::export(['b_pointsactive' => '0'])->config['points']);
+    }
+
+    public function testApiUrlsAreNullWithoutSiteUrl(): void
+    {
+        self::assertSame(['ignored' => null, 'points' => null], self::export(siteUrl: null)->config['api']);
     }
 
     public function testCustomGreetingsAreAnObjectEvenWhenEmpty(): void

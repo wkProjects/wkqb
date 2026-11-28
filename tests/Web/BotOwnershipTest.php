@@ -53,6 +53,8 @@ final class BotOwnershipTest extends WebTestCase
 
     public function testNewBotId(): void
     {
+        TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 7)", [TestDatabase::BOT_ID]);
+
         $response = $this->browser->submit('admin/master/0', $this->form(['newid' => '1']));
 
         $this->assertOk($response);
@@ -63,6 +65,8 @@ final class BotOwnershipTest extends WebTestCase
         $this->assertSame(2, (int) (TestDatabase::row('SELECT COUNT(*) AS n FROM `user_bots` WHERE `b_id` = ?', [$newId])['n'] ?? 0));
         $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID]));
         $this->assertStringContainsString("Die Bot-ID ist {$newId}", $response->body);
+        $this->assertSame(7, (int) TestDatabase::value('SELECT `p_points` FROM `points` WHERE `b_id` = ? AND `p_key` = ?', [$newId, 'anna']), 'points moved to the new id');
+        $this->assertSame(0, (int) TestDatabase::value('SELECT COUNT(*) FROM `points` WHERE `b_id` = ?', [TestDatabase::BOT_ID]));
     }
 
     public function testNewBotIdKeepsLog(): void
@@ -88,11 +92,14 @@ final class BotOwnershipTest extends WebTestCase
 
     public function testDeleteBot(): void
     {
+        TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 7), ('other00000', 'bert', 'Bert', 3)", [TestDatabase::BOT_ID]);
         $response = $this->browser->submit('admin/master/0', $this->form(['delbot' => '1']));
 
         $this->assertRedirect($response, '/admin/start');
         $this->assertNull($this->bot());
         $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID]));
+        $this->assertNull(TestDatabase::row('SELECT * FROM `points` WHERE `b_id` = ?', [TestDatabase::BOT_ID]), 'points deleted');
+        $this->assertNotNull(TestDatabase::row('SELECT * FROM `points` WHERE `b_id` = ?', ['other00000']), 'points of other bots kept');
     }
 
     public function testNoDeletionWhileRunning(): void

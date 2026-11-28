@@ -88,7 +88,7 @@ final class BotController
     }
 
     /**
-     * Deletes the bot and its managers' assignments. Callers make sure it isn't running (isRunning());
+     * Deletes the bot, its managers' assignments and its points. Callers make sure it isn't running (isRunning());
      * a leftover pod and secret are removed by the next supervise().
      */
     public function delete(string $botId): void
@@ -96,6 +96,7 @@ final class BotController
         $this->db->transaction(static function (Database $db) use ($botId): void {
             $db->query('DELETE FROM `bots` WHERE `b_id` = ?', [$botId]);
             $db->query('DELETE FROM `user_bots` WHERE `b_id` = ?', [$botId]);
+            $db->query('DELETE FROM `points` WHERE `b_id` = ?', [$botId]);
         });
     }
 

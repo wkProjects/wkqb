@@ -104,6 +104,8 @@ return static function (Router $router): void {
         // (the scheduled jobs are console commands, see bin/console)
         ->get('/api/config.php', [ApiController::class, 'config'])
         ->post('/api/ignored.php', [ApiController::class, 'ignored'])
+        ->get('/api/points.php', [ApiController::class, 'points'])
+        ->post('/api/points.php', [ApiController::class, 'points'])
         ->get('/countbots.php', [ApiController::class, 'countBots'])
 
         // recoloured hangman images: the URLs are in chat messages of the bots

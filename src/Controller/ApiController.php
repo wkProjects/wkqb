@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Wkqb\Bot\ConfigExporter;
+use Wkqb\Bot\Points;
 use Wkqb\Database;
 use Wkqb\Http\Response;
 use Wkqb\Kubernetes\KubernetesException;
 
 /**
- * Machine endpoints: the config download of the bots, their ignore list, and the number of running bots.
+ * Machine endpoints: the config download of the bots, their ignore list and points, and the number of running bots.
  * The bot id is the only credential, as before: knowing it is enough to add the bot to an account.
  */
 final class ApiController extends Controller
@@ -68,6 +69,91 @@ final class ApiController extends Controller
             return self::json((string) json_encode(['error' => 'unknown bot']), 404);
         }
         return self::json((string) json_encode(['ignored' => $names], JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * GET /api/points.php?b_id=…[&limit=N] — the toplist (N entries, default 10, at most 100):
+     *     {"active": true, "toplist": [{"rank": 1, "name": "Anna", "points": 17}, …]}
+     * GET /api/points.php?b_id=…&name=NAME — one chatter (rank null without points):
+     *     {"active": true, "name": "Anna", "points": 17, "rank": 1}
+     *
+     * POST /api/points.php?b_id=… with a JSON object holding exactly one of:
+     *     {"add": {"Anna": 5, "Bernd": -3}} → {"active": true, "points": {"Anna": 22, "Bernd": 0}} (the new totals)
+     *     {"reset": true}                  → {"active": true, "deleted": 12}
+     *     {"active": false}                → {"active": false}
+     * Adding while the points system is off is refused with 409 {"error": …, "active": false}, so a bot
+     * with an outdated config notices. Totals never drop below 0.
+     */
+    public function points(): Response
+    {
+        $botId = self::botId();
+        if ($botId === null) {
+            return self::json((string) json_encode(['error' => 'invalid bot id']), 400);
+        }
+        $points = new Points($this->app->db);
+        $active = $points->isActive($botId);
+        if ($active === null) {
+            return self::json((string) json_encode(['error' => 'unknown bot']), 404);
+        }
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            $name = $_GET['name'] ?? null;
+            if ($name !== null) {
+                if (!is_string($name) || !Points::isValidName(trim($name))) {
+                    return self::json((string) json_encode(['error' => 'invalid name']), 400);
+                }
+                return self::json((string) json_encode(['active' => $active] + $points->of($botId, trim($name)), JSON_UNESCAPED_UNICODE));
+            }
+            $limit = $_GET['limit'] ?? '10';
+            if (!is_string($limit) || preg_match('/^[1-9]\d{0,2}$/', $limit) !== 1 || (int) $limit > 100) {
+                return self::json((string) json_encode(['error' => 'invalid limit']), 400);
+            }
+            return self::json((string) json_encode(['active' => $active, 'toplist' => $points->toplist($botId, (int) $limit)], JSON_UNESCAPED_UNICODE));
+        }
+
+        $request = json_decode((string) file_get_contents('php://input', length: 65536), true);
+        if (!is_array($request) || count($request) !== 1) {
+            return self::json((string) json_encode(['error' => 'invalid request']), 400);
+        }
+        if (array_key_exists('active', $request)) {
+            if (!is_bool($request['active'])) {
+                return self::json((string) json_encode(['error' => 'invalid request']), 400);
+            }
+            $points->setActive($botId, $request['active']);
+            return self::json((string) json_encode(['active' => $request['active']]));
+        }
+        if (($request['reset'] ?? null) === true) {
+            return self::json((string) json_encode(['active' => $active, 'deleted' => $points->reset($botId)]));
+        }
+        $changes = self::pointChanges($request['add'] ?? null);
+        if ($changes === null) {
+            return self::json((string) json_encode(['error' => 'invalid request']), 400);
+        }
+        if (!$active) {
+            return self::json((string) json_encode(['error' => 'points disabled', 'active' => false]), 409);
+        }
+        return self::json((string) json_encode(['active' => true, 'points' => $points->add($botId, $changes)], JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT));
+    }
+
+    /**
+     * The "add" object of a points request: 1 to 50 valid names with whole numbers.
+     *
+     * @return array<string, int>|null null if invalid
+     */
+    private static function pointChanges(mixed $add): ?array
+    {
+        if (!is_array($add) || $add === [] || count($add) > 50 || array_is_list($add)) {
+            return null;
+        }
+        $changes = [];
+        foreach ($add as $name => $amount) {
+            $name = (string) $name;
+            if (!Points::isValidName($name) || !is_int($amount) || abs($amount) > Points::MAX_CHANGE) {
+                return null;
+            }
+            $changes[$name] = $amount;
+        }
+        return $changes;
     }
 
     /**

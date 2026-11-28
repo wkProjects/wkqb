@@ -33,6 +33,26 @@ final class Browser
     }
 
     /**
+     * POST with a JSON body (what the bot sends to the API).
+     *
+     * @param array<string, string> $headers
+     */
+    public function postJson(string $path, mixed $data, array $headers = []): Response
+    {
+        return $this->postRaw($path, json_encode($data, JSON_THROW_ON_ERROR), $headers);
+    }
+
+    /**
+     * POST with the body as it is, declared as JSON; for requests that are not valid JSON.
+     *
+     * @param array<string, string> $headers
+     */
+    public function postRaw(string $path, string $body, array $headers = []): Response
+    {
+        return $this->request('POST', $path, $body, $headers + ['Content-Type' => 'application/json']);
+    }
+
+    /**
      * POST with the session's CSRF token, which the forms of routes with login: true require.
      *
      * @param array<string, mixed> $data

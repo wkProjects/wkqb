@@ -10,6 +10,15 @@ use Wkqb\Kubernetes\BotManifests;
 
 final class BotManifestsTest extends TestCase
 {
+    public function testTag(): void
+    {
+        self::assertSame('next', BotManifests::tag(BotManifests::image('next')));
+        self::assertSame('main', BotManifests::tag(BotManifests::image(null)));
+        self::assertNull(BotManifests::tag('ghcr.io/wkprojects/wkqb:'));
+        self::assertNull(BotManifests::tag('ghcr.io/someone/else:main'));
+        self::assertNull(BotManifests::tag(''));
+    }
+
     public function testName(): void
     {
         self::assertSame('wkqb-abcdef1234', BotManifests::name('abcdef1234'));

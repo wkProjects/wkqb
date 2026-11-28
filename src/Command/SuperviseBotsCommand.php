@@ -12,6 +12,8 @@ use Wkqb\App;
 /**
  * Brings the bots' pods in line with what should run (Wkqb\Bot\BotController::supervise(): starts, restarts
  * after crashes and evictions) and removes bot log entries older than 30 days. Run it every 5 minutes.
+ * After the nightly maintenance it also restarts bots with an outdated image (BotController::updateImages(),
+ * 10 per run; the next run starts them again).
  */
 #[AsCommand('cron:supervise-bots', 'Startet Bots, die laufen sollen, und räumt das Bot-Log auf')]
 final class SuperviseBotsCommand
@@ -34,8 +36,23 @@ final class SuperviseBotsCommand
         foreach ($this->app->bots->supervise($now) as $line) {
             $output->writeln($line);
         }
+        if (self::isUpdateTime($now)) {
+            foreach ($this->app->bots->updateImages() as $line) {
+                $output->writeln($line, OutputInterface::OUTPUT_RAW);
+            }
+        }
         $deleted = $this->app->log->deleteOlderThan(self::LOG_DAYS);
         $output->writeln("{$deleted} alte Log-Einträge gelöscht", OutputInterface::VERBOSITY_VERBOSE);
         return Command::SUCCESS;
+    }
+
+    /**
+     * 04:35 to 05:59: the bots have just lost their chat session in the maintenance anyway, and the chats are
+     * quietest. 17 runs with 10 restarts each.
+     */
+    public static function isUpdateTime(\DateTimeImmutable $now): bool
+    {
+        $minutes = (int) $now->format('G') * 60 + (int) $now->format('i');
+        return $minutes >= 4 * 60 + 35 && $minutes < 6 * 60;
     }
 }

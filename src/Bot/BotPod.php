@@ -18,12 +18,16 @@ final readonly class BotPod
     /**
      * @param string   $name     name of the Pod
      * @param string   $reason   e.g. "Error", "OOMKilled", "Evicted", "ImagePullBackOff"
+     * @param string   $image       the image of the spec, e.g. "ghcr.io/wkprojects/wkqb:main"
+     * @param ?string  $imageDigest what that image was when the pod pulled it, e.g. "sha256:6ebb…" (only once it runs)
      */
     public function __construct(
         public string $name,
         public BotPodState $state,
         public ?int $exitCode = null,
         public string $reason = '',
+        public string $image = '',
+        public ?string $imageDigest = null,
     ) {
     }
 
@@ -58,9 +62,35 @@ final readonly class BotPod
                 }
                 $exitCode = isset($terminated['exitCode']) && is_numeric($terminated['exitCode']) ? (int) $terminated['exitCode'] : null;
                 return new self($name, BotPodState::Crashed, $exitCode, (string) ($terminated['reason'] ?? ($reason !== '' ? $reason : 'Error')));
-            default:
+            case 'Running':
+                return new self($name, BotPodState::Running, image: self::image($pod), imageDigest: self::imageDigest($status));
+            default:   // "Unknown": the node can't be reached
                 return new self($name, BotPodState::Running);
         }
+    }
+
+    /** @param array<mixed> $pod */
+    private static function image(array $pod): string
+    {
+        $containers = is_array($pod['spec']['containers'] ?? null) ? $pod['spec']['containers'] : [];
+        $image = is_array($containers[0] ?? null) ? ($containers[0]['image'] ?? '') : '';
+        return is_string($image) ? $image : '';
+    }
+
+    /**
+     * The digest from the container's imageID: "ghcr.io/wkprojects/wkqb@sha256:…" (containerd) or
+     * "docker-pullable://ghcr.io/wkprojects/wkqb@sha256:…" (Docker, e.g. minikube).
+     *
+     * @param array<mixed> $status
+     */
+    private static function imageDigest(array $status): ?string
+    {
+        $containers = is_array($status['containerStatuses'] ?? null) ? $status['containerStatuses'] : [];
+        $imageId = is_array($containers[0] ?? null) ? ($containers[0]['imageID'] ?? '') : '';
+        if (!is_string($imageId) || preg_match('/@(sha256:[0-9a-f]{64})$/', $imageId, $m) !== 1) {
+            return null;
+        }
+        return $m[1];
     }
 
     /**

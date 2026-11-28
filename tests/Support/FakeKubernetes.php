@@ -143,6 +143,22 @@ final class FakeKubernetes
         ]);
     }
 
+    /**
+     * The bot's pod, running with an image of ghcr.io/wkprojects/wkqb:<tag> that was <digest> when it was pulled.
+     */
+    public static function putRunningBotPod(string $botId, string $tag, string $digest): void
+    {
+        self::put([
+            'kind' => 'Pod',
+            'metadata' => ['name' => "wkqb-{$botId}", 'namespace' => 'wkqb', 'labels' => ['app' => 'wkqb', 'id' => $botId]],
+            'spec' => ['containers' => [['name' => 'wkqb', 'image' => "ghcr.io/wkprojects/wkqb:{$tag}"]]],
+            'status' => ['phase' => 'Running', 'containerStatuses' => [[
+                'image' => "ghcr.io/wkprojects/wkqb:{$tag}",
+                'imageID' => "ghcr.io/wkprojects/wkqb@{$digest}",
+            ]]],
+        ]);
+    }
+
     /** Removes an object, e.g. the pod of a Deployment once it terminated. */
     public static function remove(string $kind, string $name, string $namespace = 'wkqb'): void
     {

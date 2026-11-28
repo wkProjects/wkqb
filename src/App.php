@@ -9,6 +9,7 @@ use Wkqb\Bot\BotController;
 use Wkqb\Bot\BotLog;
 use Wkqb\Bot\BotSecrets;
 use Wkqb\Kubernetes\Client as KubernetesClient;
+use Wkqb\Kubernetes\ImageRegistry;
 use Wkqb\Webkicks\ChatFactory;
 
 /**
@@ -51,6 +52,7 @@ final class App
         $bots = new BotController(
             $db,
             KubernetesClient::fromEnv($env, $projectRoot),
+            ImageRegistry::fromEnv($env),
             $chats,
             $log,
             $secrets->decrypt(...),

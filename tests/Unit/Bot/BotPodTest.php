@@ -66,6 +66,27 @@ final class BotPodTest extends TestCase
         self::assertSame($reason, $pod->reason);
     }
 
+    public function testImageOfARunningPod(): void
+    {
+        $digest = 'sha256:' . str_repeat('ab', 32);
+        foreach (["ghcr.io/wkprojects/wkqb@{$digest}", "docker-pullable://ghcr.io/wkprojects/wkqb@{$digest}"] as $imageId) {
+            $pod = BotPod::fromArray([
+                'metadata' => ['name' => 'wkqb-abc'],
+                'spec' => ['containers' => [['name' => 'wkqb', 'image' => 'ghcr.io/wkprojects/wkqb:main']]],
+                'status' => ['phase' => 'Running', 'containerStatuses' => [['imageID' => $imageId]]],
+            ], new \DateTimeImmutable(self::NOW));
+
+            self::assertSame('ghcr.io/wkprojects/wkqb:main', $pod->image, $imageId);
+            self::assertSame($digest, $pod->imageDigest, $imageId);
+        }
+    }
+
+    public function testNoImageDigestBeforeThePodRuns(): void
+    {
+        self::assertNull(self::pod(['phase' => 'Pending', 'containerStatuses' => [['imageID' => '']]])->imageDigest);
+        self::assertNull(self::pod(['phase' => 'Running', 'containerStatuses' => [['imageID' => 'ghcr.io/wkprojects/wkqb:main']]])->imageDigest);
+    }
+
     public function testBeingDeletedIsStopping(): void
     {
         self::assertSame(BotPodState::Stopping, self::pod(['phase' => 'Running'], ['deletionTimestamp' => '2026-11-25T11:59:00Z'])->state);

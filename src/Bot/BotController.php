@@ -7,6 +7,7 @@ namespace Wkqb\Bot;
 use Wkqb\Database;
 use Wkqb\Kubernetes\BotManifests;
 use Wkqb\Kubernetes\Client as KubernetesClient;
+use Wkqb\Kubernetes\ImageRegistry;
 use Wkqb\Webkicks\ChatFactory;
 use wkprojects\wkapi\Constants;
 use wkprojects\wkapi\Exception\ApiException;
@@ -22,6 +23,9 @@ use wkprojects\wkapi\Exception\WkApiException;
  * is missing, and it migrates bots still running as Deployments. A bot whose chat login fails is
  * only switched off after MAX_LOGIN_FAILURES runs within LOGIN_FAILURE_WINDOW, as Webkicks can
  * look like it rejects the credentials while it restarts (nightly maintenance).
+ *
+ * Pods pull the image only when they start, and bots now stay logged in for months, so updateImages()
+ * restarts those whose image is older than what their tag points to (nightly, see SuperviseBotsCommand).
  */
 final class BotController
 {
@@ -47,6 +51,7 @@ final class BotController
     public function __construct(
         private readonly Database $db,
         private readonly KubernetesClient $kubernetes,
+        private readonly ImageRegistry $registry,
         private readonly ChatFactory $chats,
         private readonly BotLog $log,
         private readonly \Closure $decryptPassword,
@@ -267,6 +272,63 @@ final class BotController
                 $report[] = "{$botId}: Webkicks nicht erreichbar";
             }
         }
+        return $report;
+    }
+
+    /**
+     * Restarts running bots whose image is older than what its tag points to in the registry: the pod is
+     * deleted (the bot logs out) and supervise() starts the bot again with the current image in its next run.
+     * If the registry can't be asked, nothing is restarted.
+     *
+     * @param int $max restarts per call, so not every bot is offline at the same time
+     * @return list<string> what was done, for the command output
+     */
+    public function updateImages(int $max = 10, bool $dryRun = false): array
+    {
+        $wanted = [];
+        foreach ($this->db->all('SELECT `b_id` FROM `bots` WHERE `b_running` = 1 OR `b_autostart` = 1') as $row) {
+            $wanted[(string) $row['b_id']] = true;
+        }
+
+        $report = [];
+        /** @var array<string, string|false> $digests by tag; false: the registry couldn't tell */
+        $digests = [];
+        $outdated = 0;
+        $this->pods = null;
+        foreach ($this->pods() as $botId => $pods) {
+            $botId = (string) $botId; // all-digit ids become int keys
+            foreach ($pods as $pod) {
+                $tag = BotManifests::tag($pod->image);
+                if (!isset($wanted[$botId]) || $pod->state !== BotPodState::Running || $pod->imageDigest === null || $tag === null) {
+                    continue;
+                }
+                if (!isset($digests[$tag])) {
+                    try {
+                        $digests[$tag] = $this->registry->digest(BotManifests::REPOSITORY, $tag);
+                    } catch (\RuntimeException $e) {
+                        $digests[$tag] = false;
+                        $report[] = "Image {$tag}: Registry nicht erreichbar, keine Updates ({$e->getMessage()})";
+                    }
+                }
+                if ($digests[$tag] === false || $digests[$tag] === $pod->imageDigest) {
+                    continue;
+                }
+                if (++$outdated > $max) {
+                    continue;
+                }
+                if ($dryRun) {
+                    $report[] = "{$botId}: altes Image ({$tag})";
+                    continue;
+                }
+                $this->kubernetes->delete('Pod', $pod->name);
+                $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, 'Bot wird für ein Update neu gestartet.');
+                $report[] = "{$botId}: altes Image ({$tag}), wird neu gestartet";
+            }
+        }
+        if ($outdated > $max) {
+            $report[] = sprintf('%d weitere Bots mit altem Image, beim nächsten Lauf', $outdated - $max);
+        }
+        $this->pods = null;
         return $report;
     }
 

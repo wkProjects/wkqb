@@ -11,6 +11,9 @@ namespace Wkqb\Kubernetes;
 final class BotManifests
 {
     public const NAMESPACE = 'wkqb';
+    /** The bot image's repository on ghcr.io (Wkqb\Kubernetes\ImageRegistry) */
+    public const REPOSITORY = 'wkprojects/wkqb';
+    private const IMAGE = 'ghcr.io/' . self::REPOSITORY . ':';
 
     public static function name(string $botId): string
     {
@@ -100,7 +103,16 @@ final class BotManifests
         if (preg_match('/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$/', $branch) !== 1) {
             $branch = 'main';
         }
-        return 'ghcr.io/wkprojects/wkqb:' . $branch;
+        return self::IMAGE . $branch;
+    }
+
+    /**
+     * The tag of an image of image(), null for any other image.
+     */
+    public static function tag(string $image): ?string
+    {
+        $tag = str_starts_with($image, self::IMAGE) ? substr($image, strlen(self::IMAGE)) : '';
+        return $tag !== '' ? $tag : null;
     }
 
     /**

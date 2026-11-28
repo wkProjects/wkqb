@@ -6,8 +6,8 @@ namespace Wkqb\Tests\Support;
 
 /**
  * PHP's built-in web server on web/ with the test environment, one instance for the whole run.
- * Also runs bin/console in the same environment. Webkicks and
- * Kubernetes are faked by the same server (router.php), so no test needs the network.
+ * Also runs bin/console in the same environment. Webkicks,
+ * Kubernetes and the image registry are faked by the same server (router.php), so no test needs the network.
  */
 final class WebServer
 {
@@ -54,6 +54,7 @@ final class WebServer
             'KUBE_API_TOKEN' => FakeKubernetes::TOKEN,
             'KUBE_CA_CERT' => '',
             'WEBKICKS_FETCH_URL' => $this->url . '__webkicks/{server}/',
+            'BOT_REGISTRY_URL' => $this->url . '__registry',
             'FAKE_STATE_DIR' => $stateDir,
             'TZ' => 'Europe/Berlin',
             // the pages call the fakes on this same server, so it needs more than one worker

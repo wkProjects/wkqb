@@ -31,6 +31,7 @@ abstract class WebTestCase extends TestCase
         $this->server = WebServer::get();
         FakeKubernetes::reset();
         FakeWebkicks::reset();
+        FakeRegistry::reset();
         $this->server->newErrors();   // ignore anything from before this test
         $this->browser = new Browser($this->server);
     }

@@ -74,8 +74,9 @@ final class BotManifests
                         ['name' => 'LOGLEVEL', 'value' => $debug ? 'DEBUG' : 'INFO'],
                         ['name' => 'TZ', 'value' => 'Europe/Berlin'],
                     ],
+                    // the bots are idle almost all the time, but Python's start needs CPU: ~1.5 s with 500m, ~10 s with 75m
                     'resources' => [
-                        'limits' => ['cpu' => '75m', 'memory' => '64M'],
+                        'limits' => ['cpu' => '500m', 'memory' => '64M'],
                         'requests' => ['cpu' => '5m', 'memory' => '32M'],
                     ],
                 ]],

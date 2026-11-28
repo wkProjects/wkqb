@@ -133,7 +133,7 @@ final class OutputEscapingTest extends WebTestCase
     /** @return iterable<string, array{string}> */
     public static function botPages(): iterable
     {
-        foreach (['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'quiz', 'greetings', 'cmds', 'ki', 'calendar', 'log', 'master'] as $page) {
+        foreach (['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'points', 'quiz', 'greetings', 'cmds', 'ki', 'calendar', 'log', 'master'] as $page) {
             yield $page => [$page];
         }
     }

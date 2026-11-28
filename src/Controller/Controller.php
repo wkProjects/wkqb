@@ -102,6 +102,7 @@ abstract class Controller
             'Hangman' => "/admin/hangman/{$i}",
             'Quiz' => "/admin/quiz/{$i}",
             'Wordmix' => "/admin/wordmix/{$i}",
+            'Punkte' => "/admin/points/{$i}",
             'Begrüßungen' => "/admin/greetings/{$i}",
             'Eigene Befehle' => "/admin/cmds/{$i}",
             'KI' => "/admin/ki/{$i}",

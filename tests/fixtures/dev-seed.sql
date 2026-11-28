@@ -5,6 +5,7 @@
 SET NAMES utf8mb4;
 
 DELETE FROM `system_logs` WHERE `bot` = 'abcdef1234';
+DELETE FROM `points` WHERE `b_id` = 'abcdef1234';
 DELETE FROM `user_bots` WHERE `b_id` = 'abcdef1234' OR `u_id` IN (1, 2);
 DELETE FROM `bots` WHERE `b_id` = 'abcdef1234';
 DELETE FROM `users` WHERE `u_id` IN (1, 2);
@@ -43,3 +44,20 @@ INSERT INTO `user_bots` (`u_id`, `u_name`, `b_id`, `b_name`, `type`) VALUES
 INSERT INTO `system_logs` (`timestamp`, `bot`, `level`, `logger`, `message`) VALUES
 ('2026-01-01 12:00:00', 'abcdef1234', 'INFO', 'Admin-Panel', 'Bot gestartet.'),
 ('2026-01-01 12:05:00', 'abcdef1234', 'ERROR', 'Autostart', 'Chat-Login fehlgeschlagen.');
+
+-- a toplist with ties, nicks with "_" and "-" (Webkicks team) and a large total
+INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES
+('abcdef1234', 'frank', 'Frank', 1250),
+('abcdef1234', 'anna', 'Anna', 342),
+('abcdef1234', 'bernd_92', 'Bernd_92', 342),
+('abcdef1234', 'cleo', 'cleo', 187),
+('abcdef1234', 'dora', 'Dora', 95),
+('abcdef1234', 'emil', 'EMIL', 95),
+('abcdef1234', 'fritz', 'Fritz', 61),
+('abcdef1234', 'gerda_die_grosse', 'Gerda_die_Grosse', 40),
+('abcdef1234', 'hans', 'Hans', 23),
+('abcdef1234', 'ida', 'Ida', 10),
+('abcdef1234', 'jo', 'Jo', 5),
+('abcdef1234', 'webkicks-support', 'Webkicks-Support', 3),
+('abcdef1234', 'kim', 'Kim', 1),
+('abcdef1234', 'sternschnuppe2000', 'Sternschnuppe2000', 1234567);

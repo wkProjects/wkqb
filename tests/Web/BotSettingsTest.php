@@ -35,7 +35,7 @@ final class BotSettingsTest extends WebTestCase
     /** @return iterable<string, array{string}> */
     public static function pages(): iterable
     {
-        foreach (['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'quiz', 'greetings', 'cmds', 'ki', 'calendar', 'log', 'master'] as $page) {
+        foreach (['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'points', 'quiz', 'greetings', 'cmds', 'ki', 'calendar', 'log', 'master'] as $page) {
             yield $page => [$page];
         }
     }
@@ -213,6 +213,91 @@ final class BotSettingsTest extends WebTestCase
         $this->assertSame(1, (int) $bot['b_wmshow']);
         $this->assertSame(1, (int) $bot['b_wmhint']);
         $this->assertStringContainsString("name=\"wmhint\" id=\"wmhint\"", $response->body);
+    }
+
+    public function testPointsAreEditedOnlyWhereChanged(): void
+    {
+        TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 22), (?, 'bernd', 'Bernd', 17), (?, 'cleo', 'Cleo', 3)", [TestDatabase::BOT_ID, TestDatabase::BOT_ID, TestDatabase::BOT_ID]);
+        try {
+            $page = $this->browser->get('admin/points/0');
+            $this->assertMatchesRegularExpression('#<td>1\.</td>\s*<td>Anna<#', $page->body);
+            $this->assertMatchesRegularExpression('#<td>2\.</td>\s*<td>Bernd<#', $page->body);
+
+            // Anna was shown with 17, the bot has handed out 5 more since: unchanged rows are not written
+            $response = $this->browser->submit('admin/points/0', [
+                'active' => '1',
+                'name' => ['Anna', 'Bernd', 'Cleo'],
+                'before' => ['17', '17', '3'],
+                'points' => ['17', '20', '3'],
+                'delete' => [2 => '1'],
+                'newname' => 'Dora',
+                'newpoints' => '4',
+            ]);
+
+            $this->assertOk($response);
+            $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
+            $this->assertSame(['Anna' => 22, 'Bernd' => 20, 'Dora' => 4], $this->points());
+            $this->assertSame(1, (int) $this->bot()['b_pointsactive']);
+
+            // a new entry adds to existing points
+            $this->browser->submit('admin/points/0', ['active' => '1', 'newname' => 'DORA', 'newpoints' => '6']);
+            $this->assertSame(['Anna' => 22, 'Bernd' => 20, 'DORA' => 10], $this->points());
+        } finally {
+            TestDatabase::run('DELETE FROM `points`');
+        }
+    }
+
+    public function testPointsRejectInvalidInput(): void
+    {
+        TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 5)", [TestDatabase::BOT_ID]);
+        try {
+            foreach (['abc', '-3', '1.5', '10000000000'] as $value) {
+                $response = $this->browser->submit('admin/points/0', ['active' => '1', 'name' => ['Anna'], 'before' => ['5'], 'points' => [$value]]);
+                $this->assertStringContainsString('Die Punkte von Anna sind ungültig', $response->body, $value);
+            }
+            foreach (['Jürgen', 'a b', str_repeat('x', 51)] as $name) {
+                $response = $this->browser->submit('admin/points/0', ['active' => '1', 'newname' => $name, 'newpoints' => '3']);
+                $this->assertStringContainsString('Der Name ist ungültig', $response->body, $name);
+            }
+            foreach (['', '0', 'x'] as $value) {
+                $response = $this->browser->submit('admin/points/0', ['active' => '1', 'newname' => 'Bernd', 'newpoints' => $value]);
+                $this->assertStringContainsString('Die Punkte für Bernd sind ungültig', $response->body, $value);
+            }
+            // rows with a name that isn't a nick are skipped
+            $this->browser->submit('admin/points/0', ['active' => '1', 'name' => ['a b'], 'before' => ['1'], 'points' => ['2']]);
+            $this->assertSame(['Anna' => 5], $this->points());
+        } finally {
+            TestDatabase::run('DELETE FROM `points`');
+        }
+    }
+
+    public function testPointsCanBeSwitchedOffAndReset(): void
+    {
+        TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 5), ('other00000', 'bert', 'Bert', 3)", [TestDatabase::BOT_ID]);
+        try {
+            $response = $this->browser->submit('admin/points/0', []);
+            $this->assertSame(0, (int) $this->bot()['b_pointsactive']);
+            $this->assertStringNotContainsString("checked='checked' name=\"active\"", $response->body);
+
+            $response = $this->browser->submit('admin/points/0', ['active' => '1', 'reset' => '1', 'newname' => 'Dora', 'newpoints' => '4']);
+            $this->assertStringContainsString('Alle Punkte wurden zurückgesetzt', $response->body);
+            $this->assertStringContainsString('Bisher hat noch niemand Punkte gesammelt', $response->body);
+            $this->assertSame([], $this->points(), 'the reset wins over other changes');
+            $this->assertSame(1, (int) $this->bot()['b_pointsactive']);
+            $this->assertSame(3, (int) TestDatabase::value('SELECT `p_points` FROM `points` WHERE `b_id` = ?', ['other00000']), 'other bots keep theirs');
+        } finally {
+            TestDatabase::run('DELETE FROM `points`');
+        }
+    }
+
+    /** @return array<string, int> the points of the bot by name */
+    private function points(): array
+    {
+        $points = [];
+        foreach (TestDatabase::pdo()->query("SELECT `p_name`, `p_points` FROM `points` WHERE `b_id` = '" . TestDatabase::BOT_ID . "' ORDER BY `p_key`") ?: [] as $row) {
+            $points[(string) $row['p_name']] = (int) $row['p_points'];
+        }
+        return $points;
     }
 
     public function testWordmixCheckboxesOff(): void

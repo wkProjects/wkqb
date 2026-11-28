@@ -1,0 +1,72 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container">
+{% include 'bots/_sidebar.html.twig' %}
+	<div id="right-content-forms">
+		<h3>Punkte für {{ bot.name }}</h3>
+		<div class="part">
+			{% include '_notes.html.twig' %}
+			<div class="formwrapper">
+				<form method="post" action="/admin/points/{{ bot.index }}">
+					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, bekommen die Chatter für gewonnene Spiele Punkte. Gäste bekommen keine.&lt;/p&gt;&lt;p&gt;Ein laufender Bot merkt das Abschalten beim nächsten Punktgewinn, das Einschalten erst nach !reload. Bot-Mods können das Punktesystem auch im Chat mit !pointson und !pointsoff schalten.&lt;/p&gt;');">
+						<label for="active">Punktesystem aktiv:</label><span class="formw"><input type="checkbox" value="1" {% if active %}checked='checked'{% endif %} name="active" id="active" /></span>
+					</div>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Gib hier einen Chatnamen und Punkte ein, um sie ihm gutzuschreiben. Hat er schon Punkte, werden sie dazugezählt.&lt;/p&gt;');">
+						<label for="newname">Punkte vergeben:</label><span class="formw"><input class="formfield" type="text" name="newname" id="newname" maxlength="50" /> <input type="text" name="newpoints" id="newpoints" size="8" maxlength="10" /></span>
+					</div>
+					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, werden beim Absenden alle Punkte gelöscht. Das lässt sich nicht rückgängig machen!&lt;/p&gt;');">
+						<label for="reset">Alle Punkte löschen:</label><span class="formw"><input type="checkbox" value="1" name="reset" id="reset" /></span>
+					</div>
+					<div class="row">
+						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>
+					</div>
+					<p>&nbsp;</p>
+					{% if toplist is empty %}
+					<p>Bisher hat noch niemand Punkte gesammelt.</p>
+					{% else %}
+					<table onmouseover="showInfo('&lt;p&gt;Ändere die Punkte eines Chatters oder setze den Haken bei &quot;Löschen&quot;, um ihn von der Liste zu nehmen. Nur geänderte Einträge werden gespeichert, Punkte, die der Bot inzwischen vergeben hat, bleiben also erhalten.&lt;/p&gt;');">
+						<tr>
+							<th>Platz</th>
+							<th>Name</th>
+							<th>Punkte</th>
+							<th>Löschen</th>
+						</tr>
+						{% for entry in toplist %}
+						<tr>
+							<td>{{ entry.rank }}.</td>
+							<td>{{ entry.name }}<input type="hidden" name="name[{{ loop.index0 }}]" value="{{ entry.name }}" /></td>
+							<td><input type="hidden" name="before[{{ loop.index0 }}]" value="{{ entry.points }}" /><input type="text" name="points[{{ loop.index0 }}]" value="{{ entry.points }}" size="8" maxlength="10" /></td>
+							<td><input type="checkbox" value="1" name="delete[{{ loop.index0 }}]" /></td>
+						</tr>
+						{% endfor %}
+					</table>
+					<div class="row">
+						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" value="Absenden" /></span>
+					</div>
+					{% endif %}
+					<div class="spacer">
+						&nbsp;
+					</div>
+				</form>
+			</div>
+			<p>So gibt es Punkte:</p>
+			<ul>
+				<li>Zeitbombe entschärft: 5</li>
+				<li>Heiße Kartoffel: 5 für den Sieger, 3 für jeden, wenn sie kalt wird</li>
+				<li>Hangman: 1 pro Buchstabe, für die Lösung so viele, wie Versuche übrig sind</li>
+				<li>Wordmix: die halbe Wortlänge (bis 10 Buchstaben), 7 (bis 20) oder 15; jeder Hinweis verringert sie</li>
+				<li>Quiz: 2 pro richtiger Antwort, 10 für die meisten richtigen Antworten (bei Gleichstand geteilt)</li>
+			</ul>
+			<p>Im Chat: !mypoints, !toplist [ANZAHL], !modifypoints NAME PUNKTE (Bot-Admins), !resetpoints (Bot-Hauptadmin).</p>
+		</div>
+	</div>
+	<div id="right-sidebar">
+		<h3 class="headline">Info</h3>
+		<div class="part" id="infobox">
+			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+{% endblock %}

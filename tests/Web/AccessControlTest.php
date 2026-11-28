@@ -11,7 +11,7 @@ use Wkqb\Tests\Support\WebTestCase;
 /** Who may open which bot page; only reads, nothing is changed. */
 final class AccessControlTest extends WebTestCase
 {
-    private const BOT_PAGES = ['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'quiz', 'greetings', 'ki', 'cmds', 'calendar', 'log', 'master', 'removebot'];
+    private const BOT_PAGES = ['config', 'quotes', 'quotelist', 'hangman', 'wordmix', 'points', 'quiz', 'greetings', 'ki', 'cmds', 'calendar', 'log', 'master', 'removebot'];
 
     public static function setUpBeforeClass(): void
     {

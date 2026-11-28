@@ -1,12 +1,10 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'auth/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'auth/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Login</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
-			<div style="width: 360px; padding: 5px;">
+			<div class="narrow-form">
 				<form method="post" action="/login">
 					<div class="row">
 						<label for="username">Name:</label><span class="formw"><input type="text" size="25" name="username" id="username" /></span>
@@ -14,16 +12,10 @@
 					<div class="row">
 						<label for="password">Passwort:</label><span class="formw"><input type="password" size="25" name="password" id="password"/></span>
 					</div>
-					<div class="row">
-						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden"/></span>
-					</div>
-					<div class="spacer">
-						&nbsp;
+					<div class="row buttons">
+						<span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden"/></span>
 					</div>
 				</form>
 			</div>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

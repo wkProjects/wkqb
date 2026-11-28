@@ -1,0 +1,20 @@
+{#- Frame of the content pages, inside the white box: block sidebar (left navigation, a _sidebar partial),
+    block main (the page) and, only on pages that define it, block info (text of the info box on the right).
+    The columns are a grid (style.css #content-container), so the box always grows with the longest column. -#}
+{% extends 'layout.html.twig' %}
+{% block content %}
+<div id="content-container"{% if block('info') is defined %} class="with-info"{% endif %}>
+{% block sidebar %}{% endblock %}
+	<div id="main">
+{% block main %}{% endblock %}
+	</div>
+{% if block('info') is defined %}
+	<div id="right-sidebar">
+		<h3 class="headline">Info</h3>
+		<div class="part" id="infobox">
+{{ block('info') }}
+		</div>
+	</div>
+{% endif %}
+</div>
+{% endblock %}

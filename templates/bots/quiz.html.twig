@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'bots/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'bots/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Quiz-Einstellungen für {{ bot.name }}</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
@@ -18,9 +16,6 @@
 					<hr />
 					<label for="quizshow">Lösungsanzeige:</label><span class="formw"><input type="checkbox" value="1" {% if show %}checked='checked'{% endif %} name="quizshow" id="quizshow" /></span><br />
 					<input type="submit" size="25" name="submit" id="submit" value="Absenden" />
-					<div class="spacer">
-						&nbsp;
-					</div>
 				</form>
 			</div>
 			<p>Anleitung:</p>
@@ -31,7 +26,4 @@
 			<p>Jede richtige Antwort bringt 2 Punkte, derjenige, der die meisten Punkte in einem Quiz gesammelt hat, bekommt obendrein 10 Extrapunkte! Bei Gleichstand werden die Extrapunkte aufgeteilt (abgerundet).</p>
 			<p>Um ein Quiz zu löschen, müsst ihr einfach dessen Titel-Feld leer absenden!</p>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

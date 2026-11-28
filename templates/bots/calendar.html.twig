@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'bots/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'bots/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Kalender für {{ bot.name }}</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
@@ -16,9 +14,6 @@
 					<div class="row"><span class="formw"><input name="tactionminute[]" class="sformfield" value="{{ entry.minute }}" /> <input name="tactionhour[]" class="sformfield" value="{{ entry.hour }}" /> <input name="tactionday[]" class="sformfield" value="{{ entry.day }}" /> <input name="tactionmonth[]" class="sformfield" value="{{ entry.month }}" /> <input name="tactionwday[]" class="sformfield" value="{{ entry.wday }}" /> <input name="tactionyear[]" class="sformfield" value="{{ entry.year }}" /> <input name="tactiontext[]" class="formfield" value="{{ entry.text }}" /></span></div>
 					{% endfor %}
 					<input type="submit" size="25" name="submit" id="submit" value="Absenden" />
-					<div class="spacer">
-						&nbsp;
-					</div>
 				</form>
 			</div>
 			<p>Anleitung:</p>
@@ -39,7 +34,4 @@
 			<p>Jeden Sonntag um 15 Uhr soll der Bot zum Kaffee rufen. In die Felder gehört dann (ein Feld ist durch [] umschlossen): <code>[0][15][*][*][7][*][Zeit für Kaffee, liebe Leute :-)]</code></p>
 			<p>Eine Stunde vor dem Finale der Fußball-Weltmeisterschaft der Frauen soll der Bot nochmal alle Chatter anheizen: <code>[19][45][17][7][*][2011][Olééééé in einer Stunde beginnt das Finale!]</code></p>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

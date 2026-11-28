@@ -13,18 +13,23 @@ margin : auto auto;
 padding : 20px;
 text-align : left;
 }
+/* Top bar: navigation tabs on the left, banner on the right */
+#top {
+display : flow-root;
+}
 #tabs {
 float : left;
 }
 #top-navi {
 list-style-type : none;
 margin-top : 62px;
+margin-bottom : 0;
 margin-left : -20px;
 }
 #top-navi li {
 float : left;
 padding : 7px;
-margin : 5px;
+margin : 5px 5px 0;
 height : 19px;
 background : url(menu.png);
 color : #fff;
@@ -41,15 +46,36 @@ text-decoration : none;
 color : #5ea3d5;
 text-decoration : none;
 }
+/* Bots in the navigation: running, stopped, unknown (Kubernetes not reachable); also when hovered */
+#tabs a.bot-running, #tabs a.bot-running:hover {
+color : #090;
+}
+#tabs a.bot-stopped, #tabs a.bot-stopped:hover {
+color : #900;
+}
+#tabs a.bot-unknown, #tabs a.bot-unknown:hover {
+color : #666;
+}
 #header {
 margin-right : 20px;
 text-align : right;
 }
+/* no gap for descenders under the banner */
+#header img {
+vertical-align : top;
+}
+/* The white box: left navigation, page, and on forms the info box (templates/page.html.twig) */
 #content-container {
 background : #fff url(content.png) repeat-x top;
 border : 1px solid #0e4367;
-padding : 8px;
-min-height : 450px;
+padding : 8px 8px 23px;
+min-height : 435px;
+display : grid;
+grid-template-columns : 20% minmax(0, 1fr);
+align-items : start;
+}
+#content-container.with-info {
+grid-template-columns : 20% minmax(0, 1fr) 20%;
 }
 #content-container h3 {
 background : url(thead.png) repeat-x;
@@ -72,11 +98,6 @@ line-height : 1.4;
 }
 .part p {
 margin : 5px;
-}
-#left-sidebar {
-float : left;
-position : relative;
-width : 20%;
 }
 #left-sidebar h3 {
 background : url(thead.png) repeat-x;
@@ -108,31 +129,22 @@ margin-top : -5px;
 margin-right : 10px;
 line-height : 1.4;
 }
-#left-sidebar .navi .untermenue {
-margin-left : -25px;
-position : relative;
-}
 #left-sidebar .navi .spacer {
 list-style-type: none;
 height: 1em;
 }
-#right-content {
-line-height : 1.8em;
-float : right;
-position : relative;
-width : 80%;
+/* Login/logout buttons of the bot pages (templates/bots/_sidebar.html.twig) */
+#loginbutton, #logoutbutton {
+font-weight : bold;
 }
-#right-content-forms {
-line-height : 1.8em;
-float : left;
-position : relative;
-width: 60%;
+#loginbutton {
+color : #080;
 }
-
-#right-sidebar {
-float: right;
-width: 20%;
-position: relative;
+#logoutbutton {
+color : #800;
+}
+#main {
+line-height : 1.8em;
 }
 #right-sidebar h3 {
 background : url(thead.png) repeat-x;
@@ -161,22 +173,31 @@ text-decoration : none;
 color : #c2c2c2;
 text-decoration : underline;
 }
-.clear {
-clear : left;
-clear : right;
-}
 /* FORMS */
 div.formwrapper {
 padding: 5px;
+}
+/* One empty line under each form */
+div.formwrapper form, div.narrow-form form {
+padding-bottom : 1lh;
+}
+/* Login and password forms */
+div.narrow-form {
+width : 360px;
+padding : 5px;
 }
 div.row {
 clear : both;
 padding-top : 5px;
 }
-div.row label, div.row span.label {
+div.row label {
 float : left;
 width : 140px;
 text-align : right;
+}
+/* Rows without a label of their own (the buttons) line up with the fields */
+div.row.buttons {
+padding-left : 140px;
 }
 div.row span.formw  * {
 margin-left: 5px;
@@ -188,10 +209,6 @@ text-align: left;
 }
 input.sformfield, select.sformfield {
 width: 100px;
-text-align: left;
-}
-input.wformfield, select.wformfield {
-width: 300px;
 text-align: left;
 }
 .top {
@@ -221,12 +238,17 @@ border : 1px solid #c90;
 background-color: #FE9;
 color: #c90;
 }
-div .actionstatus {
-	display: none;
-	text-align: center;
-}
 
 /* OTHER */
+/* Syntax in examples and help texts (command sign, R{…%OR%…}/R) */
+.syntax {
+color : #F00;
+}
+/* Sprüchliste: scrolls inside the page */
+ol.quotelist {
+height : 350px;
+overflow : scroll;
+}
 em {
 letter-spacing: 0.1em;
 font-weight: bold;
@@ -242,10 +264,6 @@ td {
 table {
 	border-collapse: collapse;
 	width: 70%;
-}
-
-td {
-	margin: 0.4em;
 }
 
 tr.logging-error > td {

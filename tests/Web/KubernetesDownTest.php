@@ -43,7 +43,7 @@ final class KubernetesDownTest extends WebTestCase
         $response = $this->browser->get('admin/config/0');
 
         $this->assertOk($response);
-        $this->assertStringContainsString('style="color:#666;" href="/admin/config/0" title="Status gerade unbekannt"', $response->body);
+        $this->assertStringContainsString('class="bot-unknown" href="/admin/config/0" title="Status gerade unbekannt"', $response->body);
     }
 
     public function testSavingSettingsWorks(): void

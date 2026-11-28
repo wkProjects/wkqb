@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'legal/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'legal/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3 class="headline">Datenschutz</h3>
 		<div class="part">
 			<p>Verantwortlich für die Verarbeitung personenbezogener Daten auf wkqb.de und durch die hier verwalteten Bots ist der im <a href="/impressum">Impressum</a> genannte Betreiber, eine Privatperson. Für alle Fragen zum Datenschutz und für die unten genannten Rechte erreicht ihr ihn per Mail an bs@chainbear.de.</p>
@@ -91,7 +89,4 @@
 			<p>Außerdem habt ihr das Recht, euch bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), insbesondere in dem EU-Land, in dem ihr wohnt.</p>
 			<p><small>Stand: November 2026</small></p>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

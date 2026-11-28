@@ -206,7 +206,10 @@ final class AccessControlTest extends WebTestCase
 
         $response = $this->browser->get('admin/start');
 
-        $this->assertStringContainsString("frame-ancestors 'none'", (string) $response->header('Content-Security-Policy'));
+        $csp = (string) $response->header('Content-Security-Policy');
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+        $this->assertStringContainsString("script-src 'self';", $csp, 'no inline scripts allowed');
+        $this->assertStringContainsString("style-src 'self';", $csp, 'no inline styles allowed');
         $this->assertSame('nosniff', $response->header('X-Content-Type-Options'));
     }
 }

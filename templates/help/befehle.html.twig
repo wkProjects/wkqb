@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'help/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'help/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3 class="headline">Befehle</h3>
 		<div class="part">
 			<p>Diese Befehle kennt jeder wkQB. Dazu kommen die eigenen Befehle, die die Verwalter eines Bots anlegen. Hat ein Bot ein anderes Befehlszeichen als das Ausrufezeichen, gilt dieses. Wörter in Großbuchstaben ersetzt du durch das Passende, Angaben in [eckigen Klammern] kannst du weglassen. Wer welches Level hat, erklärt <a href="/hilfe">So funktioniert der Bot</a>.</p>
@@ -72,7 +70,4 @@
 		<div class="part">
 			<p>Die Verwalter können dem Bot eigene Befehle beibringen, zum Beispiel <code>!hallo NAME</code>, worauf er „Hallo NAME!“ sagt. Für jeden eigenen Befehl legen sie fest, ab welchem Level er benutzt werden darf und ob er öffentlich, geflüstert oder beides funktioniert. Die Antwort sendet der Bot immer öffentlich. Kennt der Bot einen Befehl nicht, sagt er dir das.</p>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

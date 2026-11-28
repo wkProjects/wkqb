@@ -33,14 +33,14 @@ set_exception_handler(static function (Throwable $e): void {
     }
     // The comment marks this page for the tests (tests/Support/WebTestCase.php)
     echo '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Fehler | wkqb.de</title></head>'
-        . '<body style="font-family:Verdana,sans-serif;text-align:center;"><!-- uncaught-error --><h1>Ein Fehler ist aufgetreten</h1>'
+        . '<body><!-- uncaught-error --><h1>Ein Fehler ist aufgetreten</h1>'
         . '<p>Bitte versuche es später erneut. Besteht das Problem weiter, wende dich an den Support.</p>'
         . '<p><a href="/start">Zur Startseite</a></p></body></html>';
 });
 
 if (PHP_SAPI !== 'cli') {
-    // 'unsafe-inline': the old pages have inline scripts and style attributes
-    header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; manifest-src 'none'");
+    // No inline scripts or styles: web/js/functions.js uses event listeners, the templates use classes from style.css
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; manifest-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
 }

@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'help/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'help/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3 class="headline">Punkte</h3>
 		<div class="part">
 			<p>Wer ein <a href="/hilfe/spiele">Spiel</a> gewinnt, bekommt Punkte, wenn das Punktesystem des Bots eingeschaltet ist. Jeder Bot zählt seine Punkte für sich. Gäste bekommen keine Punkte.</p>
@@ -30,7 +28,4 @@
 			</ul>
 			<p>Die Verwalter können das alles auch auf wkqb.de auf der Seite „Punkte“ des Bots erledigen und dort einzelne Einträge ändern oder löschen.</p>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

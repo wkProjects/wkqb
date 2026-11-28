@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'legal/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'legal/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3 class="headline">Was ist der wkQB</h3>
 		<div class="part">
 			<p>wkQB ist die Kurzform von wkQuoteBot. Dieser Bot ist in der Lage, zu selbst festlegbaren Zeiten Sprüche in den Chat zu senden, auf Befehl bestimmte Sprüche auszugeben sowie die User zu begrüßen und ihnen "Willkommen zurück" zu sagen, wenn sie sich wieder einloggen.</p>
@@ -14,7 +12,4 @@
 			<p>Solltet ihr noch weitere Fragen haben, könnt ihr diese selbstverständlich im wkForum stellen, oder in unserem Chat.</p>
 			<p>Die Anmeldung findet ihr <a href="/register">hier</a>! Dafür braucht ihr schon den Account eures Bots im Chat, wie das geht, steht in der <a href="/hilfe/einrichten">Hilfe</a>.</p>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

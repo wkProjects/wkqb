@@ -1,15 +1,13 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'bots/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'bots/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>KI-Einstellungen für {{ bot.name }}</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
 				<form method="post" action="/admin/ki/{{ bot.index }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot auch auf geflüsterte KI reagieren?&lt;/p&gt;');">
+					<div class="row" title="Soll der Bot auch auf geflüsterte KI reagieren?">
 						<label for="kifluest">Flüster-Reaktion:</label><span class="formw"><input type="checkbox" value="1" {% if whisper %}checked="checked" {% endif %} name="kifluest" id="kifluest" /></span>
 					</div>
 					<fieldset>
@@ -21,9 +19,6 @@
 						<div class="row"><span class="formw"><input class="formfield" type="text" name="kireg[]" value="{{ entry.reg }}" /> <input class="formfield" type="text" name="kiout[]" value="{{ entry.output }}" /> <select name="kimode[]"><option value="0" {% if entry.mode == 0 %}selected="selected"{% endif %}>Normal</option><option value="1" {% if entry.mode == 1 %}selected="selected"{% endif %}>RegExp</option></select> <select name="kibname[]"><option value="0" {% if entry.botName == 0 %}selected="selected"{% endif %}>Der Botname muss nicht vorkommen</option><option value="1" {% if entry.botName == 1 %}selected="selected"{% endif %}>Der Botname muss vorkommen</option></select> <select name="kigmode[]"><option value="0" {% if entry.guestMode == 0 %}selected="selected"{% endif %}>Keine Reaktion bei Gästen</option><option value="1" {% if entry.guestMode == 1 %}selected="selected"{% endif %}>Reaktion bei Gästen</option></select></span></div>
 						{% endfor %}
 						<input type="submit" size="25" name="submit" id="submit" value="Absenden" />
-						<div class="spacer">
-							&nbsp;
-						</div>
 					</fieldset>
 				</form>
 			</div>
@@ -41,9 +36,6 @@
 			<li>%NEW% (Jedes %NEW% entspricht einer neuen Chatzeile! Bei Bli%NEW%Bla%NEW%Blubb sendet der Bot also 3 Texte ab, einmal Bli, einmal Bla und einmal Blubb)</li>
 			</ul>
 			<p>Außerdem sind zufällige Reaktionen möglich! Dazu werden die Texte, zwischen denen der Bot wählen soll, in einen Block geschrieben und mit der Variable %OR% getrennt:<br />
-			<code><span style="color:#F00;">R{</span>Text1<span style="color:#F00;">%OR%</span>Text2<span style="color:#F00;">}/R</span></code>
+			<code><span class="syntax">R{</span>Text1<span class="syntax">%OR%</span>Text2<span class="syntax">}/R</span></code>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

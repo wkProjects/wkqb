@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'legal/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'legal/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3 class="headline">Nutzungsbedingungen</h3>
 		<div class="part">
 			<p>Diese Nutzungsbedingungen gelten, sobald ihr euch angemeldet habt, also lest sie sorgfältig, es steht ja nicht viel drin ;-)</p>
@@ -17,7 +15,4 @@
 				<li>Diese Nutzungsbedingungen können geändert werden. Es gilt jeweils die aktuelle Fassung auf dieser Seite.</li>
 			</ul>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

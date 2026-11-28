@@ -1,42 +1,31 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'bots/_sidebar.html.twig' %}
-	<div id="right-content-forms">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'bots/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Hangman-Einstellungen für {{ bot.name }}</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
 				<form method="post" action="/admin/hangman/{{ bot.index }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn dieser Haken gesetzt ist, wird nach dem Spielende die richtige Lösung angezeigt.&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Wenn dieser Haken gesetzt ist, wird nach dem Spielende die richtige Lösung angezeigt.</p></template>
 						<label for="hmshow">Lösungsanzeige:</label><span class="formw"><input type="checkbox" value="1" {% if form.show %}checked='checked'{% endif %} name="hmshow" id="hmshow" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Gib hier die Hangman-Wörter ein. Pro Zeile ein Begriff, es sind nur die 26 Buchstaben des Alphabets und Leerzeichen IM BEGRIFF erlaubt, am Anfang oder Ende jedoch nicht!&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Gib hier die Hangman-Wörter ein. Pro Zeile ein Begriff, es sind nur die 26 Buchstaben des Alphabets und Leerzeichen IM BEGRIFF erlaubt, am Anfang oder Ende jedoch nicht!</p></template>
 						<label for="hmwords">Wörter:</label><span class="formw"><textarea name="hmwords" rows="10" cols="30" id="hmwords" wrap="off">{{ form.words }}</textarea></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wie soll die Ausgabe des Hangman-Spiels aussehen?&lt;/p&gt;&lt;p&gt;Damit der Bot Bilder ausgeben kann, muss er Admin sein!&lt;/p&gt;&lt;p&gt;Bei \'Smileys\' sendet der Bot :hangman0 bis :hangman10 (je nach Fehlversuchen). Diese Smileys müssen die Chat-Admins mit eigenen Bildern anlegen, dafür muss der Bot kein Admin sein.&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Wie soll die Ausgabe des Hangman-Spiels aussehen?</p><p>Damit der Bot Bilder ausgeben kann, muss er Admin sein!</p><p>Bei 'Smileys' sendet der Bot :hangman0 bis :hangman10 (je nach Fehlversuchen). Diese Smileys müssen die Chat-Admins mit eigenen Bildern anlegen, dafür muss der Bot kein Admin sein.</p></template>
 						<label for="imgSet">Ausgabeart:</label><span class="formw"><select class="formfield" id="imgSet" name="imgSet"><option value="text"{% if form.imageSet == 'text' %} selected='selected'{% endif %}>Text</option><option value="smilies"{% if form.imageSet == 'smilies' %} selected='selected'{% endif %}>Smileys</option><optgroup label="Bilder"><option value="gerade"{% if form.imageSet == 'gerade' %} selected='selected'{% endif %}>Gerade</option><option value="handgemalt"{% if form.imageSet == 'handgemalt' %} selected='selected'{% endif %}>Handgemalt</option><option value="strichliste"{% if form.imageSet == 'strichliste' %} selected='selected'{% endif %}>Strichliste</option></optgroup></select></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Das hier musst du nur ausfüllen, wenn du bei Ausgabeart Bilder gewählt hast! Erlaubt sind 6-stellige Hexadezimalcodes.&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Das hier musst du nur ausfüllen, wenn du bei Ausgabeart Bilder gewählt hast! Erlaubt sind 6-stellige Hexadezimalcodes.</p></template>
 						<label for="imgColor">Ausgabefarbe:</label><span class="formw"><input class="formfield" type="text" name="imgColor" id="imgColor" value="{{ form.color }}" /></span>
 					</div>
-					<div class="row">
-						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>
-					</div>
-					<div class="spacer">
-						&nbsp;
+					<div class="row buttons">
+						<span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>
 					</div>
 				</form>
 			</div>
 		</div>
-	</div>
-	<div id="right-sidebar">
-		<h3 class="headline">Info</h3>
-		<div class="part" id="infobox">
+{% endblock %}
+{% block info %}
 			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
-		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

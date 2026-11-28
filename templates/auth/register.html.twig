@@ -1,4 +1,4 @@
-{% extends 'layout.html.twig' %}
+{% extends 'page.html.twig' %}
 {% block meta %}
 		{#- Captcha (Wkqb\Captcha), see web/js/altcha/README.md; module scripts run in this order -#}
 		<link href="{{ asset('js/altcha/vendor/altcha.css') }}" type="text/css" rel="stylesheet" />
@@ -6,10 +6,8 @@
 		<script type="module" src="{{ asset('js/altcha/setup.js') }}"></script>
 		<script type="module" src="{{ asset('js/altcha/vendor/altcha.min.js') }}"></script>
 {% endblock %}
-{% block content %}
-<div id="content-container">
-{% include 'auth/_sidebar.html.twig' %}
-	<div id="right-content">
+{% block sidebar %}{% include 'auth/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Registrieren</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
@@ -46,20 +44,14 @@
 					</div>
 
 					<p><input type="checkbox" name="tos" id="tos" value="1"{% if form.tos == '1' %} checked="checked"{% endif %} /><label for="tos">Ich habe die <a href="/nutzungsbedingungen">Nutzungsbedingungen</a> und die <a href="/datenschutz">Erl&auml;uterungen zum Datenschutz</a> gelesen und akzeptiere diese.</label></p>
-					<div class="row">
-						<span class="label">&nbsp;</span><span class="formw"><altcha-widget challenge="/register/challenge" language="de" name="altcha"></altcha-widget></span>
+					<div class="row buttons">
+						<span class="formw"><altcha-widget challenge="/register/challenge" language="de" name="altcha"></altcha-widget></span>
 					</div>
 					<noscript><p><strong>Für die Registrierung muss JavaScript aktiviert sein.</strong></p></noscript>
-					<div class="row">
-						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Jetzt registrieren"/></span>
-					</div>
-					<div class="spacer">
-						&nbsp;
+					<div class="row buttons">
+						<span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Jetzt registrieren"/></span>
 					</div>
 				</form>
 			</div>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

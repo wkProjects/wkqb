@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'bots/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'bots/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Eigene Befehle für {{ bot.name }}</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
@@ -16,9 +14,6 @@
 					<div class="row"><span class="formw"><input class="formfield" type="text" name="cmdname[]" value="{{ cmd.name }}" /> <input class="formfield" type="text" name="cmdout[]" value="{{ cmd.output }}" /> <select name="cmdfluest[]"><option value="0" {% if cmd.whisper == 0 %}selected="selected"{% endif %}>Keine Aktion beim Fl&uuml;stern</option><option value="1" {% if cmd.whisper == 1 %}selected="selected"{% endif %}>Kann nur gefl&uuml;stert werden</option><option value="2" {% if cmd.whisper == 2 %}selected="selected"{% endif %}>Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0" {% if cmd.level == 0 %}selected="selected"{% endif %}>Gast</option><option value="1" {% if cmd.level == 1 %}selected="selected"{% endif %}>Registriert</option><option value="2" {% if cmd.level == 2 %}selected="selected"{% endif %}>Mod</option><option value="3" {% if cmd.level == 3 %}selected="selected"{% endif %}>Admin</option><option value="4" {% if cmd.level == 4 %}selected="selected"{% endif %}>Master</option></select></span></div>
 					{% endfor %}
 					<input type="submit" size="25" name="submit" id="submit" value="Absenden" />
-					<div class="spacer">
-						&nbsp;
-					</div>
 				</form>
 			</div>
 			<p>Anleitung:</p>
@@ -34,9 +29,6 @@
 			<p>Um einen Befehl zu l&ouml;schen, l&ouml;scht einfach dessen Namen oder die Ausgabe ;-)</p>
 			<p>HTML könnt ihr in der Ausgabe benutzen. Ist der Bot im Chat Admin, funktioniert jedes HTML, sonst nur das, was Webkicks normalen Chattern erlaubt: <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code>, <code>&lt;s&gt;</code>, <code>&lt;small&gt;</code>, <code>&lt;sup&gt;</code>, <code>&lt;sub&gt;</code> und <code>&lt;font color=…&gt;</code> bzw. <code>face=…</code> ohne Anführungszeichen. Was Chatter beim Befehl mitschicken (%PARAM%), zeigt der Bot immer als Text. Seid trotzdem vorsichtig, wem ihr Befehle wie <code>/kick %PARAM%</code> freigebt!</p>
 			<p>Außerdem sind zufällige Reaktionen möglich! Dazu werden die Texte, zwischen denen der Bot wählen soll, in einen Block geschrieben und mit der Variable %OR% getrennt:<br />
-			<code><span style="color:#F00;">R{</span>Text1<span style="color:#F00;">%OR%</span>Text2<span style="color:#F00;">}/R</span></code>
+			<code><span class="syntax">R{</span>Text1<span class="syntax">%OR%</span>Text2<span class="syntax">}/R</span></code>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

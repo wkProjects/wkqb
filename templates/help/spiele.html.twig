@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'help/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'help/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3 class="headline">Spiele</h3>
 		<div class="part">
 			<p>Der wkQB kennt fünf Spiele. Sie laufen immer öffentlich im Chat, auch wenn du den Startbefehl flüsterst. Jedes Spiel läuft höchstens einmal gleichzeitig, verschiedene Spiele können aber nebeneinander laufen. Wer Spiele starten darf, stellen die Verwalter des Bots ein, mitspielen dürfen alle, die Befehle benutzen dürfen. Bei Lösungen und Antworten ist die Groß- und Kleinschreibung egal.</p>
@@ -62,7 +60,4 @@
 				<li>Wer als Letzter übrig bleibt, gewinnt. Nach 10 bis 20 Würfen ist die Kartoffel kalt, dann gewinnen alle, die noch dabei sind.</li>
 			</ul>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

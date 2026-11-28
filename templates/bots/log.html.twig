@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'bots/_sidebar.html.twig' %}
-	<div id="right-content-forms">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'bots/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Log für {{ bot.name }}</h3>
 		<div class="part">
 			<div class="formwrapper">
@@ -24,13 +22,7 @@
 				</table>
 			</div>
 		</div>
-	</div>
-	<div id="right-sidebar">
-		<h3 class="headline">Info</h3>
-		<div class="part" id="infobox">
+{% endblock %}
+{% block info %}
 			<p>Hier kannst du die Systemlogs deines Bots sehen!</p>
-		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

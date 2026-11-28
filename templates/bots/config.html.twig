@@ -1,48 +1,37 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'bots/_sidebar.html.twig' %}
-	<div id="right-content-forms">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'bots/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Allgemeine Einstellungen für {{ bot.name }}</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
 				<form method="post" action="/admin/config/{{ bot.index }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn du hier einen Haken setzt, wird der Bot automatisch gestartet, wenn er einmal ausgeloggt ist.&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Wenn du hier einen Haken setzt, wird der Bot automatisch gestartet, wenn er einmal ausgeloggt ist.</p></template>
 						<label for="autostart">Autostart:</label><span class="formw"><input type="checkbox" name="autostart" id="autostart" value="1" {% if form.autostart %}checked="checked" {% endif %}/> Aktiv</span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Hier kannst du bestimmen, wie sich der Bot Gästen gegenüber verhalten soll.&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Hier kannst du bestimmen, wie sich der Bot Gästen gegenüber verhalten soll.</p></template>
 						<label for="guestmode">Gastmodus:</label><span class="formw"><select class="formfield" name="guestmode" id="guestmode"><option value="0" {% if form.guestmode == 0 %}selected="selected"{% endif %}>Ignorieren</option><option value="1" {% if form.guestmode == 1 %}selected="selected"{% endif %}>Nur begr&uuml;&szlig;en</option><option value="2" {% if form.guestmode == 2 %}selected="selected"{% endif %}>Wie registrierte</option></select></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Hier kannst du bestimmen, welchen Level ein User haben muss, um Spiele zu starten.&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Hier kannst du bestimmen, welchen Level ein User haben muss, um Spiele zu starten.</p></template>
 						<label for="canstartgames">Spielstart:</label><span class="formw"><select class="formfield" name="canstartgames" id="canstartgames"><option value="0" {% if form.canstartgames == 0 %}selected="selected"{% endif %}>Jeder</option><option value="1" {% if form.canstartgames == 1 %}selected="selected"{% endif %}>Registrierte</option><option value="2" {% if form.canstartgames == 2 %}selected="selected"{% endif %}>Moderatoren</option><option value="3" {% if form.canstartgames == 3 %}selected="selected"{% endif %}>Admins</option><option value="4" {% if form.canstartgames == 4 %}selected="selected"{% endif %}>Master</option></select></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Hier kannst du das neue Passwort des Bots eingeben.&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Hier kannst du das neue Passwort des Bots eingeben.</p></template>
 						<label for="newpw">Neues Passwort:</label><span class="formw"><input class="formfield" type="password" name="newpw" id="newpw" value="" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Mit welchem Zeichen sollen die Befehle beginnen?&lt;/p&gt;&lt;p&gt;&lt;span style=\'color: #F00; font-weight: bold;\'&gt;!&lt;/span&gt;ping&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Mit welchem Zeichen sollen die Befehle beginnen?</p><p><b class="syntax">!</b>ping</p></template>
 						<label for="cmdsign">Befehlszeichen:</label><span class="formw"><input class="formfield" type="text" name="cmdsign" id="cmdsign" value="{{ form.cmdsign }}" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Was soll der Bot sagen, wenn er sich einloggt?&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Was soll der Bot sagen, wenn er sich einloggt?</p></template>
 						<label for="jointext">Logintext:</label><span class="formw"><input class="formfield" type="text" name="jointext" id="jointext" value="{{ form.jointext }}" /></span>
 					</div>
-					<div class="row">
-						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>
-					</div>
-					<div class="spacer">
-						&nbsp;
+					<div class="row buttons">
+						<span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>
 					</div>
 				</form>
 			</div>
 		</div>
-	</div>
-	<div id="right-sidebar">
-		<h3 class="headline">Info</h3>
-		<div class="part" id="infobox">
+{% endblock %}
+{% block info %}
 			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
-		</div> 
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

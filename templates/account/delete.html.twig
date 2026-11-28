@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'admin/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'admin/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Account löschen</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
@@ -12,7 +10,4 @@
 				<input type="submit" name="submit" value="Ja, ich möchte mich löschen" />
 			</form>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

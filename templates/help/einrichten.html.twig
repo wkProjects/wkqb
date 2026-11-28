@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'help/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'help/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3 class="headline">Bot einrichten</h3>
 		<div class="part">
 			<p>Diese Seite ist für alle, die einen wkQB auf wkqb.de verwalten. Die einzelnen Felder der Einstellungsseiten erklärt dort der Info-Kasten, wenn du mit der Maus darüberfährst.</p>
@@ -53,7 +51,4 @@
 			<p>In Sprüchen, Begrüßungen, eigenen Befehlen, KI-Antworten und Kalender-Nachrichten kannst du HTML benutzen. Ist der Bot im Chat Admin, funktioniert jedes HTML, sonst nur das, was Webkicks normalen Chattern erlaubt. Was Chatter dem Bot schreiben, gibt er dagegen nie als HTML aus, auch nicht mit <code>!say</code>.</p>
 			<p>Webkicks nimmt Nachrichten nur bis etwa 800 Zeichen an. Längere Texte kürzt der Bot, schreib deshalb lieber mehrere kurze. Welche Platzhalter wie <code>%USER%</code> es gibt, steht auf den jeweiligen Einstellungsseiten.</p>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

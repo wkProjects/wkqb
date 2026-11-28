@@ -183,7 +183,8 @@ final class OutputEscapingTest extends WebTestCase
             $response = $this->browser->get('admin/master/0');
 
             $this->assertOk($response);
-            $this->assertEscapedOnce($response->body, $payload, null);
+            // the label and the info text of the manager's checkbox
+            $this->assertEscapedOnce($response->body, $payload, 2);
         } finally {
             TestDatabase::run('UPDATE `users` SET `u_nick` = ? WHERE `u_id` = ?', [TestDatabase::COMANAGER, TestDatabase::COMANAGER_ID]);
         }
@@ -251,11 +252,9 @@ final class OutputEscapingTest extends WebTestCase
         foreach (['<script>alert', '"><script', '<b>x</b>', '"><b>', '"><i>', '&<b'] as $raw) {
             $this->assertStringNotContainsString($raw, $body, 'unescaped markup');
         }
-        // the help texts of the forms are HTML inside an attribute (onmouseover="showInfo('...')"), where a name
-        // is deliberately escaped twice; everything else must not contain double escaped text
-        $outsideHelp = (string) preg_replace('/ onmouseover="[^"]*"/', '', $body);
+        // the help texts of the forms are plain markup in <template class="info"> now, nothing is escaped twice
         foreach (['&amp;lt;', '&amp;gt;', '&amp;quot;', '&amp;#039;', '&amp;amp;'] as $doubleEscaped) {
-            $this->assertStringNotContainsString($doubleEscaped, $outsideHelp, 'double escaped');
+            $this->assertStringNotContainsString($doubleEscaped, $body, 'double escaped');
         }
     }
 }

@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'help/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'help/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3 class="headline">So funktioniert der Bot</h3>
 		<div class="part">
 			<p>Der wkQB ist ein Chatter wie du: Er loggt sich in einen Webkicks-Chat ein, liest mit und schreibt Nachrichten. Was er genau macht, legen die Leute fest, die ihn hier auf wkqb.de verwalten. Je nach Einstellung sendet er Zitate und geplante Nachrichten, begrüßt Chatter, reagiert auf bestimmte Nachrichten, kennt eigene Befehle und spielt Spiele mit euch.</p>
@@ -42,7 +40,4 @@
 			<p>Der Bot kann auf Nachrichten antworten, in denen ein bestimmtes Wort vorkommt oder die zu einem Muster (einem regulären Ausdruck) passen. Was er worauf antwortet, legen die Verwalter fest. Mit künstlicher Intelligenz im heutigen Sinne hat das nichts zu tun, die Funktion heißt nur schon seit 2011 so.</p>
 			<p>Passen mehrere Einträge zu einer Nachricht, antwortet nur der erste. Auf geflüsterte Nachrichten antwortet der Bot nur, wenn die Verwalter das eingeschaltet haben, und dann flüsternd.</p>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

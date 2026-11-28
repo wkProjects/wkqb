@@ -1,8 +1,6 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'bots/_sidebar.html.twig' %}
-	<div id="right-content-forms">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'bots/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Master-Einstellungen für {{ bot.name }}</h3>
 		<div class="part">
 			{% include '_notes.html.twig' %}
@@ -10,52 +8,41 @@
 			<div class="formwrapper">
 				<form method="post" action="/admin/master/{{ bot.index }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wer soll der neue Master sein? Nur der Master kann diese Seite sehen!&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Wer soll der neue Master sein? Nur der Master kann diese Seite sehen!</p></template>
 						<label for="newmaster">Master:</label><span class="formw"><input class="formfield" type="text" name="newmaster" id="newmaster" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Wer soll der neue Bot-Hauptadmin sein? Nur dieser kann alle Bot-Befehle nutzen!&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Wer soll der neue Bot-Hauptadmin sein? Nur dieser kann alle Bot-Befehle nutzen!</p></template>
 						<label for="botha">Bot-Hauptadmin:</label><span class="formw"><input class="formfield" type="text" name="botha" id="botha" value="{{ form.chatmaster }}" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter sollen Bot-Admin sein?&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Welche Chatter sollen Bot-Admin sein?</p></template>
 						<label for="admins">Admins:</label><span class="formw"><textarea name="admins" rows="5" cols="30" id="admins" wrap="off">{{ form.admins }}</textarea></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter sollen Bot-Mod sein?&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Welche Chatter sollen Bot-Mod sein?</p></template>
 						<label for="mods">Mods:</label><span class="formw"><textarea name="mods" rows="5" cols="30" id="mods" wrap="off">{{ form.mods }}</textarea></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Welche Chatter soll der Bot ignorieren? Er reagiert dann nicht auf ihre Befehle und Nachrichten und begrüßt sie nicht. Bot-Hauptadmin, Bot-Admins und Bot-Mods werden nie ignoriert.&lt;/p&gt;&lt;p&gt;Bot-Mods können die Liste auch im Chat mit !ignore NAME und !unignore NAME ändern. Änderungen hier gelten nach !reload oder dem nächsten Start des Bots.&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Welche Chatter soll der Bot ignorieren? Er reagiert dann nicht auf ihre Befehle und Nachrichten und begrüßt sie nicht. Bot-Hauptadmin, Bot-Admins und Bot-Mods werden nie ignoriert.</p><p>Bot-Mods können die Liste auch im Chat mit !ignore NAME und !unignore NAME ändern. Änderungen hier gelten nach !reload oder dem nächsten Start des Bots.</p></template>
 						<label for="ignored">Ignoriert:</label><span class="formw"><textarea name="ignored" rows="5" cols="30" id="ignored" wrap="off">{{ form.ignored }}</textarea></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Soll der Bot eine neue ID bekommen?&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Soll der Bot eine neue ID bekommen?</p></template>
 						<label for="newid">Neue ID erzeugen:</label><span class="formw"><input type="checkbox" name="newid" id="newid" value="1" /></span>
 					</div>
-					<div class="row" onmouseover="showInfo('&lt;p&gt;Hierdurch wird der Bot samt allen Einstellungen aus unserer Datenbank gelöscht! Dies lässt sich nicht rückgängig machen.&lt;/p&gt;');">
+					<div class="row"><template class="info"><p>Hierdurch wird der Bot samt allen Einstellungen aus unserer Datenbank gelöscht! Dies lässt sich nicht rückgängig machen.</p></template>
 						<label for="delbot">Bot löschen:</label><span class="formw"><input type="checkbox" name="delbot" id="delbot" value="1" /></span>
 					</div>
 {% if managers %}
-					<br /><fieldset><legend onmouseover="showInfo('&lt;p&gt;Wenn du bei einem Verwalter einen Haken setzt, entfernst du ihn aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;');">Verwalter</legend>
+					<br /><fieldset><legend><template class="info"><p>Wenn du bei einem Verwalter einen Haken setzt, entfernst du ihn aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!</p></template>Verwalter</legend>
 {% for manager in managers %}
-{#- the nick lands in a JavaScript string inside an attribute: HTML-escaped for the text shown by showInfo(), backslashes doubled for the string, escaped again for the attribute -#}
-						<div class="row" onmouseover="showInfo('&lt;p&gt;Wenn du diesen Haken setzt, entfernst du &quot;{{ manager.nick|e|replace({'\\': '\\\\'}) }}&quot; aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!&lt;/p&gt;');"><label for="manager_{{ manager.id }}">{{ manager.nick }} ({{ manager.viaId ? 'ID' : 'Bot-Daten' }}):</label><span class="formw"><input type="checkbox" name="managers[]" id="manager_{{ manager.id }}" value="{{ manager.id }}" /></span></div>
+						<div class="row"><template class="info"><p>Wenn du diesen Haken setzt, entfernst du "{{ manager.nick }}" aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!</p></template><label for="manager_{{ manager.id }}">{{ manager.nick }} ({{ manager.viaId ? 'ID' : 'Bot-Daten' }}):</label><span class="formw"><input type="checkbox" name="managers[]" id="manager_{{ manager.id }}" value="{{ manager.id }}" /></span></div>
 {% endfor %}
 					</fieldset>
 {% endif %}
-					<div class="row">
-						<span class="label">&nbsp;</span><span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>
-					</div>
-					<div class="spacer">
-						&nbsp;
+					<div class="row buttons">
+						<span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden" /></span>
 					</div>
 				</form>
 			</div>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-	<div id="right-sidebar">
-		<h3 class="headline">Info</h3>
-		<div class="part" id="infobox">
+{% endblock %}
+{% block info %}
 			<p>Fahre mit der Maus über die Felder, um dir Informationen zu ihnen anzeigen zu lassen!</p>
-		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

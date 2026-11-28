@@ -1,15 +1,10 @@
-{% extends 'layout.html.twig' %}
-{% block content %}
-<div id="content-container">
-{% include 'admin/_sidebar.html.twig' %}
-	<div id="right-content">
+{% extends 'page.html.twig' %}
+{% block sidebar %}{% include 'admin/_sidebar.html.twig' %}{% endblock %}
+{% block main %}
 		<h3>Wie gehts nun weiter?</h3>
 		<div class="part">
 			<p>Wenn ihr noch Bots hinzufügen wollt, klickt links auf "Bot hinzufügen".</p>
 			<p>Ihr wollt eure Bots konfigurieren? Klickt oben auf euren Bot! Grüne Bots sind gestartet, Rote hingegen laufen nicht.</p>
 			<p>Der Rest sollte selbsterklärend sein ;-) Und damit viel Spaß!</p>
 		</div>
-	</div>
-	<div class="clear">&nbsp;</div>
-</div>
 {% endblock %}

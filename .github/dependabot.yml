@@ -6,6 +6,11 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
+    groups:
+      # Symfony releases its components together; one PR instead of one per component
+      symfony:
+        patterns:
+          - "symfony/*"
 
   # The ALTCHA widget (package.json); RegistrationTest checks it against the PHP library
   - package-ecosystem: "npm"

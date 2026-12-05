@@ -19,7 +19,7 @@ RUN npm ci --ignore-scripts --no-fund --no-audit && npm run build
 
 # Pinned by digest: after every build of its main branch, docker-php-runtime opens a pull request here with the new one
 # (.github/runtime-update.sh there)
-FROM ghcr.io/wkprojects/docker-php-runtime:main@sha256:d887068738e42fca9044f387cf91daa8fdb70325a22dc11d7b03f60458216afc
+FROM ghcr.io/wkprojects/docker-php-runtime:main@sha256:e3b4bd66a0662b1d6bc223369f5f77ac89f1bd40e965e902ae0258a9d74460d6
 
 # Everything except web/ stays outside the document root (/var/www/html)
 COPY --from=builder /app/vendor /var/www/vendor

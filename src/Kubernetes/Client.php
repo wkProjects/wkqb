@@ -7,7 +7,7 @@ namespace Wkqb\Kubernetes;
 use GuzzleHttp\Client as HttpClient;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\ResponseException;
 
 /**
  * The few calls to the Kubernetes API the web interface needs: list, get, create, replace
@@ -135,8 +135,8 @@ final class Client
         }
         try {
             $response = $this->http->request($method, rtrim($this->endpoint, '/') . $path, $options);
-        } catch (RequestException $e) {
-            if ($allowNotFound && $e->getResponse()?->getStatusCode() === 404) {
+        } catch (ResponseException $e) {
+            if ($allowNotFound && $e->getResponse()->getStatusCode() === 404) {
                 return null;
             }
             throw new KubernetesException("Kubernetes API: {$method} {$path} failed: " . self::reason($e), 0, $e);
@@ -149,12 +149,9 @@ final class Client
     }
 
     /** The message of the API's Status object, if there is one */
-    private static function reason(RequestException $e): string
+    private static function reason(ResponseException $e): string
     {
         $response = $e->getResponse();
-        if ($response === null) {
-            return $e->getMessage();
-        }
         $status = json_decode((string) $response->getBody(), true);
         $message = is_array($status) && is_string($status['message'] ?? null) ? $status['message'] : '';
         return trim($response->getStatusCode() . ' ' . $message);

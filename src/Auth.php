@@ -29,6 +29,7 @@ final readonly class Auth
 
         if ($account === null || (int) $account['u_login_locked_until'] > time()) {
             // Unknown or locked: the password is not checked at all (no guessing during the lock), but the time is the same
+            // @phpstan-ignore function.resultUnused (only called for its running time)
             password_verify($password, self::DUMMY_HASH);
             return self::ERROR;
         }

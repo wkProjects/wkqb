@@ -20,9 +20,9 @@ use wkprojects\wkapi\Exception\WkApiException;
  * run is stored in the database: `b_running` (set by the login/logout buttons) or `b_autostart`.
  * supervise() compares that with the pods: it restarts bots after a crash (at most MAX_CRASHES
  * within CRASH_WINDOW, then they stay off), after the cluster ended their pod, or when their pod
- * is missing, and it migrates bots still running as Deployments. A bot whose chat login fails is
- * only switched off after MAX_LOGIN_FAILURES runs within LOGIN_FAILURE_WINDOW, as Webkicks can
- * look like it rejects the credentials while it restarts (nightly maintenance).
+ * is missing. A bot whose chat login fails is only switched off after MAX_LOGIN_FAILURES runs
+ * within LOGIN_FAILURE_WINDOW, as Webkicks can look like it rejects the credentials while it
+ * restarts (nightly maintenance).
  *
  * Pods pull the image only when they start, and bots now stay logged in for months, so updateImages()
  * restarts those whose image is older than what their tag points to (nightly, see SuperviseBotsCommand).
@@ -169,17 +169,15 @@ final class BotController
         }
         $this->db->query('UPDATE `bots` SET `b_running` = 0 WHERE `b_id` = ?', [$botId]);
 
-        // a Deployment from before the switch to pods would recreate the pod
-        $wasRunning = $this->kubernetes->delete('Deployment', BotManifests::name($botId));
-        foreach ($this->fetchPods($botId) as $pod) {
-            $wasRunning = $wasRunning || $pod->state === BotPodState::Running;
+        $pods = $this->fetchPods($botId);
+        foreach ($pods as $pod) {
             if ($pod->state !== BotPodState::Stopping) {
                 $this->kubernetes->delete('Pod', $pod->name, $pod->state === BotPodState::Running ? null : 0);
             }
         }
         $this->kubernetes->delete('Secret', BotManifests::name($botId));
         $this->pods = null;
-        return $wasRunning ? true : 'notloggedin';
+        return array_any($pods, static fn (BotPod $pod): bool => $pod->state === BotPodState::Running) ? true : 'notloggedin';
     }
 
     /**
@@ -194,20 +192,6 @@ final class BotController
         $bots = [];
         foreach ($this->db->all('SELECT `b_id`, `b_running`, `b_autostart` FROM `bots`') as $row) {
             $bots[(string) $row['b_id']] = ['running' => (int) $row['b_running'] === 1, 'autostart' => (int) $row['b_autostart'] === 1];
-        }
-
-        // bots still running as Deployments: delete the Deployment (its pod stops gracefully), the
-        // pod is created by a later run, once the old one is gone
-        foreach ($this->kubernetes->list('Deployment', ['app' => 'wkqb']) as $deployment) {
-            $name = (string) ($deployment['metadata']['name'] ?? '');
-            $botId = (string) ($deployment['metadata']['labels']['id'] ?? substr($name, 5));
-            $this->kubernetes->delete('Deployment', $name);
-            if (isset($bots[$botId])) {
-                $this->db->query('UPDATE `bots` SET `b_running` = 1 WHERE `b_id` = ?', [$botId]);
-                $bots[$botId]['running'] = true;
-                $this->log->write($botId, 'INFO', self::SUPERVISOR_LOGGER, 'Bot wird auf das neue Startverfahren umgestellt und gleich neu gestartet.');
-            }
-            $report[] = "{$botId}: Deployment entfernt (Umstellung auf Pod)";
         }
 
         $this->pods = null;

@@ -107,7 +107,7 @@ final class BotManifests
     }
 
     /**
-     * Labels selecting all pods of a bot, including those of the Deployments used before.
+     * Labels selecting all pods of a bot.
      *
      * @return array{app: string, id: string}
      */

@@ -6,7 +6,7 @@ namespace Wkqb\Tests\Support;
 
 /**
  * Fake Kubernetes API behind /__k8s (KUBE_API_ENDPOINT) for the calls of Wkqb\Kubernetes\Client:
- * list (with label selector)/get/create/replace/delete of Pods, Secrets and Deployments. The objects
+ * list (with label selector)/get/create/replace/delete of Pods and Secrets. The objects
  * are kept in a JSON file, so the test process can inspect and prepare them (e.g. a crashed pod).
  * Created pods are "Running"; deleting removes objects at once (no grace period).
  */
@@ -14,10 +14,7 @@ final class FakeKubernetes
 {
     public const TOKEN = 'test-kube-token';
 
-    private const KINDS = [
-        'apis/apps/v1' => ['deployments' => 'Deployment'],
-        'api/v1' => ['secrets' => 'Secret', 'pods' => 'Pod'],
-    ];
+    private const KINDS = ['secrets' => 'Secret', 'pods' => 'Pod'];
 
     /**
      * @return array{int, string} status, JSON body
@@ -37,13 +34,13 @@ final class FakeKubernetes
         if ($authorization !== 'Bearer ' . self::TOKEN) {
             return self::status(401, 'Unauthorized');
         }
-        if (preg_match('#^/(apis/apps/v1|api/v1)/namespaces/([^/]+)/([a-z]+)(?:/([^/]+))?$#', $path, $m) !== 1
-            || !isset(self::KINDS[$m[1]][$m[3]])) {
+        if (preg_match('#^/api/v1/namespaces/([^/]+)/([a-z]+)(?:/([^/]+))?$#', $path, $m) !== 1
+            || !isset(self::KINDS[$m[2]])) {
             return self::status(404, 'the server could not find the requested resource');
         }
-        $kind = self::KINDS[$m[1]][$m[3]];
-        $namespace = $m[2];
-        $name = isset($m[4]) ? rawurldecode($m[4]) : null;
+        $kind = self::KINDS[$m[2]];
+        $namespace = $m[1];
+        $name = isset($m[3]) ? rawurldecode($m[3]) : null;
 
         return self::locked(function (array &$objects) use ($method, $kind, $namespace, $name, $body, $selector): array {
             $key = "{$kind}/{$namespace}/{$name}";
@@ -104,7 +101,7 @@ final class FakeKubernetes
     }
 
     /**
-     * Stores an object directly, e.g. a running or failing deployment.
+     * Stores an object directly, e.g. a running or failing pod.
      *
      * @param array<string, mixed> $object with kind, metadata.name and metadata.namespace
      */
@@ -115,16 +112,6 @@ final class FakeKubernetes
             $namespace = (string) $object['metadata']['namespace'];
             $objects["{$kind}/{$namespace}/{$object['metadata']['name']}"] = self::stored($object, $kind, $namespace);
         });
-    }
-
-    /**
-     * A Deployment of the bot as versions before the switch to pods created it, with its pod.
-     */
-    public static function putBotDeployment(string $botId): void
-    {
-        $labels = ['app' => 'wkqb', 'id' => $botId];
-        self::put(['kind' => 'Deployment', 'metadata' => ['name' => "wkqb-{$botId}", 'namespace' => 'wkqb', 'labels' => $labels]]);
-        self::put(['kind' => 'Pod', 'metadata' => ['name' => "wkqb-{$botId}-7d9f8b6c5-x2x4q", 'namespace' => 'wkqb', 'labels' => $labels]]);
     }
 
     /**
@@ -157,14 +144,6 @@ final class FakeKubernetes
                 'imageID' => "ghcr.io/wkprojects/wkqb@{$digest}",
             ]]],
         ]);
-    }
-
-    /** Removes an object, e.g. the pod of a Deployment once it terminated. */
-    public static function remove(string $kind, string $name, string $namespace = 'wkqb'): void
-    {
-        self::locked(static function (array &$objects) use ($kind, $name, $namespace): void {
-            unset($objects["{$kind}/{$namespace}/{$name}"]);
-        });
     }
 
     /** @return list<string> names of the stored objects of a kind */

@@ -152,15 +152,6 @@ final class BotLifecycleTest extends WebTestCase
         $this->assertSame(0, $this->running());
     }
 
-    public function testStopOfABotStillRunningAsDeployment(): void
-    {
-        FakeKubernetes::putBotDeployment(TestDatabase::BOT_ID);
-
-        $this->assertSame('true', $this->browser->submit('js/botlogout.php?id=0', [])->body);
-
-        $this->assertSame([], FakeKubernetes::objects());
-    }
-
     public function testStopWhenNotRunning(): void
     {
         $response = $this->browser->submit('js/botlogout.php?id=0', []);

@@ -11,7 +11,7 @@ use Wkqb\Tests\Support\WebTestCase;
 
 /**
  * The supervision by `bin/console cron:supervise-bots` (Wkqb\Bot\BotController::supervise()): starts bots that should run,
- * restarts them after crashes (at most 3 within 24 hours) and evictions, migrates Deployments.
+ * restarts them after crashes (at most 3 within 24 hours) and evictions.
  */
 final class BotSupervisionTest extends WebTestCase
 {
@@ -173,22 +173,6 @@ final class BotSupervisionTest extends WebTestCase
 
         $this->assertSame([self::POD], FakeKubernetes::names('Pod'));
         $this->assertSame([], $this->log());
-    }
-
-    public function testMigratesDeploymentToPod(): void
-    {
-        FakeKubernetes::putBotDeployment(TestDatabase::BOT_ID);
-
-        // first run: the Deployment goes, its pod is still stopping
-        $this->runCron();
-        $this->assertSame([], FakeKubernetes::names('Deployment'));
-        $this->assertSame([1, 0], $this->flags());
-
-        // the old pod is gone: second run starts the bot as a Pod
-        FakeKubernetes::remove('Pod', 'wkqb-' . TestDatabase::BOT_ID . '-7d9f8b6c5-x2x4q');
-        $this->runCron();
-        $this->assertSame([self::POD], FakeKubernetes::names('Pod'));
-        $this->assertSame('Never', FakeKubernetes::object('Pod', self::POD)['spec']['restartPolicy'] ?? null);
     }
 
     public function testRemovesPodsOfUnknownBots(): void

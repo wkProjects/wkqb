@@ -10,7 +10,7 @@ namespace Wkqb\Kubernetes;
  */
 final class BotManifests
 {
-    public const NAMESPACE = 'wkqb';
+    public const KUBERNETES_NAMESPACE = 'wkqb';
     /** The bot image's repository on ghcr.io (Wkqb\Kubernetes\ImageRegistry) */
     public const REPOSITORY = 'wkprojects/wkqb';
     private const IMAGE = 'ghcr.io/' . self::REPOSITORY . ':';
@@ -39,7 +39,7 @@ final class BotManifests
             'type' => 'Opaque',
             'metadata' => [
                 'name' => self::name($botId),
-                'namespace' => self::NAMESPACE,
+                'namespace' => self::KUBERNETES_NAMESPACE,
                 'labels' => self::labels($botId, $server, $chat, $username),
             ],
             'data' => array_map('base64_encode', $data),
@@ -60,7 +60,7 @@ final class BotManifests
             'kind' => 'Pod',
             'metadata' => [
                 'name' => self::name($botId),
-                'namespace' => self::NAMESPACE,
+                'namespace' => self::KUBERNETES_NAMESPACE,
                 'labels' => self::labels($botId, $server, $chat, $username),
             ],
             'spec' => [

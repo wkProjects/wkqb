@@ -17,7 +17,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-fund --no-audit && npm run build
 
-FROM ghcr.io/wkprojects/docker-php-runtime:main
+# Pinned by digest: after every build of its main branch, docker-php-runtime opens a pull request here with the new one
+# (.github/runtime-update.sh there)
+FROM ghcr.io/wkprojects/docker-php-runtime:main@sha256:d887068738e42fca9044f387cf91daa8fdb70325a22dc11d7b03f60458216afc
 
 # Everything except web/ stays outside the document root (/var/www/html)
 COPY --from=builder /app/vendor /var/www/vendor

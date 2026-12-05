@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Unit\Webkicks;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Wkqb\Webkicks\ChatFactory;
@@ -54,6 +60,28 @@ final class ChatFactoryTest extends TestCase
     {
         self::assertInstanceOf(ChatFactory::class, ChatFactory::fromEnv([]));
         self::assertInstanceOf(ChatFactory::class, ChatFactory::fromEnv(['WEBKICKS_FETCH_URL' => 'http://127.0.0.1/{server}/']));
+    }
+
+    /** @return iterable<string, array{list<Response|\Throwable>, string}> answers as recorded on Webkicks */
+    public static function chatStates(): iterable
+    {
+        $toChat = new Response(301, ['Location' => 'https://server2.webkicks.de/testchat/']);
+        $toStart = new Response(301, ['Location' => 'https://www.webkicks.de/']);
+        yield 'known chat' => [[$toChat, new Response(200, [], '<title>testchat</title>')], 'ok'];
+        yield 'locked' => [[$toChat, new Response(200, [], 'Chat gesperrt.')], 'locked'];
+        yield 'unknown chat' => [[new Response(404)], 'missing'];
+        yield 'redirect to the start page' => [[$toStart, new Response(200, [], '<title>Webkicks</title>')], 'missing'];
+        yield 'server error' => [[new Response(503)], 'unknown'];
+        yield 'network error' => [[new ConnectException('timeout', new Request('GET', '/'))], 'unknown'];
+    }
+
+    /** @param list<Response|\Throwable> $answers */
+    #[DataProvider('chatStates')]
+    public function testChatState(array $answers, string $state): void
+    {
+        $http = new Client(['handler' => HandlerStack::create(new MockHandler($answers))]);
+
+        self::assertSame($state, (new ChatFactory('', $http))->chatState('2', 'testchat'));
     }
 
     public function testServersConstant(): void

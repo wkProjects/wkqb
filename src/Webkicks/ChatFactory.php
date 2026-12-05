@@ -9,6 +9,7 @@ use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\TransferStats;
 use Psr\Http\Message\RequestInterface;
 use wkprojects\wkapi\Chat;
 use wkprojects\wkapi\Exception\ApiException;
@@ -25,9 +26,10 @@ final class ChatFactory
 {
     public const SERVERS = ['1', '2', '3', '4'];
 
-    private ?ClientInterface $http = null;
-
-    public function __construct(private readonly string $fetchUrl = '')
+    /**
+     * @param ClientInterface|null $http for tests; WEBKICKS_FETCH_URL doesn't apply to it
+     */
+    public function __construct(private readonly string $fetchUrl = '', private ?ClientInterface $http = null)
     {
     }
 
@@ -76,8 +78,10 @@ final class ChatFactory
     }
 
     /**
-     * What Webkicks says about a chat: 'ok', 'missing' (404), 'locked' ("Chat gesperrt.") or 'unknown'
-     * (other status, network error, timeout, unknown server). Webkicks chat names are case-sensitive.
+     * What Webkicks says about a chat: 'ok', 'missing' (404, or a redirect away from the chat),
+     * 'locked' ("Chat gesperrt.") or 'unknown' (other status, network error, timeout, unknown server).
+     * Webkicks chat names are case-sensitive. Known chats redirect /<chat> to /<chat>/, unknown ones answer
+     * /<chat> with 404 and /<chat>/ with a redirect to https://www.webkicks.de/.
      * Like WkStats\Webkicks::chatState().
      *
      * @param float $timeout seconds for the whole request, redirects included
@@ -88,18 +92,24 @@ final class ChatFactory
         if (!self::isValidServer($server) || $cid === '') {
             return 'unknown';
         }
+        $finalUri = null;
         try {
             // http_errors false: 4xx/5xx are answers too (404 = chat doesn't exist), not exceptions
             $response = $this->http()->request('GET', "https://server{$server}.webkicks.de/" . rawurlencode($cid), [
                 'http_errors' => false,
                 'timeout' => $timeout,
+                'on_stats' => static function (TransferStats $stats) use (&$finalUri): void {
+                    $finalUri = $stats->getEffectiveUri();
+                },
             ]);
         } catch (GuzzleException) {
             return 'unknown';
         }
         $status = $response->getStatusCode();
+        $leftChat = $finalUri !== null && !str_ends_with(rtrim(rawurldecode($finalUri->getPath()), '/'), '/' . $cid);
         return match (true) {
             $status === 404 => 'missing',
+            $status === 200 && $leftChat => 'missing',
             $status === 200 && str_contains((string) $response->getBody(), 'Chat gesperrt.') => 'locked',
             $status === 200 => 'ok',
             default => 'unknown',

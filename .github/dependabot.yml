@@ -27,3 +27,8 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    groups:
+      # Docker's build actions (buildx, build-push) in one PR
+      docker:
+        patterns:
+          - "docker/*"

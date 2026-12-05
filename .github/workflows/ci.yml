@@ -73,3 +73,36 @@ jobs:
 
       - name: Tests
         run: composer test
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read   # checkout
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true   # into the local Docker, for the check below; not pushed
+          tags: wkqb:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # The builder stage installs with --ignore-platform-reqs: this checks that the runtime image has the PHP version
+      # and extensions composer.json asks for (e.g. after an update of docker-php-runtime)
+      - name: Check PHP version and extensions in the image
+        run: |
+          docker run --rm --entrypoint cat composer:2 /usr/bin/composer > "$RUNNER_TEMP/composer"
+          docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 \
+            -v "$RUNNER_TEMP/composer:/usr/local/bin/composer:ro" \
+            -v "$PWD/composer.json:/var/www/composer.json:ro" \
+            -v "$PWD/composer.lock:/var/www/composer.lock:ro" \
+            -w /var/www wkqb:ci php /usr/local/bin/composer check-platform-reqs --no-dev

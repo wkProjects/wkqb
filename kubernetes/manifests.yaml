@@ -1,0 +1,102 @@
+# Local development only: namespace and credentials the web interface uses to manage bot deployments.
+# Apply with: kubectl --context minikube apply -f .ddev/manifests.yaml
+# Token:      kubectl --context minikube -n wkqb get secret web-controller-token -o jsonpath='{.data.token}' | base64 -d
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wkqb
+  labels:
+    # Pods that aren't "restricted" (Wkqb\Kubernetes\BotManifests::pod()) are rejected
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: web-controller
+  namespace: wkqb
+---
+apiVersion: v1
+kind: Secret
+type: kubernetes.io/service-account-token
+metadata:
+  name: web-controller-token
+  namespace: wkqb
+  annotations:
+    kubernetes.io/service-account.name: web-controller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: bot-controller
+  namespace: wkqb
+# Only what Wkqb\Kubernetes\Client does; no list of Secrets, no exec/logs (subresources)
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "create", "delete"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create", "update", "delete"]
+  # bots still running as Deployments from before the switch to Pods (BotController::stop()/supervise())
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["list", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bot-controller
+  namespace: wkqb
+subjects:
+  - kind: ServiceAccount
+    name: web-controller
+roleRef:
+  kind: Role
+  name: bot-controller
+  apiGroup: rbac.authorization.k8s.io
+---
+# What the bot pods (Wkqb\Kubernetes\BotManifests::pod()) may reach: nothing may connect to them, and they only make
+# HTTPS requests (Webkicks, and the web interface for their settings) and DNS lookups. Everything else is blocked,
+# e.g. the Kubernetes API (6443), Coolify, the database, SSH, other pods and the cloud metadata service.
+#
+# Production (k3s, whose built-in network policy controller enforces it):
+#   kubectl -n wkqb apply -f kubernetes/bot-network-policy.yaml
+# minikube's default network plugin doesn't enforce network policies; there it changes nothing.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wkqb-bots
+  namespace: wkqb
+spec:
+  podSelector:
+    matchLabels:
+      app: wkqb
+  policyTypes: [Ingress, Egress]
+  # no ingress rules: no connections to the bots
+  egress:
+    # DNS (CoreDNS)
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # HTTPS anywhere but inside the cluster. Private addresses stay allowed on purpose: wkqb.de runs on the same
+    # server, so the bots' requests to it end at Coolify's proxy container (a private Docker address), and the policy
+    # sees that address. The port is what keeps the bots away from everything else on the server.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.42.0.0/16 # k3s pods
+              - 10.43.0.0/16 # k3s services (10.43.0.1:443 is the Kubernetes API)
+      ports:
+        - protocol: TCP
+          port: 443

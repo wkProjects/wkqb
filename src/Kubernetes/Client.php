@@ -13,7 +13,7 @@ use GuzzleHttp\Exception\ResponseException;
  * The few calls to the Kubernetes API the web interface needs: list, get, create, replace
  * and delete Pods, Secrets and (for the migration from Deployments) Deployments in one namespace.
  *
- * Needs the RBAC verbs of the Role in .ddev/manifests.yaml.
+ * Needs the RBAC verbs of the Role in kubernetes/manifests.yaml.
  */
 final class Client
 {

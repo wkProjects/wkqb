@@ -1,6 +1,7 @@
-# Local development only: namespace and credentials the web interface uses to manage bot deployments.
-# Apply with: kubectl --context minikube apply -f .ddev/manifests.yaml
-# Token:      kubectl --context minikube -n wkqb get secret web-controller-token -o jsonpath='{.data.token}' | base64 -d
+# The bots' namespace, the credentials the web interface uses to manage the bot pods, and the bots' network policy;
+# the same for production (k3s) and local development (minikube: add --context minikube).
+# Apply with:             kubectl apply -f kubernetes/manifests.yaml
+# Token (KUBE_API_TOKEN): kubectl -n wkqb get secret web-controller-token -o jsonpath='{.data.token}' | base64 -d
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -59,10 +60,8 @@ roleRef:
 # What the bot pods (Wkqb\Kubernetes\BotManifests::pod()) may reach: nothing may connect to them, and they only make
 # HTTPS requests (Webkicks, and the web interface for their settings) and DNS lookups. Everything else is blocked,
 # e.g. the Kubernetes API (6443), Coolify, the database, SSH, other pods and the cloud metadata service.
-#
-# Production (k3s, whose built-in network policy controller enforces it):
-#   kubectl -n wkqb apply -f kubernetes/bot-network-policy.yaml
-# minikube's default network plugin doesn't enforce network policies; there it changes nothing.
+# k3s' built-in network policy controller enforces it; minikube's default network plugin doesn't, there it changes
+# nothing.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

@@ -51,7 +51,7 @@ final class BotManifests
      * "Failed", and the cron job (Wkqb\Bot\BotController::supervise()) decides about a restart.
      *
      * The Pod meets the "restricted" Pod Security Standard, which the namespace enforces
-     * (.ddev/manifests.yaml): the bot only talks to Webkicks and the web interface, so it needs
+     * (kubernetes/manifests.yaml): the bot only talks to Webkicks and the web interface, so it needs
      * no privileges, no writable file system and no access to the Kubernetes API.
      *
      * @param string $server the server number, 1-4

@@ -9,6 +9,7 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Wkqb\App;
+use Wkqb\CronLog;
 use Wkqb\Kubernetes\KubernetesException;
 
 /**
@@ -16,11 +17,14 @@ use Wkqb\Kubernetes\KubernetesException;
  * cron:cleanup-chats of wkstats. Network errors, timeouts and any other status are skipped, never treated as
  * "chat gone". Running bots are never deleted: they are logged in, so the chat exists. If Kubernetes can't be
  * asked whether a bot runs, nothing is deleted.
- * Every line goes to the output and (except with --dry-run) to log/cleanup_bots.log.
+ * Every line goes to the output and (except with --dry-run) to the table cron_logs (Wkqb\CronLog); a run first
+ * deletes the entries older than CronLog::KEEP_DAYS.
  */
-#[AsCommand('cron:cleanup-bots', 'Löscht Bots, deren Chat es bei Webkicks nicht mehr gibt oder gesperrt ist')]
+#[AsCommand(self::NAME, 'Löscht Bots, deren Chat es bei Webkicks nicht mehr gibt oder gesperrt ist')]
 final class CleanupBotsCommand
 {
+    public const NAME = 'cron:cleanup-bots';
+
     /**
      * Safety net: if more bots look gone than this in one run, Webkicks is probably having
      * problems, so nothing gets deleted. Delete them with --expect if the list in the log is right.
@@ -28,9 +32,9 @@ final class CleanupBotsCommand
     private const MAX_DELETIONS_PER_RUN = 10;
     /** Seconds per request to Webkicks */
     private const TIMEOUT = 20;
-    private const LOG_FILE = __DIR__ . '/../../log/cleanup_bots.log';
 
     private OutputInterface $output;
+    private CronLog $cronLog;
     private bool $dryRun = false;
 
     public function __construct(private readonly App $app)
@@ -44,6 +48,10 @@ final class CleanupBotsCommand
     ): int {
         $this->output = $output;
         $this->dryRun = $dryRun;
+        $this->cronLog = new CronLog($this->app->db, self::NAME);
+        if (!$dryRun) {
+            $output->writeln($this->cronLog->deleteOld() . ' alte Log-Einträge gelöscht', OutputInterface::VERBOSITY_VERBOSE);
+        }
 
         $gone = [];
         $states = [];   // several bots can be in the same chat
@@ -111,9 +119,6 @@ final class CleanupBotsCommand
         if ($this->dryRun) {
             return;
         }
-        if (!is_dir(dirname(self::LOG_FILE))) {
-            @mkdir(dirname(self::LOG_FILE), 0775, true);
-        }
-        @file_put_contents(self::LOG_FILE, $line . PHP_EOL, FILE_APPEND | LOCK_EX);   // the output above is the record if this fails
+        $this->cronLog->write($message);
     }
 }

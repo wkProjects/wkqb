@@ -101,6 +101,23 @@ final class BotManifestsTest extends TestCase
         self::assertSame([['secretRef' => ['name' => 'wkqb-abcdef1234']]], $container['envFrom']);
     }
 
+    /** What the "restricted" Pod Security Standard requires, plus no API token and read-only files */
+    public function testPodIsRestricted(): void
+    {
+        $spec = BotManifests::pod('abcdef1234', '1', 'testchat', 'TestBot', 'img', false)['spec'];
+
+        self::assertFalse($spec['automountServiceAccountToken']);
+        self::assertFalse($spec['enableServiceLinks']);
+        self::assertTrue($spec['securityContext']['runAsNonRoot']);
+        self::assertSame(65534, $spec['securityContext']['runAsUser']);
+        self::assertSame(['type' => 'RuntimeDefault'], $spec['securityContext']['seccompProfile']);
+        self::assertSame([
+            'allowPrivilegeEscalation' => false,
+            'capabilities' => ['drop' => ['ALL']],
+            'readOnlyRootFilesystem' => true,
+        ], $spec['containers'][0]['securityContext']);
+    }
+
     public function testPodLogLevel(): void
     {
         $info = BotManifests::pod('a', '1', 'c', 'u', 'img', false)['spec']['containers'][0]['env'];

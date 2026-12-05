@@ -50,6 +50,10 @@ final class BotManifests
      * The bot runs as a bare Pod that is never restarted by Kubernetes: a crash leaves it in phase
      * "Failed", and the cron job (Wkqb\Bot\BotController::supervise()) decides about a restart.
      *
+     * The Pod meets the "restricted" Pod Security Standard, which the namespace enforces
+     * (.ddev/minikube-rbac.yaml): the bot only talks to Webkicks and the web interface, so it needs
+     * no privileges, no writable file system and no access to the Kubernetes API.
+     *
      * @param string $server the server number, 1-4
      * @return array<string, mixed>
      */
@@ -65,6 +69,18 @@ final class BotManifests
             ],
             'spec' => [
                 'restartPolicy' => 'Never',
+                // no token of the namespace's default ServiceAccount in the pod
+                'automountServiceAccountToken' => false,
+                // no *_SERVICE_HOST/_PORT variables of the other services in the namespace
+                'enableServiceLinks' => false,
+                'securityContext' => [
+                    'runAsNonRoot' => true,
+                    // the image's user "nobody" (Alpine); numeric, because the kubelet can only check a
+                    // numeric user for runAsNonRoot
+                    'runAsUser' => 65534,
+                    'runAsGroup' => 65534,
+                    'seccompProfile' => ['type' => 'RuntimeDefault'],
+                ],
                 'containers' => [[
                     'name' => 'wkqb',
                     'image' => $image,
@@ -78,6 +94,12 @@ final class BotManifests
                     'resources' => [
                         'limits' => ['cpu' => '500m', 'memory' => '64M'],
                         'requests' => ['cpu' => '5m', 'memory' => '32M'],
+                    ],
+                    'securityContext' => [
+                        'allowPrivilegeEscalation' => false,
+                        'capabilities' => ['drop' => ['ALL']],
+                        // the bot writes no files (the bytecode is compiled into the image)
+                        'readOnlyRootFilesystem' => true,
                     ],
                 ]],
             ],

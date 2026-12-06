@@ -12,6 +12,7 @@ use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\TransferStats;
 use Psr\Http\Message\RequestInterface;
 use wkprojects\wkapi\Chat;
+use wkprojects\wkapi\ChatName;
 use wkprojects\wkapi\Exception\ApiException;
 use wkprojects\wkapi\Exception\WkApiException;
 
@@ -48,8 +49,9 @@ final class ChatFactory
 
     /**
      * @param string $server the server number, 1-4
+     * @param string $cid    the chat name in any case (wkAPI uses it in lower case)
      *
-     * @throws \InvalidArgumentException                          for an unknown server
+     * @throws \InvalidArgumentException                          for an unknown server or a chat name that isn't one
      * @throws \wkprojects\wkapi\Exception\ChatNotFoundException
      * @throws \wkprojects\wkapi\Exception\WkApiException
      */
@@ -79,9 +81,11 @@ final class ChatFactory
 
     /**
      * What Webkicks says about a chat: 'ok', 'missing' (404, or a redirect away from the chat),
-     * 'locked' ("Chat gesperrt.") or 'unknown' (other status, network error, timeout, unknown server).
-     * Webkicks chat names are case-sensitive. Known chats redirect /<chat> to /<chat>/, unknown ones answer
-     * /<chat> with 404 and /<chat>/ with a redirect to https://www.webkicks.de/.
+     * 'locked' ("Chat gesperrt.") or 'unknown' (other status, network error, timeout, unknown server, a chat
+     * name that isn't one).
+     * Asks in lower case: Webkicks creates chats in lower case, and the lower-case name is canonical (some addresses
+     * in other case work, /<chat> without the slash doesn't). Known chats redirect /<chat> to /<chat>/, unknown ones
+     * answer /<chat> with 404 and /<chat>/ with a redirect to https://www.webkicks.de/.
      * Like WkStats\Webkicks::chatState().
      *
      * @param float $timeout seconds for the whole request, redirects included
@@ -89,7 +93,8 @@ final class ChatFactory
      */
     public function chatState(string $server, string $cid, float $timeout = 5): string
     {
-        if (!self::isValidServer($server) || $cid === '') {
+        $cid = ChatName::normalize($cid);
+        if (!self::isValidServer($server) || $cid === null) {
             return 'unknown';
         }
         $finalUri = null;
@@ -106,7 +111,7 @@ final class ChatFactory
             return 'unknown';
         }
         $status = $response->getStatusCode();
-        $leftChat = $finalUri !== null && !str_ends_with(rtrim(rawurldecode($finalUri->getPath()), '/'), '/' . $cid);
+        $leftChat = $finalUri !== null && !str_ends_with(strtolower(rtrim(rawurldecode($finalUri->getPath()), '/')), '/' . $cid);
         return match (true) {
             $status === 404 => 'missing',
             $status === 200 && $leftChat => 'missing',

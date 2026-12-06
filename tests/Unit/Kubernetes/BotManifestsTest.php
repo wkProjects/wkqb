@@ -38,6 +38,9 @@ final class BotManifestsTest extends TestCase
             'WK_USERNAME' => 'TestBot',
             'WKQB_CONFIG_URL' => 'https://wkqb.de/api/config.php?b_id=abcdef1234',
         ], array_map('base64_decode', $secret['data']));
+
+        $upper = BotManifests::secret('abcdef1234', '2', 'TestChat', 'TestBot', 'x', 'https://wkqb.de');
+        self::assertSame('https://server2.webkicks.de/testchat/', base64_decode($upper['data']['WK_CHATURL']));
         foreach ($secret['data'] as $value) {
             self::assertNotFalse(base64_decode($value, true));
         }

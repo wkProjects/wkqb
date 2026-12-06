@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "600766ef754d631106c02e2376fe2e21",
+    "content-hash": "8f3b5cf55671af8eb2b42ebe5d3f465f",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -2394,16 +2394,16 @@
         },
         {
             "name": "wkprojects/wkapi",
-            "version": "v4.1.0",
+            "version": "v4.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wkProjects/wkAPI.git",
-                "reference": "1c3d2d7a86607cb4718a956f47ab8ec5f594f275"
+                "reference": "f7867f8af17f91bc701013245c3ee61d019a24ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wkProjects/wkAPI/zipball/1c3d2d7a86607cb4718a956f47ab8ec5f594f275",
-                "reference": "1c3d2d7a86607cb4718a956f47ab8ec5f594f275",
+                "url": "https://api.github.com/repos/wkProjects/wkAPI/zipball/f7867f8af17f91bc701013245c3ee61d019a24ea",
+                "reference": "f7867f8af17f91bc701013245c3ee61d019a24ea",
                 "shasum": ""
             },
             "require": {
@@ -2435,10 +2435,10 @@
             "description": "Provides methods for interaction with the API of Webkicks chats",
             "support": {
                 "issues": "https://github.com/wkProjects/wkAPI/issues",
-                "source": "https://github.com/wkProjects/wkAPI/tree/v4.1.0"
+                "source": "https://github.com/wkProjects/wkAPI/tree/v4.2.0"
             },
-            "time": "2026-12-05T19:37:44+00:00",
-            "published-time": "2026-12-05T19:38:20+00:00"
+            "time": "2026-12-06T22:55:56+00:00",
+            "published-time": "2026-12-06T22:56:32+00:00"
         }
     ],
     "packages-dev": [

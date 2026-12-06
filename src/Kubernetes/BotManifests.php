@@ -28,7 +28,7 @@ final class BotManifests
     public static function secret(string $botId, string $server, string $chat, string $username, string $password, string $configUrl): array
     {
         $data = [
-            'WK_CHATURL' => "https://server{$server}.webkicks.de/{$chat}/",
+            'WK_CHATURL' => 'https://server' . $server . '.webkicks.de/' . strtolower($chat) . '/',
             'WK_PASSWORD' => $password,
             'WK_USERNAME' => $username,
             'WKQB_CONFIG_URL' => rtrim($configUrl, '/') . '/api/config.php?b_id=' . rawurlencode($botId),

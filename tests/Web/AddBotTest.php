@@ -121,6 +121,27 @@ final class AddBotTest extends WebTestCase
         $this->assertSame(0, $this->countUserBots());
     }
 
+    /** @return iterable<string, array{string}> not Webkicks chat names: 3 to 20 characters, letters, digits, "-", "_" */
+    public static function invalidChatNames(): iterable
+    {
+        yield 'too short' => ['ab'];
+        yield 'too long' => [str_repeat('a', 21)];
+        yield 'starts with a dash' => ['-kaffee'];
+        yield 'ends with an underscore' => ['kaffee_'];
+        yield 'dot' => ['kaffee.klatsch'];
+    }
+
+    #[DataProvider('invalidChatNames')]
+    public function testInvalidChatNameIsRejected(string $chatName): void
+    {
+        $response = $this->browser->submit('admin/addbot', $this->credentials(['chatname' => $chatName, 'botname' => 'NeuBot']));
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Der Chat konnte nicht gefunden werden', $response->body);
+        $this->assertSame(0, $this->countUserBots());
+        $this->assertSame([], FakeWebkicks::requests());
+    }
+
     public function testWrongChatPassword(): void
     {
         $response = $this->browser->submit('admin/addbot', $this->credentials(['passwort' => 'falsch']));

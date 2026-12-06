@@ -84,6 +84,26 @@ final class ChatFactoryTest extends TestCase
         self::assertSame($state, (new ChatFactory('', $http))->chatState('2', 'testchat'));
     }
 
+    public function testChatStateAsksInLowerCase(): void
+    {
+        $mock = new MockHandler([
+            new Response(301, ['Location' => 'https://server2.webkicks.de/testchat/']),
+            new Response(200, [], '<title>testchat</title>'),
+        ]);
+        $http = new Client(['handler' => HandlerStack::create($mock)]);
+
+        self::assertSame('ok', (new ChatFactory('', $http))->chatState('2', 'TestChat'));
+        self::assertSame('/testchat/', (string) $mock->getLastRequest()?->getUri()->getPath());
+    }
+
+    public function testChatUsesLowerCase(): void
+    {
+        $mock = new MockHandler([new Response(301, ['Location' => 'https://server2.webkicks.de/testchat/']), new Response(200)]);
+        $http = new Client(['handler' => HandlerStack::create($mock)]);
+
+        self::assertSame('testchat', (new ChatFactory('', $http))->chat('2', 'TestChat')->getCid());
+    }
+
     public function testServersConstant(): void
     {
         self::assertSame(['1', '2', '3', '4'], ChatFactory::SERVERS);

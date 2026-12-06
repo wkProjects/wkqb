@@ -63,13 +63,19 @@ final class AccountController extends Controller
         if (($newPassword !== '' || $mail !== (string) $user['u_mail']) && !(new Auth($db))->confirm($userId, self::post('currentpass'))) {
             return $this->error(self::WRONG_PASSWORD);
         }
-        if (!empty($mail) && $mail !== $user['u_mail'] && $db->exists('SELECT `u_id` FROM `users` WHERE `u_mail` = ?', [$mail])) {
+        // another account's address, in any case (the collation ignores it); the own one in other case is a change
+        if (!empty($mail) && $mail !== $user['u_mail'] && $db->exists('SELECT `u_id` FROM `users` WHERE `u_mail` = ? AND `u_id` != ?', [$mail, $userId])) {
             return $this->error('Diese eMail-Adresse wird bereits benutzt.');
         }
         // the password only if it changes, so this can't write back an older hash (e.g. one replaced by a reset meanwhile)
         $passwordHash = $newPassword === '' ? null : Password::hash($newPassword);
-        $db->transaction(static function ($db) use ($nick, $mail, $passwordHash, $userId): void {
+        $mailChanged = $mail !== (string) $user['u_mail'];
+        $db->transaction(static function ($db) use ($nick, $mail, $mailChanged, $passwordHash, $userId): void {
             $db->query('UPDATE `users` SET `u_nick` = ?, `u_mail` = ? WHERE `u_id` = ?', [$nick, $mail, $userId]);
+            if ($mailChanged) {
+                // a reset link went to the old address, which may be why it is changed: it stops working
+                $db->query('UPDATE `users` SET `u_reset_hash` = NULL, `u_reset_expires` = NULL WHERE `u_id` = ?', [$userId]);
+            }
             if ($passwordHash !== null) {
                 // a reset link sent before is for the old password: it stops working
                 $db->query('UPDATE `users` SET `u_pass` = ?, `u_reset_hash` = NULL, `u_reset_expires` = NULL WHERE `u_id` = ?', [$passwordHash, $userId]);

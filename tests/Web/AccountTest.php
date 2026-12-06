@@ -84,13 +84,24 @@ final class AccountTest extends WebTestCase
         $this->assertSame(404, $this->browser->post("passwort/{$token}", ['passwort1' => 'altes-passwort', 'passwort2' => 'altes-passwort'])->status);
     }
 
+    public function testChangingTheMailAddressEndsResetLinks(): void
+    {
+        $token = $this->resetLink();
+
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'currentpass' => TestDatabase::PASSWORD]);
+
+        $this->assertSame('neu@example.org', $this->userValue('u_mail'));
+        $this->assertSame(404, $this->browser->get("passwort/{$token}")->status);
+    }
+
     public function testSavingWithoutNewPasswordKeepsPasswordAndResetLink(): void
     {
         $token = $this->resetLink();
         $before = $this->userValue('u_pass');
 
-        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'currentpass' => TestDatabase::PASSWORD]);
+        $this->browser->submit('changedata', ['username' => 'Tester2', 'usermail' => 'tester@example.org']);
 
+        $this->assertSame('Tester2', $this->userValue('u_nick'));
         $this->assertSame($before, $this->userValue('u_pass'));
         $this->assertSame(200, $this->browser->get("passwort/{$token}")->status);
     }
@@ -243,6 +254,22 @@ final class AccountTest extends WebTestCase
         $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'comanager@example.org', 'currentpass' => TestDatabase::PASSWORD]);
 
         $this->assertOk($response);
+        $this->assertStringContainsString('Diese eMail-Adresse wird bereits benutzt', $response->body);
+        $this->assertSame('tester@example.org', $this->userValue('u_mail'));
+    }
+
+    public function testOwnAddressInOtherCaseCanBeSaved(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'Tester@Example.org', 'currentpass' => TestDatabase::PASSWORD]);
+
+        $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
+        $this->assertSame('Tester@Example.org', $this->userValue('u_mail'));
+    }
+
+    public function testAddressOfAnotherUserInOtherCaseIsRejected(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'ComanaGer@example.org', 'currentpass' => TestDatabase::PASSWORD]);
+
         $this->assertStringContainsString('Diese eMail-Adresse wird bereits benutzt', $response->body);
         $this->assertSame('tester@example.org', $this->userValue('u_mail'));
     }

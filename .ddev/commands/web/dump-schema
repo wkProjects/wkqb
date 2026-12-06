@@ -1,0 +1,7 @@
+#!/bin/bash
+
+## Description: Write schema.sql from the DDEV database, after "bin/console db:migrate" applied a new migration (migrations/README.md)
+## Usage: dump-schema
+## Example: "ddev dump-schema"
+
+php tools/dump-schema.php "$@"

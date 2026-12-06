@@ -4,6 +4,7 @@ parameters:
         - bootstrap.php
         - src
         - tests
+        - tools
         - config
         - web/index.php
         - bin/console

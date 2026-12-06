@@ -1,0 +1,7 @@
+#!/bin/bash
+
+## Description: Apply the pending migrations to the DDEV database (bin/console db:migrate; migrations/README.md)
+## Usage: migrate [--status]
+## Example: "ddev migrate" or "ddev migrate --status"
+
+php bin/console db:migrate "$@"

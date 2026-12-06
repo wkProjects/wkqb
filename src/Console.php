@@ -6,6 +6,7 @@ namespace Wkqb;
 
 use Symfony\Component\Console\Application;
 use Wkqb\Command\CleanupBotsCommand;
+use Wkqb\Command\MigrateCommand;
 use Wkqb\Command\PasswordResetsCommand;
 use Wkqb\Command\SuperviseBotsCommand;
 use Wkqb\Command\UpdateBotsCommand;
@@ -15,6 +16,7 @@ use Wkqb\Command\UpdateBotsCommand;
  *   php /var/www/bin/console cron:supervise-bots    every 5 minutes
  *   php /var/www/bin/console cron:password-resets   every minute
  *   php /var/www/bin/console cron:cleanup-bots      once a day
+ * Post-deployment command in Coolify (in the new container): php /var/www/bin/console db:migrate (migrations/README.md)
  * By hand: bots:update (restart bots with an outdated image now instead of after the nightly maintenance).
  */
 final class Console
@@ -22,7 +24,7 @@ final class Console
     public static function application(App $app): Application
     {
         $application = new Application('wkqb');
-        $application->addCommands([new SuperviseBotsCommand($app), new PasswordResetsCommand($app), new CleanupBotsCommand($app), new UpdateBotsCommand($app)]);
+        $application->addCommands([new SuperviseBotsCommand($app), new PasswordResetsCommand($app), new CleanupBotsCommand($app), new UpdateBotsCommand($app), new MigrateCommand($app)]);
         return $application;
     }
 }

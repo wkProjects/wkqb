@@ -29,6 +29,7 @@ COPY src /var/www/src
 COPY bootstrap.php /var/www/bootstrap.php
 COPY config /var/www/config
 COPY bin /var/www/bin
+COPY migrations /var/www/migrations
 COPY templates /var/www/templates
 COPY web /var/www/html
 COPY --from=assets /app/web/js/altcha/vendor /var/www/html/js/altcha/vendor

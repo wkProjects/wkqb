@@ -31,7 +31,7 @@
     }
   },
   "scripts": {
-    "lint": "find bootstrap.php config src tests web -name '*.php' -print0 | xargs -0 -n1 php -l -d short_open_tag=0 > /dev/null && php -l -d short_open_tag=0 bin/console > /dev/null",
+    "lint": "find bootstrap.php config src tests tools web -name '*.php' -print0 | xargs -0 -n1 php -l -d short_open_tag=0 > /dev/null && php -l -d short_open_tag=0 bin/console > /dev/null",
     "test": "phpunit",
     "test:unit": "phpunit --testsuite unit",
     "analyse": "phpstan analyse --memory-limit=512M"

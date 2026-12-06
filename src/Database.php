@@ -89,6 +89,22 @@ final class Database
     }
 
     /**
+     * Runs several statements separated by ";", e.g. a migration file (Migrations). Stops at the first one that
+     * fails: the statements before it stay applied, as MariaDB commits every CREATE, ALTER and DROP immediately.
+     * No parameters: only for SQL from the repository, never with user input.
+     *
+     * @throws RuntimeException if a statement fails
+     */
+    public function script(string $sql): void
+    {
+        try {
+            $this->connection()->exec($sql);
+        } catch (PDOException $e) {
+            throw new RuntimeException('Database script failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * The first row, or null if there is none.
      *
      * @param list<mixed> $params

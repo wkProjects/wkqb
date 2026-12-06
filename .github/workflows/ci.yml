@@ -44,6 +44,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0   # the migrations check reads schema.sql of an earlier commit
 
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -73,6 +74,19 @@ jobs:
 
       - name: Tests
         run: composer test
+
+      # The schema.sql of the commit before the push (of the base for a pull request), plus the migrations, must give
+      # this schema.sql (migrations/README.md). A new branch has no commit before: then its fork point from main.
+      - name: Migrations match schema.sql
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base="${PR_BASE:-$PUSH_BEFORE}"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base="$(git merge-base origin/main HEAD)"
+          fi
+          php tools/check-migrations.php "$base"
 
   image:
     name: Docker image

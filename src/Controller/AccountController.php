@@ -71,7 +71,8 @@ final class AccountController extends Controller
         $db->transaction(static function ($db) use ($nick, $mail, $passwordHash, $userId): void {
             $db->query('UPDATE `users` SET `u_nick` = ?, `u_mail` = ? WHERE `u_id` = ?', [$nick, $mail, $userId]);
             if ($passwordHash !== null) {
-                $db->query('UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?', [$passwordHash, $userId]);
+                // a reset link sent before is for the old password: it stops working
+                $db->query('UPDATE `users` SET `u_pass` = ?, `u_reset_hash` = NULL, `u_reset_expires` = NULL WHERE `u_id` = ?', [$passwordHash, $userId]);
             }
             $db->query('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [$nick, $userId]);
         });

@@ -65,6 +65,36 @@ final class AccountTest extends WebTestCase
         $this->assertNull($wrong->cookie('PHPSESSID'));
     }
 
+    /** @return string the token of a reset link for the logged-in account, as the reset mailer sends it */
+    private function resetLink(): string
+    {
+        $token = bin2hex(random_bytes(32));
+        TestDatabase::run('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ? WHERE `u_id` = ?', [hash('sha256', $token), time() + 3600, TestDatabase::MASTER_ID]);
+        return $token;
+    }
+
+    public function testChangingThePasswordEndsResetLinks(): void
+    {
+        $token = $this->resetLink();
+
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'userpass' => 'neues-passwort', 'userpass2' => 'neues-passwort', 'currentpass' => TestDatabase::PASSWORD]);
+
+        $this->assertNull($this->userValue('u_reset_hash'));
+        $this->assertSame(404, $this->browser->get("passwort/{$token}")->status);
+        $this->assertSame(404, $this->browser->post("passwort/{$token}", ['passwort1' => 'altes-passwort', 'passwort2' => 'altes-passwort'])->status);
+    }
+
+    public function testSavingWithoutNewPasswordKeepsPasswordAndResetLink(): void
+    {
+        $token = $this->resetLink();
+        $before = $this->userValue('u_pass');
+
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'currentpass' => TestDatabase::PASSWORD]);
+
+        $this->assertSame($before, $this->userValue('u_pass'));
+        $this->assertSame(200, $this->browser->get("passwort/{$token}")->status);
+    }
+
     public function testPasswordThatIsTooShortIsRejected(): void
     {
         $before = $this->userValue('u_pass');

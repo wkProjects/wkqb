@@ -6,7 +6,9 @@ as the post-deployment command in Coolify, in the new container:
 
     php /var/www/bin/console db:migrate
 
-A failing migration makes the command (and so the deployment) fail.
+A failing migration makes the command (and so the deployment) fail. Coolify runs it once the new container is
+healthy, so the new code already serves for a few seconds before the migrations are applied: a page that needs
+a new column fails until then. Accepted, it's short.
 
 The runner is `src/Migrations.php`, the same in wkqb-web and wkstats.
 

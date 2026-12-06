@@ -180,7 +180,7 @@ final class RegressionTest extends WebTestCase
 
     public function testLongTopLevelDomainsAreAccepted(): void
     {
-        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'name@example.photography']);
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'name@example.photography', 'currentpass' => TestDatabase::PASSWORD]);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);

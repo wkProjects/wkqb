@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb;
 
-/** Logging in with nickname and password and starting the login session. */
+/** Logging in with nickname and password and starting the login session; confirming the password of a logged-in user. */
 final readonly class Auth
 {
     /** After this many wrong passwords the account is locked for LOCK_SECONDS. Per account, because behind the proxy there is no reliable client IP. */
@@ -26,30 +26,56 @@ final readonly class Auth
     public function attempt(string $nick, string $password): ?string
     {
         $account = $this->db->one('SELECT `u_id`, `u_pass`, `u_login_failures`, `u_login_locked_until` FROM `users` WHERE `u_nick` = ? LIMIT 1', [$nick]);
+        if (!$this->verify($account, $password)) {
+            return self::ERROR;
+        }
+        $id = (int) $account['u_id'];
+        $this->db->query('UPDATE `users` SET `u_last_login` = CURRENT_TIMESTAMP, `u_login_failures` = 0, `u_login_locked_until` = NULL WHERE `u_id` = ?', [$id]);
+        if (Password::needsRehash((string) $account['u_pass'])) {
+            $this->db->query('UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?', [Password::hash($password), $id]);
+        }
+        Session::login($id);
+        return null;
+    }
 
+    /**
+     * The current password of a logged-in user, asked for before changing the password or e-mail address. Wrong
+     * passwords count towards the same lock as at login, so a taken-over session can't be used to guess it.
+     */
+    public function confirm(int $userId, string $password): bool
+    {
+        $account = $this->db->one('SELECT `u_id`, `u_pass`, `u_login_failures`, `u_login_locked_until` FROM `users` WHERE `u_id` = ?', [$userId]);
+        if (!$this->verify($account, $password)) {
+            return false;
+        }
+        $this->db->query('UPDATE `users` SET `u_login_failures` = 0, `u_login_locked_until` = NULL WHERE `u_id` = ?', [$userId]);
+        return true;
+    }
+
+    /**
+     * Whether the password is the account's, counting wrong ones (MAX_FAILURES lock it for LOCK_SECONDS).
+     *
+     * @param array<string, mixed>|null $account its row with u_id, u_pass, u_login_failures and u_login_locked_until
+     * @phpstan-assert-if-true !null $account
+     */
+    private function verify(?array $account, string $password): bool
+    {
         if ($account === null || (int) $account['u_login_locked_until'] > time()) {
             // Unknown or locked: the password is not checked at all (no guessing during the lock), but the time is the same
             // @phpstan-ignore function.resultUnused (only called for its running time)
             password_verify($password, self::DUMMY_HASH);
-            return self::ERROR;
+            return false;
         }
         $id = (int) $account['u_id'];
-        $hash = (string) $account['u_pass'];
-        if (!password_verify($password, $hash)) {
+        if (!password_verify($password, (string) $account['u_pass'])) {
             $failures = (int) $account['u_login_failures'] + 1;
             if ($failures >= self::MAX_FAILURES) {
                 $this->db->query('UPDATE `users` SET `u_login_failures` = 0, `u_login_locked_until` = ? WHERE `u_id` = ?', [time() + self::LOCK_SECONDS, $id]);
             } else {
                 $this->db->query('UPDATE `users` SET `u_login_failures` = ? WHERE `u_id` = ?', [$failures, $id]);
             }
-            return self::ERROR;
+            return false;
         }
-
-        $this->db->query('UPDATE `users` SET `u_last_login` = CURRENT_TIMESTAMP, `u_login_failures` = 0, `u_login_locked_until` = NULL WHERE `u_id` = ?', [$id]);
-        if (Password::needsRehash($hash)) {
-            $this->db->query('UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?', [Password::hash($password), $id]);
-        }
-        Session::login($id);
-        return null;
+        return true;
     }
 }

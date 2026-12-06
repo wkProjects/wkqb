@@ -11,13 +11,16 @@
 						<label for="username">Name:</label><span class="formw"><input type="text" size="25" maxlength="20" name="username" id="username" value="{{ form.nick }}" /></span>
 					</div>
 					<div class="row">
-						<label for="userpass">Passwort:</label><span class="formw"><input type="password" size="25" name="userpass" id="userpass" /></span>
+						<label for="userpass">Passwort:</label><span class="formw"><input type="password" size="25" name="userpass" id="userpass" autocomplete="new-password" /></span>
 					</div>
 					<div class="row">
-						<label for="userpass2">Passwort wiederholen:</label><span class="formw"><input type="password" size="25" name="userpass2" id="userpass2" /></span>
+						<label for="userpass2">Passwort wiederholen:</label><span class="formw"><input type="password" size="25" name="userpass2" id="userpass2" autocomplete="new-password" /></span>
 					</div>
 					<div class="row">
 						<label for="usermail">eMail-Addresse:</label><span class="formw"><input type="text" size="25" name="usermail" id="usermail" value="{{ form.mail }}"/></span>
+					</div>
+					<div class="row">
+						<label for="currentpass">Aktuelles Passwort:</label><span class="formw"><input type="password" size="25" name="currentpass" id="currentpass" autocomplete="current-password" /> (nur zum Ändern von Passwort oder eMail-Adresse)</span>
 					</div>
 					<div class="row buttons">
 						<span class="formw"><input type="submit" size="25" name="submit" id="submit" value="Absenden"/></span>

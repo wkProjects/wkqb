@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Web;
 
+use Wkqb\Auth;
 use Wkqb\Password;
 use Wkqb\Tests\Support\Browser;
 use Wkqb\Tests\Support\TestDatabase;
@@ -30,7 +31,7 @@ final class AccountTest extends WebTestCase
 
     public function testChangeMail(): void
     {
-        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'userpass' => '']);
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'userpass' => '', 'currentpass' => TestDatabase::PASSWORD]);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
@@ -42,14 +43,14 @@ final class AccountTest extends WebTestCase
     {
         $before = $this->userValue('u_pass');
 
-        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'userpass' => '']);
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'userpass' => '', 'currentpass' => TestDatabase::PASSWORD]);
 
         $this->assertSame($before, $this->userValue('u_pass'));
     }
 
     public function testChangePassword(): void
     {
-        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'userpass' => 'neues-passwort', 'userpass2' => 'neues-passwort']);
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'userpass' => 'neues-passwort', 'userpass2' => 'neues-passwort', 'currentpass' => TestDatabase::PASSWORD]);
 
         $this->assertOk($response);
         $hash = (string) $this->userValue('u_pass');
@@ -113,9 +114,77 @@ final class AccountTest extends WebTestCase
         $this->assertStringContainsString('name="userpass2"', $this->browser->get('changedata')->body);
     }
 
+    public function testChangingMailNeedsTheCurrentPassword(): void
+    {
+        foreach (['' => 'missing', 'falsch123' => 'wrong'] as $password => $case) {
+            $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'currentpass' => $password]);
+
+            $this->assertOk($response, $case);
+            $this->assertStringContainsString('Das aktuelle Passwort ist falsch', $response->body, $case);
+            $this->assertSame('tester@example.org', $this->userValue('u_mail'), $case);
+        }
+    }
+
+    public function testChangingPasswordNeedsTheCurrentPassword(): void
+    {
+        $before = $this->userValue('u_pass');
+
+        $response = $this->browser->submit('changedata', ['username' => 'Tester2', 'usermail' => 'tester@example.org', 'userpass' => 'neues-passwort', 'userpass2' => 'neues-passwort', 'currentpass' => 'falsch123']);
+
+        $this->assertStringContainsString('Das aktuelle Passwort ist falsch', $response->body);
+        $this->assertSame($before, $this->userValue('u_pass'));
+        $this->assertSame('tester', $this->userValue('u_nick'), 'nothing is saved');
+    }
+
+    public function testRenamingNeedsNoPassword(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'Tester2', 'usermail' => 'tester@example.org']);
+
+        $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
+        $this->assertSame('Tester2', $this->userValue('u_nick'));
+    }
+
+    public function testTakenMailIsOnlyReportedWithTheCurrentPassword(): void
+    {
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'comanager@example.org']);
+
+        $this->assertStringContainsString('Das aktuelle Passwort ist falsch', $response->body);
+        $this->assertStringNotContainsString('bereits benutzt', $response->body);
+    }
+
+    public function testWrongCurrentPasswordsLockTheAccount(): void
+    {
+        for ($i = 0; $i < Auth::MAX_FAILURES; $i++) {
+            $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'currentpass' => 'falsch123']);
+        }
+        // locked: now even the right password is refused, here and at login
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'currentpass' => TestDatabase::PASSWORD]);
+        $this->assertStringContainsString('Das aktuelle Passwort ist falsch', $response->body);
+        $this->assertSame('tester@example.org', $this->userValue('u_mail'));
+        $other = new Browser($this->server);
+        $other->login();
+        $this->assertNull($other->cookie('PHPSESSID'), 'login is locked too');
+    }
+
+    public function testRightCurrentPasswordResetsTheFailures(): void
+    {
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'currentpass' => 'falsch123']);
+        $this->assertSame(1, (int) $this->userValue('u_login_failures'));
+
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'neu@example.org', 'currentpass' => TestDatabase::PASSWORD]);
+
+        $this->assertSame('neu@example.org', $this->userValue('u_mail'));
+        $this->assertSame(0, (int) $this->userValue('u_login_failures'));
+    }
+
+    public function testChangedataHasCurrentPasswordField(): void
+    {
+        $this->assertStringContainsString('name="currentpass"', $this->browser->get('changedata')->body);
+    }
+
     public function testMailIsOptional(): void
     {
-        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => '']);
+        $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => '', 'currentpass' => TestDatabase::PASSWORD]);
 
         $this->assertSame('', $this->userValue('u_mail'));
     }
@@ -141,7 +210,7 @@ final class AccountTest extends WebTestCase
 
     public function testMailOfAnotherUserIsRejected(): void
     {
-        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'comanager@example.org']);
+        $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'comanager@example.org', 'currentpass' => TestDatabase::PASSWORD]);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Diese eMail-Adresse wird bereits benutzt', $response->body);

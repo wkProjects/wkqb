@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Wkqb\Auth;
 use Wkqb\Http\Response;
 use Wkqb\Session;
 use Wkqb\Mail;
@@ -11,9 +12,12 @@ use Wkqb\Password;
 
 /**
  * The account of the logged-in user: /changedata (name, password, e-mail) and /delete.
+ * Changing the password or the e-mail address (with which the password can be reset) needs the current password.
  */
 final class AccountController extends Controller
 {
+    public const WRONG_PASSWORD = 'Das aktuelle Passwort ist falsch. Nach mehreren Fehlversuchen sind Login und Änderungen für 15 Minuten gesperrt.';
+
     public function show(): Response
     {
         return $this->render([]);
@@ -47,21 +51,30 @@ final class AccountController extends Controller
         } else {
             $nick = (string) $user['u_nick'];
         }
-        if (!empty($mail) && $mail !== $user['u_mail'] && $db->exists('SELECT `u_id` FROM `users` WHERE `u_mail` = ?', [$mail])) {
-            return $this->error('Diese eMail-Adresse wird bereits benutzt.');
-        }
         // an empty password field keeps the current password
         $newPassword = self::post('userpass');
-        $passwordHash = (string) $user['u_pass'];
-        if (!empty($newPassword)) {
+        if ($newPassword !== '') {
             $problem = Password::problem($newPassword, self::post('userpass2'));
             if ($problem !== null) {
                 return $this->error($problem);
             }
-            $passwordHash = Password::hash($newPassword);
         }
-        $db->query('UPDATE `users` SET `u_nick` = ?, `u_pass` = ?, `u_mail` = ? WHERE `u_id` = ?', [$nick, $passwordHash, $mail, $userId]);
-        $db->query('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [$nick, $userId]);
+        // before the check whether the address is taken, so that doesn't answer without the password either
+        if (($newPassword !== '' || $mail !== (string) $user['u_mail']) && !(new Auth($db))->confirm($userId, self::post('currentpass'))) {
+            return $this->error(self::WRONG_PASSWORD);
+        }
+        if (!empty($mail) && $mail !== $user['u_mail'] && $db->exists('SELECT `u_id` FROM `users` WHERE `u_mail` = ?', [$mail])) {
+            return $this->error('Diese eMail-Adresse wird bereits benutzt.');
+        }
+        // the password only if it changes, so this can't write back an older hash (e.g. one replaced by a reset meanwhile)
+        $passwordHash = $newPassword === '' ? null : Password::hash($newPassword);
+        $db->transaction(static function ($db) use ($nick, $mail, $passwordHash, $userId): void {
+            $db->query('UPDATE `users` SET `u_nick` = ?, `u_mail` = ? WHERE `u_id` = ?', [$nick, $mail, $userId]);
+            if ($passwordHash !== null) {
+                $db->query('UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?', [$passwordHash, $userId]);
+            }
+            $db->query('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [$nick, $userId]);
+        });
         return $this->render([['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!']]);
     }
 

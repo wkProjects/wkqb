@@ -9,6 +9,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Wkqb\App;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Brings the bots' pods in line with what should run (Wkqb\Bot\BotController::supervise(): starts, restarts
  * after crashes and evictions) and removes bot log entries older than 30 days. Run it every 5 minutes.
@@ -27,7 +29,7 @@ final class SuperviseBotsCommand
     public function __invoke(OutputInterface $output): int
     {
         // the Webkicks servers restart at night; bots are left alone meanwhile
-        $now = new \DateTimeImmutable();
+        $now = now();
         if ($now->format('H') === '04' && (int) $now->format('i') >= 25 && (int) $now->format('i') < 35) {
             $output->writeln('Nächtlicher Neustart der Chatserver, nichts zu tun.');
             return Command::SUCCESS;

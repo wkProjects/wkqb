@@ -7,6 +7,8 @@ namespace Wkqb\Controller;
 use Wkqb\Bot\CronExpression;
 use Wkqb\Http\Response;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * /admin/calendar/{id}: messages the bot sends at given times (crontab syntax plus an optional year).
  *
@@ -54,7 +56,7 @@ final class CalendarController extends Controller
             }
             $newTexts[] = trim($text);
             $newTimes[] = implode(' ', $fields) . ' ' . $year;
-            $newLasts[] = time();
+            $newLasts[] = now()->getTimestamp();
         }
 
         $this->app->db->query(

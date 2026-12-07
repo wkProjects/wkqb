@@ -12,6 +12,8 @@ use Wkqb\App;
 use Wkqb\CronLog;
 use Wkqb\Kubernetes\KubernetesException;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Deletes bots whose chat no longer exists on Webkicks (HTTP 404) or is blocked ("Chat gesperrt."), like
  * cron:cleanup-chats of wkstats. Network errors, timeouts and any other status are skipped, never treated as
@@ -113,7 +115,7 @@ final class CleanupBotsCommand
 
     private function log(string $message): void
     {
-        $line = date(\DateTime::ATOM) . ($this->dryRun ? ' [dry-run] ' : ' ') . $message;
+        $line = now()->format(\DateTimeInterface::ATOM) . ($this->dryRun ? ' [dry-run] ' : ' ') . $message;
         // Raw: chat addresses and names must not be read as console formatting tags
         $this->output->writeln($line, OutputInterface::OUTPUT_RAW);
         if ($this->dryRun) {

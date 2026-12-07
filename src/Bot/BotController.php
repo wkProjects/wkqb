@@ -13,6 +13,8 @@ use wkprojects\wkapi\Constants;
 use wkprojects\wkapi\Exception\ApiException;
 use wkprojects\wkapi\Exception\WkApiException;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Starts and stops bots and watches over them (cron job).
  *
@@ -362,7 +364,7 @@ final class BotController
     {
         if ($this->pods === null) {
             $this->pods = [];
-            $now ??= new \DateTimeImmutable();
+            $now ??= now();
             foreach ($this->kubernetes->list('Pod', ['app' => 'wkqb']) as $pod) {
                 $botId = $pod['metadata']['labels']['id'] ?? null;
                 if (is_string($botId) && $botId !== '') {
@@ -377,7 +379,7 @@ final class BotController
     private function fetchPods(string $botId): array
     {
         return array_map(
-            static fn (array $pod): BotPod => BotPod::fromArray($pod, new \DateTimeImmutable()),
+            static fn (array $pod): BotPod => BotPod::fromArray($pod, now()),
             $this->kubernetes->list('Pod', BotManifests::selector($botId)),
         );
     }

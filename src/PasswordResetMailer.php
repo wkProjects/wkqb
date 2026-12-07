@@ -6,6 +6,8 @@ namespace Wkqb;
 
 use Closure;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Processes the password reset requests queued by /passwort (Controller\PasswordController): looks up the
  * account by nickname or e-mail address, creates a one-time token (only its SHA-256 hash is stored) and
@@ -47,11 +49,11 @@ final readonly class PasswordResetMailer
             foreach ($accounts as $account) {
                 // a link was sent less than RESEND_AFTER ago: don't send another one
                 $expires = $account['u_reset_expires'];
-                if (is_numeric($expires) && (int) $expires - self::VALIDITY + self::RESEND_AFTER > time()) {
+                if (is_numeric($expires) && (int) $expires - self::VALIDITY + self::RESEND_AFTER > now()->getTimestamp()) {
                     continue;
                 }
                 $token = bin2hex(random_bytes(32));
-                $this->db->query('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ? WHERE `u_id` = ?', [hash('sha256', $token), time() + self::VALIDITY, $account['u_id']]);
+                $this->db->query('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ? WHERE `u_id` = ?', [hash('sha256', $token), now()->getTimestamp() + self::VALIDITY, $account['u_id']]);
                 $nick = is_string($account['u_nick']) ? $account['u_nick'] : '';
                 $text = "Hallo {$nick},\n\n"
                     . "für deinen Account auf {$this->siteUrl}/ wurde ein neues Passwort angefordert.\n"

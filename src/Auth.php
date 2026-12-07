@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Wkqb;
 
+use function Symfony\Component\Clock\now;
+
 /** Logging in with nickname and password and starting the login session; confirming the password of a logged-in user. */
 final readonly class Auth
 {
@@ -60,7 +62,7 @@ final readonly class Auth
      */
     private function verify(?array $account, string $password): bool
     {
-        if ($account === null || (int) $account['u_login_locked_until'] > time()) {
+        if ($account === null || (int) $account['u_login_locked_until'] > now()->getTimestamp()) {
             // Unknown or locked: the password is not checked at all (no guessing during the lock), but the time is the same
             // @phpstan-ignore function.resultUnused (only called for its running time)
             password_verify($password, self::DUMMY_HASH);
@@ -70,7 +72,7 @@ final readonly class Auth
         if (!password_verify($password, (string) $account['u_pass'])) {
             $failures = (int) $account['u_login_failures'] + 1;
             if ($failures >= self::MAX_FAILURES) {
-                $this->db->query('UPDATE `users` SET `u_login_failures` = 0, `u_login_locked_until` = ? WHERE `u_id` = ?', [time() + self::LOCK_SECONDS, $id]);
+                $this->db->query('UPDATE `users` SET `u_login_failures` = 0, `u_login_locked_until` = ? WHERE `u_id` = ?', [now()->getTimestamp() + self::LOCK_SECONDS, $id]);
             } else {
                 $this->db->query('UPDATE `users` SET `u_login_failures` = ? WHERE `u_id` = ?', [$failures, $id]);
             }

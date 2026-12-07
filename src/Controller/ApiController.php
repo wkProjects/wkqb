@@ -10,6 +10,8 @@ use Wkqb\Database;
 use Wkqb\Http\Response;
 use Wkqb\Kubernetes\KubernetesException;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Machine endpoints: the config download of the bots, their ignore list and points, and the number of running bots.
  * The bot id is the only credential, as before: knowing it is enough to add the bot to an account.
@@ -32,7 +34,7 @@ final class ApiController extends Controller
         }
 
         // the bots run in Europe/Berlin (see Wkqb\Kubernetes\BotManifests::pod())
-        $export = (new ConfigExporter($this->app->siteUrl))->export($bot, new \DateTimeImmutable('now', new \DateTimeZone('Europe/Berlin')));
+        $export = (new ConfigExporter($this->app->siteUrl))->export($bot, now()->setTimezone(new \DateTimeZone('Europe/Berlin')));
         foreach ($export->warnings as $warning) {
             $this->app->log->write($botId, 'WARN', 'Konfiguration', $warning);
         }

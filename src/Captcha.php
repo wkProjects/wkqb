@@ -9,6 +9,8 @@ use AltchaOrg\Altcha\Altcha;
 use AltchaOrg\Altcha\CreateChallengeOptions;
 use AltchaOrg\Altcha\VerifySolutionOptions;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * The ALTCHA proof of work in front of the registration (and with it, in front of the requests to Webkicks
  * it makes): the widget (web/js/altcha) fetches a challenge from /register/challenge, the browser solves it
@@ -41,7 +43,7 @@ final class Captcha
             algorithm: new Pbkdf2(),
             cost: self::COST,
             counter: random_int(self::MIN_COUNTER, self::MAX_COUNTER),
-            expiresAt: time() + self::LIFETIME,
+            expiresAt: now()->getTimestamp() + self::LIFETIME,
         ));
         return $challenge->toJson();
     }
@@ -67,7 +69,7 @@ final class Captcha
         if ($challenge->signature === null || $challenge->parameters->expiresAt === null) {
             return false;   // ours always have both
         }
-        $this->db->query('DELETE FROM `captcha_used` WHERE `expires` < ?', [time()]);
+        $this->db->query('DELETE FROM `captcha_used` WHERE `expires` < ?', [now()->getTimestamp()]);
         // The signature identifies the challenge; INSERT IGNORE writes nothing if it was used already
         $stored = $this->db->query(
             'INSERT IGNORE INTO `captcha_used` (`signature`, `expires`) VALUES (?, ?)',

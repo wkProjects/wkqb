@@ -7,6 +7,8 @@ namespace Wkqb\Controller;
 use Wkqb\Http\Response;
 use Wkqb\Password;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Password reset in two steps (as in wkstats):
  *  1. /passwort          – request a link by nickname or e-mail address. The request only goes into the
@@ -39,7 +41,7 @@ final class PasswordController extends Controller
         }
         // Always exactly one INSERT, whether an account exists or not (no timing differences).
         // The answer is the same in every case, so nobody can find out which nicknames or addresses exist.
-        $this->app->db->query('INSERT INTO `reset_requests` (`r_login`, `r_time`) VALUES (?, ?)', [mb_substr($input, 0, 100), time()]);
+        $this->app->db->query('INSERT INTO `reset_requests` (`r_login`, `r_time`) VALUES (?, ?)', [mb_substr($input, 0, 100), now()->getTimestamp()]);
         return $this->redirectToRoute('password', status: 303, query: 'gesendet');
     }
 
@@ -82,7 +84,7 @@ final class PasswordController extends Controller
         }
         $row = $this->app->db->one(
             'SELECT `u_id`, `u_nick` FROM `users` WHERE `u_reset_hash` = ? AND `u_reset_expires` >= ? LIMIT 1',
-            [hash('sha256', $token), time()],
+            [hash('sha256', $token), now()->getTimestamp()],
         );
         return $row === null ? null : ['u_id' => (int) $row['u_id'], 'u_nick' => (string) $row['u_nick']];
     }

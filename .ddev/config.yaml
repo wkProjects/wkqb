@@ -1,4 +1,4 @@
-name: wkqb-web
+name: wkqb
 type: php
 docroot: web
 php_version: "8.5"

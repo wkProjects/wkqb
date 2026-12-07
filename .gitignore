@@ -4,3 +4,5 @@ k8s-ca.crt
 .phpunit.cache/
 /node_modules/
 /web/js/altcha/vendor/
+
+/.ddev/docker-compose.minikube.yaml

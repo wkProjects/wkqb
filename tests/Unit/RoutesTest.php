@@ -6,6 +6,8 @@ namespace Wkqb\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\RequestContext;
 use Wkqb\Controller\ApiController;
 use Wkqb\Controller\BotActionController;
 use Wkqb\Controller\ConfigController;
@@ -111,6 +113,57 @@ final class RoutesTest extends TestCase
             $response = self::dispatcher()->dispatch('GET', "/hangman/{$mode}/00ff00/hm10.gif");
             $this->assertSame(200, $response?->status, $mode);
             $this->assertSame('image/gif', $response->headers['Content-Type'] ?? null, $mode);
+        }
+    }
+
+    /** @return iterable<string, array{string, array<string, string|int>, string}> */
+    public static function generatedPaths(): iterable
+    {
+        yield 'start page' => ['start', [], '/start'];
+        yield 'help page' => ['help_commands', [], '/hilfe/befehle'];
+        yield 'member page' => ['member_admin_start', [], '/admin/start'];
+        yield 'bot page' => ['member_config', ['id' => 2], '/admin/config/2'];
+        yield 'form target of a bot page' => ['member_quiz_save', ['id' => 0], '/admin/quiz/0'];
+        yield 'path variable' => ['password_form', ['token' => 'abc123'], '/passwort/abc123'];
+        yield 'other parameters become the query string' => ['member_log', ['id' => 1, 'page' => 2], '/admin/log/1?page=2'];
+    }
+
+    /**
+     * The links of the templates and redirects (App::path()) are the URLs that were written out before.
+     *
+     * @param array<string, string|int> $params
+     */
+    #[DataProvider('generatedPaths')]
+    public function testGeneratedPaths(string $route, array $params, string $expected): void
+    {
+        $routes = Dispatcher::load(dirname(__DIR__, 2) . '/config/routes.php');
+        $this->assertSame($expected, (new UrlGenerator($routes, new RequestContext()))->generate($route, $params));
+    }
+
+    /**
+     * Every route name in path() (templates, src) and redirectToRoute() (controllers) exists. The pages throw on an
+     * unknown name; this also catches it in templates and branches the web tests don't reach.
+     */
+    public function testLinkedRoutesExist(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $routes = Dispatcher::load($root . '/config/routes.php');
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/templates', \FilesystemIterator::SKIP_DOTS));
+        $paths = array_merge(
+            array_map(static fn (\SplFileInfo $file): string => $file->getPathname(), iterator_to_array($files, false)),
+            glob($root . '/src/{,*/}*.php', GLOB_BRACE) ?: [],
+        );
+        $used = [];
+        foreach ($paths as $path) {
+            // also ($this->path)('name', ...), as in PasswordResetMailer
+            preg_match_all("/\\b(?:path\\)?|redirectToRoute)\\('([^']+)'/", (string) file_get_contents($path), $matches);
+            foreach ($matches[1] as $name) {
+                $used[$name] = substr($path, strlen($root) + 1);
+            }
+        }
+        $this->assertArrayHasKey('password_form', $used);
+        foreach ($used as $name => $file) {
+            $this->assertNotNull($routes->get($name), "Unknown route \"{$name}\" in {$file}");
         }
     }
 }

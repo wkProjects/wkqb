@@ -15,7 +15,7 @@ final class LogController extends Controller
     {
         $bot = $this->ownBot($id);
         if ($bot === null) {
-            return Response::redirect('/admin/start');
+            return $this->redirectToRoute('member_admin_start');
         }
         $logs = [];
         $rows = $this->app->db->all('SELECT UNIX_TIMESTAMP(`timestamp`) AS `time`, `level`, `logger`, `message` FROM `system_logs` WHERE `bot` = ? ORDER BY `timestamp` DESC', [$bot['id']]);

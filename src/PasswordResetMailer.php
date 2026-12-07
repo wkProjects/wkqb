@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Wkqb;
 
+use Closure;
+
 /**
  * Processes the password reset requests queued by /passwort (Controller\PasswordController): looks up the
  * account by nickname or e-mail address, creates a one-time token (only its SHA-256 hash is stored) and
@@ -18,7 +20,8 @@ final readonly class PasswordResetMailer
     /** Requests per run, so a flood can't make one run endless */
     private const BATCH_SIZE = 100;
 
-    public function __construct(private Database $db, private Mail $mail, private string $siteUrl)
+    /** @param Closure(string, array<string, string|int>): string $path path of a named route (App::path()) */
+    public function __construct(private Database $db, private Mail $mail, private string $siteUrl, private Closure $path)
     {
     }
 
@@ -53,7 +56,7 @@ final readonly class PasswordResetMailer
                 $text = "Hallo {$nick},\n\n"
                     . "für deinen Account auf {$this->siteUrl}/ wurde ein neues Passwort angefordert.\n"
                     . "Über diesen Link kannst du innerhalb der nächsten Stunde ein neues Passwort festlegen:\n\n"
-                    . "{$this->siteUrl}/passwort/{$token}\n\n"
+                    . $this->siteUrl . ($this->path)('password_form', ['token' => $token]) . "\n\n"
                     . 'Der Link funktioniert nur einmal. Wenn du kein neues Passwort angefordert hast, kannst du diese Mail ignorieren – dein bisheriges Passwort bleibt gültig.';
                 try {
                     $this->mail->send(is_string($account['u_mail']) ? $account['u_mail'] : '', 'Neues Passwort für wkQB.de', $text);

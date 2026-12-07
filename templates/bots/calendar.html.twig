@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/admin/calendar/{{ bot.index }}">
+				<form method="post" action="{{ path('member_calendar_save', {id: bot.index}) }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row">
 						<span class="formw"><input name="tactionminute[]" class="sformfield" /> <input name="tactionhour[]" class="sformfield" /> <input name="tactionday[]" class="sformfield" /> <input name="tactionmonth[]" class="sformfield" /> <input name="tactionwday[]" class="sformfield" /> <input name="tactionyear[]" class="sformfield" /> <input name="tactiontext[]" class="formfield" /></span>

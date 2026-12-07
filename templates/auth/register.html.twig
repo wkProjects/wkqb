@@ -12,7 +12,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/register">
+				<form method="post" action="{{ path('register') }}">
 					<div class="row">
 						<label for="username">Name:</label><span class="formw"><input type="text" size="25" maxlength="{{ maxNick }}" name="username" id="username" value="{{ form.username }}" /></span>
 					</div>
@@ -32,7 +32,7 @@
 					<div class="row">
 						<label for="botid">Bot-ID:</label><span class="formw"><input type="text" size="25" name="botid" id="botid" value="{{ form.botid }}" /></span>
 					</div>
-					<p>Ansonsten brauchst du die Zugangsdaten des Bots: Er muss im Chat schon als User registriert sein (siehe <a href="/hilfe/einrichten">Hilfe</a>).</p>
+					<p>Ansonsten brauchst du die Zugangsdaten des Bots: Er muss im Chat schon als User registriert sein (siehe <a href="{{ path('help_setup') }}">Hilfe</a>).</p>
 					<div class="row">
 						<label for="chatserver">Chat-URL:</label><span class="formw"><select id="chatserver" name="chatserver">{% for server in ['1', '2', '3', '4'] %}<option value="{{ server }}"{% if form.chatserver == server %} selected="selected"{% endif %}>server{{ server }}</option>{% endfor %}</select>.webkicks.de/<input class="sformfield" type="text" name="chatname" id="chatname" value="{{ form.chatname }}" /></span>
 					</div>
@@ -43,7 +43,7 @@
 						<label for="passwort">Passwort des Bots:</label><span class="formw"><input type="password" size="25" name="passwort" id="passwort" autocomplete="off" /></span>
 					</div>
 
-					<p><input type="checkbox" name="tos" id="tos" value="1"{% if form.tos == '1' %} checked="checked"{% endif %} /><label for="tos">Ich habe die <a href="/nutzungsbedingungen">Nutzungsbedingungen</a> und die <a href="/datenschutz">Erl&auml;uterungen zum Datenschutz</a> gelesen und akzeptiere diese.</label></p>
+					<p><input type="checkbox" name="tos" id="tos" value="1"{% if form.tos == '1' %} checked="checked"{% endif %} /><label for="tos">Ich habe die <a href="{{ path('nutzungsbedingungen') }}">Nutzungsbedingungen</a> und die <a href="{{ path('datenschutz') }}">Erl&auml;uterungen zum Datenschutz</a> gelesen und akzeptiere diese.</label></p>
 					<div class="row buttons">
 						<span class="formw"><altcha-widget challenge="/register/challenge" language="de" name="altcha"></altcha-widget></span>
 					</div>

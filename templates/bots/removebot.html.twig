@@ -3,7 +3,7 @@
 {% block main %}
 		<h3>{{ bot.name }} abgeben</h3>
 		<div class="part">
-			<form method="post" action="/admin/removebot/{{ bot.index }}">
+			<form method="post" action="{{ path('member_removebot_save', {id: bot.index}) }}">
 				<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 				<input type="submit" name="submit" value="Ja, ich möchte den Bot abgeben" />
 			</form>

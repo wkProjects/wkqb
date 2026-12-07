@@ -20,21 +20,21 @@
 				<div id="tabs">
 					<ul id="top-navi">
 {% if layout.user %}
-						<li><a href="/admin/start">Start</a></li>
+						<li><a href="{{ path('member_admin_start') }}">Start</a></li>
 {% if layout.bots %}
 						<li class="spacer"></li>
 {% endif %}
 {#- the chat in the tooltip tells apart bots with the same name; web/js/functions.js resets the title to data-chat after login/logout -#}
 {% for bot in layout.bots %}
 {% set chat = 'server' ~ bot.server ~ ' / ' ~ bot.cid %}
-						<li><a id="bot{{ bot.index }}" class="bot-{{ bot.running is null ? 'unknown' : (bot.running ? 'running' : 'stopped') }}" href="/admin/config/{{ bot.index }}" title="{{ chat }}{% if bot.running is null %} – Status gerade unbekannt{% endif %}" data-chat="{{ chat }}">{{ bot.name }}</a></li>
+						<li><a id="bot{{ bot.index }}" class="bot-{{ bot.running is null ? 'unknown' : (bot.running ? 'running' : 'stopped') }}" href="{{ path('member_config', {id: bot.index}) }}" title="{{ chat }}{% if bot.running is null %} – Status gerade unbekannt{% endif %}" data-chat="{{ chat }}">{{ bot.name }}</a></li>
 {% endfor %}
 {% else %}
-						<li><a href="/start">Start</a></li>
-						<li><a href="/login">Login</a></li>
+						<li><a href="{{ path('start') }}">Start</a></li>
+						<li><a href="{{ path('login_form') }}">Login</a></li>
 {% endif %}
 						<li class="spacer"></li>
-						<li><a href="/hilfe">Hilfe</a></li>
+						<li><a href="{{ path('help') }}">Hilfe</a></li>
 						<li><a href="https://webkicks.de/forum/viewforum.php?f=29" target="_blank">Support</a></li>
 						<li><a href="https://server2.webkicks.de/wkprojects" target="_blank">Chat</a></li>
 					</ul>
@@ -45,7 +45,7 @@
 			</div>
 {% block content %}{% endblock %}
 <div id="footer">
-	&copy; 2011-{{ 'now'|date('Y') }} by wkQB.de - <a href="/impressum">Impressum</a> - <a href="/datenschutz">Datenschutz & Cookies</a> - <a href="/nutzungsbedingungen">Nutzungsbedingungen</a>
+	&copy; 2011-{{ 'now'|date('Y') }} by wkQB.de - <a href="{{ path('impressum') }}">Impressum</a> - <a href="{{ path('datenschutz') }}">Datenschutz & Cookies</a> - <a href="{{ path('nutzungsbedingungen') }}">Nutzungsbedingungen</a>
 {% if layout.runningCount is null %}
 	<div>{{ layout.botCount }} registrierte Bots – wie viele gerade laufen, lässt sich im Moment nicht feststellen.</div>
 {% else %}

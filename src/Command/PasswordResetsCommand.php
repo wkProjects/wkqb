@@ -20,7 +20,7 @@ final class PasswordResetsCommand
 
     public function __invoke(OutputInterface $output): int
     {
-        $result = (new PasswordResetMailer($this->app->db, $this->app->mail, $this->app->siteUrl))->sendLinks();
+        $result = (new PasswordResetMailer($this->app->db, $this->app->mail, $this->app->siteUrl, $this->app->path(...)))->sendLinks();
         $output->writeln("{$result['requests']} Anfragen, {$result['sent']} Mails verschickt", OutputInterface::VERBOSITY_VERBOSE);
         return Command::SUCCESS;
     }

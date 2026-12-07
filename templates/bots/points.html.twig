@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/admin/points/{{ bot.index }}">
+				<form method="post" action="{{ path('member_points_save', {id: bot.index}) }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row"><template class="info"><p>Wenn dieser Haken gesetzt ist, bekommen die Chatter für gewonnene Spiele Punkte. Gäste bekommen keine.</p><p>Ein laufender Bot merkt das Abschalten beim nächsten Punktgewinn, das Einschalten erst nach !reload. Bot-Mods können das Punktesystem auch im Chat mit !pointson und !pointsoff schalten.</p></template>
 						<label for="active">Punktesystem aktiv:</label><span class="formw"><input type="checkbox" value="1" {% if active %}checked='checked'{% endif %} name="active" id="active" /></span>

@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/admin/config/{{ bot.index }}">
+				<form method="post" action="{{ path('member_config_save', {id: bot.index}) }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row"><template class="info"><p>Wenn du hier einen Haken setzt, wird der Bot automatisch gestartet, wenn er einmal ausgeloggt ist.</p></template>
 						<label for="autostart">Autostart:</label><span class="formw"><input type="checkbox" name="autostart" id="autostart" value="1" {% if form.autostart %}checked="checked" {% endif %}/> Aktiv</span>

@@ -27,6 +27,17 @@ abstract class Controller
         return $this->app->view()->page($template, $vars, $status);
     }
 
+    /**
+     * Redirect to a named route (App::path()). Use 303 after a successful POST, so reloading the page doesn't
+     * submit the form again. $query is appended as is, e.g. "gesendet" for "/passwort?gesendet".
+     *
+     * @param array<string, string|int> $params
+     */
+    protected function redirectToRoute(string $route, array $params = [], int $status = 302, string $query = ''): Response
+    {
+        return Response::redirect($this->app->path($route, $params) . ($query !== '' ? "?{$query}" : ''), $status);
+    }
+
     /** A text field of the submitted form ('' if missing or not a string, e.g. name[]). */
     protected static function post(string $name): string
     {

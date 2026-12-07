@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/admin/cmds/{{ bot.index }}">
+				<form method="post" action="{{ path('member_cmds_save', {id: bot.index}) }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row">
 						<span class="formw"><input class="formfield" type="text" name="cmdname[]" /> <input class="formfield" type="text" name="cmdout[]" /> <select name="cmdfluest[]"><option value="0">Keine Aktion beim Fl&uuml;stern</option><option value="1">Kann nur gefl&uuml;stert werden</option><option value="2">Beides m&ouml;glich</option></select> <select name="cmdlevel[]"><option value="0">Gast</option><option value="1">Registriert</option><option value="2">Mod</option><option value="3">Admin</option><option value="4">Master</option></select></span>

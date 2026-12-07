@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/admin/greetings/{{ bot.index }}">
+				<form method="post" action="{{ path('member_greetings_save', {id: bot.index}) }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row"><template class="info"><p>Was soll die Standard-Begrüßung sein?</p><p>Platzhalter:</p><ul><li>%USER% - Wird durch den Usernamen ersetzt</li></ul></template>
 						<label for="hitext">Standard-Begrüßung:</label><span class="formw"><input class="formfield" type="text" name="hitext" id="hitext" value="{{ form.hitext }}" /></span>

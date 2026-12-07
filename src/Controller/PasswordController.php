@@ -40,7 +40,7 @@ final class PasswordController extends Controller
         // Always exactly one INSERT, whether an account exists or not (no timing differences).
         // The answer is the same in every case, so nobody can find out which nicknames or addresses exist.
         $this->app->db->query('INSERT INTO `reset_requests` (`r_login`, `r_time`) VALUES (?, ?)', [mb_substr($input, 0, 100), time()]);
-        return Response::redirect('/passwort?gesendet', 303);
+        return $this->redirectToRoute('password', status: 303, query: 'gesendet');
     }
 
     public function resetForm(string $token): Response
@@ -71,7 +71,7 @@ final class PasswordController extends Controller
         if ($updated->rowCount() !== 1) {
             return $this->invalidLink();
         }
-        return Response::redirect('/passwort?gespeichert', 303);
+        return $this->redirectToRoute('password', status: 303, query: 'gespeichert');
     }
 
     /** @return array{u_id: int, u_nick: string}|null account for a valid, unexpired token */

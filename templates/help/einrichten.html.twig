@@ -8,7 +8,7 @@
 
 		<h3 class="headline">Einen Bot hinzufügen</h3>
 		<div class="part">
-			<p>Der Bot braucht einen eigenen Account im Chat, den du dort wie für jeden anderen Chatter anlegst. Danach <a href="/register">registrierst</a> du dich auf wkQB.de und gibst dabei die Chat-Adresse, den Namen und das Passwort dieses Accounts ein; jeder Account auf wkQB.de gehört zu mindestens einem Bot. Weitere Bots fügst du später unter „Bot hinzufügen“ hinzu. wkQB.de prüft die Angaben mit einem Login im Chat. Damit bist du der <strong>Master</strong> des Bots, also sein Haupt-Verwalter.</p>
+			<p>Der Bot braucht einen eigenen Account im Chat, den du dort wie für jeden anderen Chatter anlegst. Danach <a href="{{ path('register_form') }}">registrierst</a> du dich auf wkQB.de und gibst dabei die Chat-Adresse, den Namen und das Passwort dieses Accounts ein; jeder Account auf wkQB.de gehört zu mindestens einem Bot. Weitere Bots fügst du später unter „Bot hinzufügen“ hinzu. wkQB.de prüft die Angaben mit einem Login im Chat. Damit bist du der <strong>Master</strong> des Bots, also sein Haupt-Verwalter.</p>
 			<p>Willst du einen Bot mitverwalten, den schon jemand anderes hinzugefügt hat, gibst du bei der Registrierung oder unter „Bot hinzufügen“ stattdessen nur seine <strong>Bot-ID</strong> ein. Die ID steht auf der Master-Seite des Bots, im Chat verrät der Bot sie seinen Admins, wenn sie ihm <code>!bid</code> flüstern. Wer die ID kennt, kann den Bot verwalten, gib sie also nur weiter, wenn du das willst.</p>
 		</div>
 
@@ -29,8 +29,8 @@
 			<ul>
 				<li><strong>Allgemein</strong>: automatischer Start, Gastmodus, wer Spiele starten darf, Befehlszeichen, neues Passwort des Chat-Accounts und der Text, den der Bot beim Einloggen sagt.</li>
 				<li><strong>Sprüche</strong> und <strong>Spruchliste</strong>: die Zitate, und zu welchen Minuten und Stunden der Bot eines davon sendet.</li>
-				<li><strong>Hangman</strong>, <strong>Quiz</strong>, <strong>Wordmix</strong>: Begriffe, Fragen und Wörter der <a href="/hilfe/spiele">Spiele</a>, und ob der Bot am Ende die Lösung verrät.</li>
-				<li><strong>Punkte</strong>: das <a href="/hilfe/punkte">Punktesystem</a> ein- und ausschalten, Punkte ändern und löschen.</li>
+				<li><strong>Hangman</strong>, <strong>Quiz</strong>, <strong>Wordmix</strong>: Begriffe, Fragen und Wörter der <a href="{{ path('help_games') }}">Spiele</a>, und ob der Bot am Ende die Lösung verrät.</li>
+				<li><strong>Punkte</strong>: das <a href="{{ path('help_points') }}">Punktesystem</a> ein- und ausschalten, Punkte ändern und löschen.</li>
 				<li><strong>Begrüßungen</strong>: die Texte beim Einloggen und zum Wiederkommen, auch eigene für einzelne Chatter.</li>
 				<li><strong>Eigene Befehle</strong>: Befehle, die nur dein Bot kennt.</li>
 				<li><strong>KI</strong>: Antworten auf Nachrichten mit bestimmten Wörtern oder Mustern.</li>
@@ -42,7 +42,7 @@
 
 		<h3 class="headline">Verwalter und Bot-Team</h3>
 		<div class="part">
-			<p>Verwalter sind Accounts auf wkQB.de, das Bot-Team (Bot-Hauptadmin, Admins und Mods) sind Namen im Chat. Das eine hat mit dem anderen nichts zu tun: Wer den Bot auf wkQB.de verwaltet, hat deshalb im Chat noch keine besonderen Rechte beim Bot, und umgekehrt. Der Bot-Hauptadmin hat im Chat das Level <a href="/hilfe">Master</a>.</p>
+			<p>Verwalter sind Accounts auf wkQB.de, das Bot-Team (Bot-Hauptadmin, Admins und Mods) sind Namen im Chat. Das eine hat mit dem anderen nichts zu tun: Wer den Bot auf wkQB.de verwaltet, hat deshalb im Chat noch keine besonderen Rechte beim Bot, und umgekehrt. Der Bot-Hauptadmin hat im Chat das Level <a href="{{ path('help') }}">Master</a>.</p>
 			<p>Erzeugst du eine neue Bot-ID, funktioniert die alte nicht mehr. Wer den Bot schon verwaltet, behält ihn trotzdem. Wen du nicht mehr dabeihaben willst, entfernst du auf der Master-Seite.</p>
 		</div>
 

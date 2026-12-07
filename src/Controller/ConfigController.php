@@ -17,7 +17,7 @@ final class ConfigController extends Controller
     {
         $bot = $this->ownBot($id);
         if ($bot === null) {
-            return Response::redirect('/admin/start');
+            return $this->redirectToRoute('member_admin_start');
         }
         return $this->render($bot, []);
     }
@@ -26,7 +26,7 @@ final class ConfigController extends Controller
     {
         $bot = $this->ownBot($id);
         if ($bot === null) {
-            return Response::redirect('/admin/start');
+            return $this->redirectToRoute('member_admin_start');
         }
 
         $cmdsign = trim(self::post('cmdsign'));

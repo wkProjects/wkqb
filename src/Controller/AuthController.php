@@ -34,13 +34,13 @@ final class AuthController extends Controller
             }
             return $this->render($notes, 422);
         }
-        return Response::redirect('/admin/start');
+        return $this->redirectToRoute('member_admin_start');
     }
 
     public function logout(): Response
     {
         Session::logout();
-        return Response::redirect('/start');
+        return $this->redirectToRoute('start');
     }
 
     /** @param list<array{type: string, text: string}> $notes */

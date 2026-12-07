@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/admin/addbot">
+				<form method="post" action="{{ path('member_addbot_save') }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row"><template class="info"><p>Wenn du die ID des Bots hast, gibst du sie einfach hier ein. Die anderen Angaben sind dann überflüssig!</p><p>Solltest keine ID bekannt sein, füllst du einfach nur die anderen Felder aus!</p></template>
 						<label for="botid">Bot-ID:</label><span class="formw"><input class="formfield" type="text" name="botid" id="botid" value="" /></span>

@@ -16,7 +16,7 @@ final class QuotesController extends Controller
     {
         $bot = $this->ownBot($id);
         if ($bot === null) {
-            return Response::redirect('/admin/start');
+            return $this->redirectToRoute('member_admin_start');
         }
         return $this->botPage('bots/quotes.html.twig', $bot, ['form' => $this->stored($bot['id']), 'notes' => []]);
     }
@@ -25,7 +25,7 @@ final class QuotesController extends Controller
     {
         $bot = $this->ownBot($id);
         if ($bot === null) {
-            return Response::redirect('/admin/start');
+            return $this->redirectToRoute('member_admin_start');
         }
 
         $form = [

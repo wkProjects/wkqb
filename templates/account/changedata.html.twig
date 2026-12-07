@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/changedata">
+				<form method="post" action="{{ path('member_account_save') }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row">
 						<label for="username">Name:</label><span class="formw"><input type="text" size="25" maxlength="20" name="username" id="username" value="{{ form.nick }}" /></span>

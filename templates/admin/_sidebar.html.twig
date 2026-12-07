@@ -3,11 +3,11 @@
 		<h3>Start</h3>
 		<div class="navi">
 			<ul id="sidebar">
-				<li><a href="/admin/addbot">Bot hinzufügen</a></li>
-				<li><a href="/changedata">Meine Daten</a></li>
-				<li><form method="post" action="/logout" class="inline-form"><button type="submit" class="link-button">Logout</button></form></li>
+				<li><a href="{{ path('member_addbot') }}">Bot hinzufügen</a></li>
+				<li><a href="{{ path('member_account') }}">Meine Daten</a></li>
+				<li><form method="post" action="{{ path('logout') }}" class="inline-form"><button type="submit" class="link-button">Logout</button></form></li>
 				<li class="spacer"></li>
-				<li><a href="/delete">Account löschen</a></li>
+				<li><a href="{{ path('member_delete') }}">Account löschen</a></li>
 			</ul>
 		</div>
 	</div>

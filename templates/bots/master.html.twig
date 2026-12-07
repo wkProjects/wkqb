@@ -6,7 +6,7 @@
 			{% include '_notes.html.twig' %}
 			<div class="note">Die Bot-ID ist {{ bot.id }}</div>
 			<div class="formwrapper">
-				<form method="post" action="/admin/master/{{ bot.index }}">
+				<form method="post" action="{{ path('member_master_save', {id: bot.index}) }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row"><template class="info"><p>Wer soll der neue Master sein? Nur der Master kann diese Seite sehen!</p></template>
 						<label for="newmaster">Master:</label><span class="formw"><input class="formfield" type="text" name="newmaster" id="newmaster" /></span>

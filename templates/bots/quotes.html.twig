@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/admin/quotes/{{ bot.index }}">
+				<form method="post" action="{{ path('member_quotes_save', {id: bot.index}) }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row"><template class="info"><p>In welchen Minuten soll der Bot seine Sprüche senden?</p><p>Die Syntax entspricht der von crontab, z.B. */5 für jede fünfte Minute.</p><p>Hier ein paar Kurzformen:</p><div><a href="#" data-fill="interval" data-value="0,5,10,15,20,25,30,35,40,45,50,55">Alle 5 Minuten</a></div><div><a href="#" data-fill="interval" data-value="0,10,20,30,40,50">Alle 10 Minuten</a></div><div><a href="#" data-fill="interval" data-value="0,30">Jede halbe Stunde</a></div><div><a href="#" data-fill="interval" data-value="0">Nur um xx:00</a></div></template>
 						<label for="interval">Minuten:</label><span class="formw"><input class="formfield" type="text" name="interval" id="interval" value="{{ form.interval }}" /></span>

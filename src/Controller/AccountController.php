@@ -102,7 +102,7 @@ final class AccountController extends Controller
             $db->query('DELETE FROM `user_bots` WHERE `u_id` = ?', [$userId]);
         });
         Session::logout();
-        return Response::redirect('/start');
+        return $this->redirectToRoute('start');
     }
 
     private function error(string $text): Response

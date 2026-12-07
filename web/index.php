@@ -14,7 +14,7 @@ use Wkqb\Session;
 $app = require __DIR__ . '/../bootstrap.php';
 
 $dispatcher = new Dispatcher(
-    Dispatcher::load(__DIR__ . '/../config/routes.php'),
+    $app->routes(),
     static fn (string $class): object => new $class($app),
     // Routes of the logged-in area (_login): forms need the session's CSRF token, visitors are sent to the start page
     static fn (string $method): ?Response => match (true) {

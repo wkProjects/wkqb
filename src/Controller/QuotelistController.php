@@ -15,7 +15,7 @@ final class QuotelistController extends Controller
     {
         $bot = $this->ownBot($id);
         if ($bot === null) {
-            return Response::redirect('/admin/start');
+            return $this->redirectToRoute('member_admin_start');
         }
         $row = $this->app->db->one('SELECT `b_quotes` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $quotes = array_map('stripslashes', explode("\n", (string) ($row['b_quotes'] ?? '')));

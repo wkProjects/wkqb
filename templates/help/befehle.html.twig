@@ -3,7 +3,7 @@
 {% block main %}
 		<h3 class="headline">Befehle</h3>
 		<div class="part">
-			<p>Diese Befehle kennt jeder wkQB. Dazu kommen die eigenen Befehle, die die Verwalter eines Bots anlegen. Hat ein Bot ein anderes Befehlszeichen als das Ausrufezeichen, gilt dieses. Wörter in Großbuchstaben ersetzt du durch das Passende, Angaben in [eckigen Klammern] kannst du weglassen. Wer welches Level hat, erklärt <a href="/hilfe">So funktioniert der Bot</a>.</p>
+			<p>Diese Befehle kennt jeder wkQB. Dazu kommen die eigenen Befehle, die die Verwalter eines Bots anlegen. Hat ein Bot ein anderes Befehlszeichen als das Ausrufezeichen, gilt dieses. Wörter in Großbuchstaben ersetzt du durch das Passende, Angaben in [eckigen Klammern] kannst du weglassen. Wer welches Level hat, erklärt <a href="{{ path('help') }}">So funktioniert der Bot</a>.</p>
 		</div>
 
 		<h3 class="headline">Für alle</h3>
@@ -17,13 +17,13 @@
 				<tr><td><code>!quote [NR]</code> oder <code>!zitat [NR]</code></td><td>Sendet ein zufälliges Zitat, mit Nummer genau dieses.</td></tr>
 				<tr><td><code>!zitat TEXT</code> oder <code>!suche TEXT</code></td><td>Sendet ein zufälliges Zitat, in dem TEXT vorkommt.</td></tr>
 				<tr><td><code>!mypoints</code></td><td>Zeigt deine Punkte und deinen Platz.</td></tr>
-				<tr><td><code>!toplist [ANZAHL]</code></td><td>Zeigt die besten Chatter, normalerweise 10, höchstens 20. Wie es <a href="/hilfe/punkte">Punkte</a> gibt, steht auf einer eigenen Seite.</td></tr>
+				<tr><td><code>!toplist [ANZAHL]</code></td><td>Zeigt die besten Chatter, normalerweise 10, höchstens 20. Wie es <a href="{{ path('help_points') }}">Punkte</a> gibt, steht auf einer eigenen Seite.</td></tr>
 			</table>
 		</div>
 
 		<h3 class="headline">Spiele</h3>
 		<div class="part">
-			<p>Spiele starten darf, wen die Verwalter dafür eingestellt haben, mitspielen dürfen alle. Die Regeln stehen unter <a href="/hilfe/spiele">Spiele</a>. Jedes Spiel kann nur einmal gleichzeitig laufen, verschiedene Spiele aber nebeneinander.</p>
+			<p>Spiele starten darf, wen die Verwalter dafür eingestellt haben, mitspielen dürfen alle. Die Regeln stehen unter <a href="{{ path('help_games') }}">Spiele</a>. Jedes Spiel kann nur einmal gleichzeitig laufen, verschiedene Spiele aber nebeneinander.</p>
 			<table>
 				<tr><th>Befehl</th><th>Was er macht</th></tr>
 				<tr><td><code>!hangman</code></td><td>Startet Hangman. Während des Spiels rätst du mit <code>!hangman BUCHSTABE</code> einen Buchstaben oder mit <code>!hangman LÖSUNG</code> das ganze Wort.</td></tr>

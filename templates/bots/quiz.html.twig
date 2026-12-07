@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="formwrapper">
-				<form method="post" action="/admin/quiz/{{ bot.index }}">
+				<form method="post" action="{{ path('member_quiz_save', {id: bot.index}) }}">
 					<input type="hidden" name="token" value="{{ layout.csrfToken }}" />
 					<div class="row">
 						<span class="formw"><input class="formfield top" type="text" name="quiztitles[]" /> <textarea rows="3" cols="35" name="quizquestions[]" wrap="off"></textarea> <textarea rows="3" cols="35" name="quizanswers[]" wrap="off"></textarea></span>

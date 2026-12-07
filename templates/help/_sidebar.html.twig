@@ -3,12 +3,12 @@
 		<h3>Hilfe</h3>
 		<div class="navi">
 			<ul id="sidebar">
-				<li><a href="/hilfe">So funktioniert der Bot</a></li>
-				<li><a href="/hilfe/befehle">Befehle</a></li>
-				<li><a href="/hilfe/spiele">Spiele</a></li>
-				<li><a href="/hilfe/punkte">Punkte</a></li>
+				<li><a href="{{ path('help') }}">So funktioniert der Bot</a></li>
+				<li><a href="{{ path('help_commands') }}">Befehle</a></li>
+				<li><a href="{{ path('help_games') }}">Spiele</a></li>
+				<li><a href="{{ path('help_points') }}">Punkte</a></li>
 				<li class="spacer"></li>
-				<li><a href="/hilfe/einrichten">Bot einrichten</a></li>
+				<li><a href="{{ path('help_setup') }}">Bot einrichten</a></li>
 			</ul>
 		</div>
 	</div>

@@ -19,14 +19,14 @@ final class MasterController extends Controller
     public function show(string $id): Response
     {
         $bot = $this->masterBot($id);
-        return $bot === null ? Response::redirect('/admin/start') : $this->render($bot, []);
+        return $bot === null ? $this->redirectToRoute('member_admin_start') : $this->render($bot, []);
     }
 
     public function save(string $id): Response
     {
         $bot = $this->masterBot($id);
         if ($bot === null) {
-            return Response::redirect('/admin/start');
+            return $this->redirectToRoute('member_admin_start');
         }
         $db = $this->app->db;
         $notes = [];
@@ -85,7 +85,7 @@ final class MasterController extends Controller
                 $failed = true;
             } else {
                 $this->app->bots->delete($bot['id']);
-                return Response::redirect('/admin/start');
+                return $this->redirectToRoute('member_admin_start');
             }
         }
 

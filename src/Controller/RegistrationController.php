@@ -88,12 +88,12 @@ final class RegistrationController extends Controller
             return $userId;
         });
         Session::login($userId);
-        return Response::redirect('/admin/start', 303);
+        return $this->redirectToRoute('member_admin_start', status: 303);
     }
 
     private function alreadyLoggedIn(): ?Response
     {
-        return $this->app->user() === null ? null : Response::redirect('/admin/start');
+        return $this->app->user() === null ? null : $this->redirectToRoute('member_admin_start');
     }
 
     /** @param list<string> $errors */

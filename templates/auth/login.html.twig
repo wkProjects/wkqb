@@ -5,7 +5,7 @@
 		<div class="part">
 			{% include '_notes.html.twig' %}
 			<div class="narrow-form">
-				<form method="post" action="/login">
+				<form method="post" action="{{ path('login') }}">
 					<div class="row">
 						<label for="username">Name:</label><span class="formw"><input type="text" size="25" name="username" id="username" /></span>
 					</div>

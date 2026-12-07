@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * /admin/greetings/{id}: default greeting / "welcome back" text and special greetings for single chatters.
@@ -29,9 +29,9 @@ final class GreetingsController extends Controller
             return $this->redirectToRoute('member_admin_start');
         }
 
-        $names = self::postList('greetname');
-        $hellos = self::postList('greethello');
-        $welcomeBacks = self::postList('greetwb');
+        $names = $this->postList('greetname');
+        $hellos = $this->postList('greethello');
+        $welcomeBacks = $this->postList('greetwb');
         foreach ($names as $key => $name) {
             if (trim($name) === '') {
                 unset($names[$key], $hellos[$key], $welcomeBacks[$key]); // an empty name deletes the greeting
@@ -51,8 +51,8 @@ final class GreetingsController extends Controller
                 trim(html_entity_decode(implode("\n", $newNames), ENT_QUOTES)),
                 trim(html_entity_decode(implode("\n", $newHellos), ENT_QUOTES)),
                 trim(implode("\n", $newWelcomeBacks)),
-                self::post('hitext'),
-                self::post('wbtext'),
+                $this->post('hitext'),
+                $this->post('wbtext'),
                 $bot['id'],
             ],
         );

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Wkqb;
 
 use Closure;
+use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
-use Wkqb\Http\Response;
 
 /**
  * Renders the Twig templates in templates/. HTML is escaped automatically; templates receive prepared

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\PythonRegex;
-use Wkqb\Http\Response;
 
 /**
  * /admin/ki/{id}: "KI" entries (search text or regular expression, reaction, options) and whisper reaction.
@@ -30,13 +30,13 @@ final class KiController extends Controller
             return $this->redirectToRoute('member_admin_start');
         }
 
-        $outputs = self::postList('kiout');
-        $modes = self::postList('kimode');
-        $botNames = self::postList('kibname');
-        $guestModes = self::postList('kigmode');
+        $outputs = $this->postList('kiout');
+        $modes = $this->postList('kimode');
+        $botNames = $this->postList('kibname');
+        $guestModes = $this->postList('kigmode');
         $notes = [];
         $newRegs = $newOutputs = $newModes = $newBotNames = $newGuestModes = [];
-        foreach (self::postList('kireg') as $key => $reg) {
+        foreach ($this->postList('kireg') as $key => $reg) {
             if (trim($reg) === '' || trim($outputs[$key] ?? '') === '') {
                 continue; // an empty search text or reaction deletes the entry
             }
@@ -60,7 +60,7 @@ final class KiController extends Controller
                 trim(html_entity_decode(implode("\n", $newModes), ENT_QUOTES)),
                 trim(html_entity_decode(implode("\n", $newBotNames), ENT_QUOTES)),
                 trim(html_entity_decode(implode("\n", $newGuestModes), ENT_QUOTES)),
-                self::checked('kifluest'),
+                $this->checked('kifluest'),
                 $bot['id'],
             ],
         );

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Wkqb\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Wkqb\Http\Dispatcher;
-use Wkqb\Http\Response;
 
 final class DispatcherTest extends TestCase
 {
@@ -54,15 +54,15 @@ final class DispatcherTest extends TestCase
 
     public function testMatchesPathWithAndWithoutTrailingSlash(): void
     {
-        $this->assertSame('impressum', $this->default()->dispatch('GET', '/impressum')?->body);
-        $this->assertSame('impressum', $this->default()->dispatch('GET', '/impressum/')?->body);
-        $this->assertSame('impressum', $this->default()->dispatch('HEAD', '/impressum')?->body);
+        $this->assertSame('impressum', $this->default()->dispatch('GET', '/impressum')?->getContent());
+        $this->assertSame('impressum', $this->default()->dispatch('GET', '/impressum/')?->getContent());
+        $this->assertSame('impressum', $this->default()->dispatch('HEAD', '/impressum')?->getContent());
         $this->assertNull($this->default()->dispatch('GET', '/impressum//'), 'only one trailing slash');
     }
 
     public function testPassesPathVariablesAsArguments(): void
     {
-        $this->assertSame('note=saved', $this->default()->dispatch('GET', '/ucp/saved')?->body);
+        $this->assertSame('note=saved', $this->default()->dispatch('GET', '/ucp/saved')?->getContent());
         $this->assertNull($this->default()->dispatch('GET', '/ucp/a/b'));
     }
 
@@ -77,22 +77,22 @@ final class DispatcherTest extends TestCase
     public function testWrongMethodIs405(): void
     {
         $response = $this->default()->dispatch('GET', '/login');
-        $this->assertSame(405, $response?->status);
-        $this->assertSame('POST', $response->headers['Allow']);
+        $this->assertSame(405, $response?->getStatusCode());
+        $this->assertSame('POST', $response->headers->get('Allow'));
 
         $same = $this->dispatcher([
             'show' => self::get('/same', fn () => new Response('show')),
             'save' => self::get('/same', fn () => new Response('save'), method: 'POST'),
         ]);
-        $this->assertSame('show', $same->dispatch('GET', '/same')?->body);
-        $this->assertSame('save', $same->dispatch('POST', '/same')?->body);
-        $this->assertSame('GET, POST', $same->dispatch('PUT', '/same')?->headers['Allow']);
+        $this->assertSame('show', $same->dispatch('GET', '/same')?->getContent());
+        $this->assertSame('save', $same->dispatch('POST', '/same')?->getContent());
+        $this->assertSame('GET, POST', $same->dispatch('PUT', '/same')?->headers->get('Allow'));
     }
 
     public function testControllerMethods(): void
     {
         $dispatcher = $this->dispatcher(['c' => self::get('/c/{name}', [DispatcherTestController::class, 'show'])]);
-        $this->assertSame('from the factory: x', $dispatcher->dispatch('GET', '/c/x')?->body);
+        $this->assertSame('from the factory: x', $dispatcher->dispatch('GET', '/c/x')?->getContent());
     }
 
     public function testMissingOptionalVariableUsesTheParameterDefault(): void
@@ -103,8 +103,8 @@ final class DispatcherTest extends TestCase
             ['today' => ''],
             ['_t' => '(?i:t)', 'key' => '[a-z]+', 'today' => 'today'],
         )]);
-        $this->assertSame('abc|default', $dispatcher->dispatch('GET', '/t/abc')?->body);
-        $this->assertSame('abc|today', $dispatcher->dispatch('GET', '/T/abc/today/')?->body, 'variables starting with _ are not passed');
+        $this->assertSame('abc|default', $dispatcher->dispatch('GET', '/t/abc')?->getContent());
+        $this->assertSame('abc|today', $dispatcher->dispatch('GET', '/T/abc/today/')?->getContent(), 'variables starting with _ are not passed');
         $this->assertNull($dispatcher->dispatch('GET', '/t/abc/today/more'));
     }
 
@@ -116,13 +116,13 @@ final class DispatcherTest extends TestCase
             'impressum' => self::get('/impressum', fn () => new Response('impressum')),
         ];
         $visitor = $this->dispatcher($routes, new Response('login first', 403));
-        $this->assertSame('login first', $visitor->dispatch('GET', '/codes')?->body);
-        $this->assertSame('impressum', $visitor->dispatch('GET', '/impressum')?->body, 'public route not checked');
+        $this->assertSame('login first', $visitor->dispatch('GET', '/codes')?->getContent());
+        $this->assertSame('impressum', $visitor->dispatch('GET', '/impressum')?->getContent(), 'public route not checked');
 
         $this->guarded = [];
         $member = $this->dispatcher($routes);
-        $this->assertSame('codes', $member->dispatch('HEAD', '/codes')?->body);
-        $this->assertSame('saved', $member->dispatch('POST', '/codes')?->body);
+        $this->assertSame('codes', $member->dispatch('HEAD', '/codes')?->getContent());
+        $this->assertSame('saved', $member->dispatch('POST', '/codes')?->getContent());
         $this->assertSame(['GET', 'POST'], $this->guarded, 'the guard gets the method (HEAD as GET)');
     }
 

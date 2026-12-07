@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Kubernetes\KubernetesException;
 use Wkqb\Text;
 
@@ -32,7 +32,7 @@ final class MasterController extends Controller
         $notes = [];
         $failed = false;
 
-        if (self::post('newid') === '1') {
+        if ($this->post('newid') === '1') {
             $busy = $this->busy($bot['id'], 'keine neue ID bekommen');
             if ($busy !== null) {
                 $notes[] = ['type' => 'error', 'text' => $busy];
@@ -51,7 +51,7 @@ final class MasterController extends Controller
         }
 
         // managers are identified by their user id; the master can't remove themselves
-        foreach (self::postList('managers') as $managerId) {
+        foreach ($this->postList('managers') as $managerId) {
             $manager = $db->one(
                 'SELECT ub.`u_id`, COALESCE(u.`u_nick`, ub.`u_name`) AS `nick` FROM `user_bots` ub LEFT JOIN `users` u ON u.`u_id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` = ?',
                 [$bot['id'], (int) $managerId],
@@ -63,7 +63,7 @@ final class MasterController extends Controller
             $notes[] = ['type' => 'success', 'text' => 'Der User ' . $manager['nick'] . ' ist kein Verwalter mehr!'];
         }
 
-        $newMaster = self::post('newmaster');
+        $newMaster = $this->post('newmaster');
         if (!empty($newMaster)) {
             $user = $db->one('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$newMaster]);
             if ($user === null) {
@@ -78,7 +78,7 @@ final class MasterController extends Controller
             }
         }
 
-        if (self::post('delbot') === '1') {
+        if ($this->post('delbot') === '1') {
             $busy = $this->busy($bot['id'], 'nicht gelöscht werden');
             if ($busy !== null) {
                 $notes[] = ['type' => 'error', 'text' => $busy];
@@ -89,14 +89,14 @@ final class MasterController extends Controller
             }
         }
 
-        $chatmaster = trim(self::post('botha'));
+        $chatmaster = trim($this->post('botha'));
         if (mb_strlen($chatmaster) > 20) {
             $notes[] = ['type' => 'error', 'text' => 'Der Name des Bot-Hauptadmins darf höchstens 20 Zeichen lang sein!'];
             $failed = true;
         } else {
             $db->query(
                 'UPDATE `bots` SET `b_chatmaster` = ?, `b_admins` = ?, `b_mods` = ?, `b_ignored` = ? WHERE `b_id` = ?',
-                [$chatmaster, self::chatNames(self::post('admins')), self::chatNames(self::post('mods')), self::chatNames(self::post('ignored')), $bot['id']],
+                [$chatmaster, self::chatNames($this->post('admins')), self::chatNames($this->post('mods')), self::chatNames($this->post('ignored')), $bot['id']],
             );
         }
         if (!$failed) {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Kubernetes\KubernetesException;
 
 /**
@@ -16,7 +16,7 @@ final class BotActionController extends Controller
 {
     public function start(): Response
     {
-        $bot = $this->ownBot($_GET['id'] ?? null);
+        $bot = $this->ownBot($this->request->query->all()['id'] ?? null);
         if ($bot === null) {
             return self::text('false');
         }
@@ -43,7 +43,7 @@ final class BotActionController extends Controller
 
     public function stop(): Response
     {
-        $bot = $this->ownBot($_GET['id'] ?? null);
+        $bot = $this->ownBot($this->request->query->all()['id'] ?? null);
         if ($bot === null) {
             return self::text('false');
         }

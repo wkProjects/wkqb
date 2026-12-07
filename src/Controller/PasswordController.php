@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Password;
 
 use function Symfony\Component\Clock\now;
@@ -26,8 +26,8 @@ final class PasswordController extends Controller
     public function request(): Response
     {
         $done = match (true) {
-            isset($_GET['gesendet']) => 'sent',
-            isset($_GET['gespeichert']) => 'saved',
+            $this->request->query->has('gesendet') => 'sent',
+            $this->request->query->has('gespeichert') => 'saved',
             default => null,
         };
         return $this->passwordPage(['form' => $done === null ? 'request' : null, 'done' => $done]);
@@ -35,7 +35,7 @@ final class PasswordController extends Controller
 
     public function sendLink(): Response
     {
-        $input = trim(self::post('login'));
+        $input = trim($this->post('login'));
         if ($input === '') {
             return $this->passwordPage(['form' => 'request', 'error' => 'Bitte gib deinen Nickname oder deine E-Mail-Adresse ein.'], 422);
         }
@@ -60,8 +60,8 @@ final class PasswordController extends Controller
         if ($account === null) {
             return $this->invalidLink();
         }
-        $pass1 = self::post('passwort1');
-        $problem = Password::problem($pass1, self::post('passwort2'));
+        $pass1 = $this->post('passwort1');
+        $problem = Password::problem($pass1, $this->post('passwort2'));
         if ($problem !== null) {
             return $this->resetPage($token, $account, $problem);
         }

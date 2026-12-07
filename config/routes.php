@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Wkqb\Controller\AccountController;
 use Wkqb\Controller\AddBotController;
@@ -29,7 +31,6 @@ use Wkqb\Controller\RemoveBotController;
 use Wkqb\Controller\StartController;
 use Wkqb\Controller\WordmixController;
 use Wkqb\HangmanImage;
-use Wkqb\Http\Response;
 
 /*
  * All URLs of the web interface as Symfony routes, run by Wkqb\Http\Dispatcher: controller methods
@@ -39,7 +40,7 @@ use Wkqb\Http\Response;
  * POST requests need the session's CSRF token (see web/index.php).
  */
 return static function (RoutingConfigurator $routes): void {
-    $redirect = static fn (string $to, int $status = 301): Closure => static fn (string ...$params): Response => Response::redirect($to, $status);
+    $redirect = static fn (string $to, int $status = 301): Closure => static fn (string ...$params): Response => new RedirectResponse($to, $status);
 
     // public pages
     $routes->add('home', '/')->methods(['GET'])->controller([StartController::class, 'show']);

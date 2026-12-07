@@ -6,6 +6,7 @@ namespace Wkqb\Http;
 
 use Closure;
 use Symfony\Component\Config\FileLocator;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
@@ -15,7 +16,7 @@ use Symfony\Component\Routing\RouteCollection;
 
 /**
  * Runs the route that matches a request. The routes are Symfony routes (config/routes.php), matched by Symfony's
- * UrlMatcher; this class calls their controller and returns its Response.
+ * UrlMatcher; this class calls their controller and returns its Response (Symfony HttpFoundation).
  *
  *  - _controller: a controller method ([Controller::class, 'method']), whose controller the $controllers factory
  *    creates, or a closure. Path variables are passed to it as named arguments (attributes starting with "_" are

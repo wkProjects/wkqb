@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\BotClaim;
 use Wkqb\Database;
-use Wkqb\Http\Response;
 use Wkqb\Mail;
 use Wkqb\Password;
 use Wkqb\Session;
@@ -43,13 +43,13 @@ final class RegistrationController extends Controller
             return $response;
         }
         // First of all, and used up even if the form has errors: one solution, one attempt
-        if (!$this->app->captcha->verify(self::post('altcha'))) {
+        if (!$this->app->captcha->verify($this->post('altcha'))) {
             return $this->registerPage(['Die Prüfung, ob du ein Mensch bist, ist fehlgeschlagen oder abgelaufen. Bitte versuche es noch einmal.'], 422);
         }
-        $nick = trim(self::post('username'));
-        $password = self::post('userpass');
-        $mail = trim(self::post('usermail'));
-        $bot = [self::post('botid'), self::post('chatserver'), self::post('chatname'), self::post('botname'), self::post('passwort')];
+        $nick = trim($this->post('username'));
+        $password = $this->post('userpass');
+        $mail = trim($this->post('usermail'));
+        $bot = [$this->post('botid'), $this->post('chatserver'), $this->post('chatname'), $this->post('botname'), $this->post('passwort')];
 
         $errors = [];
         if ($nick === '') {
@@ -59,12 +59,12 @@ final class RegistrationController extends Controller
         } elseif ($this->app->db->exists('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$nick])) {
             $errors[] = 'Dieser Name ist leider schon vergeben.';
         }
-        $errors[] = Password::problem($password, self::post('userpass2'));
+        $errors[] = Password::problem($password, $this->post('userpass2'));
         $errors[] = Mail::problem($mail);
         if ($mail !== '' && $this->app->db->exists('SELECT `u_id` FROM `users` WHERE `u_mail` = ?', [$mail])) {
             $errors[] = 'Diese E-Mail-Adresse wird bereits benutzt.';
         }
-        if (self::post('tos') !== '1') {
+        if ($this->post('tos') !== '1') {
             $errors[] = 'Das Einverständnis mit unseren Nutzungsbedingungen und den Erläuterungen zum Datenschutz ist erforderlich.';
         }
         if (!BotClaim::attempted($bot[0], $bot[2], $bot[3], $bot[4])) {
@@ -101,7 +101,7 @@ final class RegistrationController extends Controller
     {
         $form = [];
         foreach (self::FIELDS as $field) {
-            $form[$field] = trim(self::post($field));
+            $form[$field] = trim($this->post($field));
         }
         return $this->page('auth/register.html.twig', [
             'notes' => array_map(static fn (string $text): array => ['type' => 'error', 'text' => $text], $errors),

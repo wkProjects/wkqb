@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\ConfigExporter;
 use Wkqb\Bot\Points;
 use Wkqb\Database;
-use Wkqb\Http\Response;
 use Wkqb\Kubernetes\KubernetesException;
 
 use function Symfony\Component\Clock\now;
@@ -24,7 +24,7 @@ final class ApiController extends Controller
      */
     public function config(): Response
     {
-        $botId = self::botId();
+        $botId = $this->botId();
         if ($botId === null) {
             return self::json((string) json_encode(['error' => 'invalid bot id']), 400);
         }
@@ -48,9 +48,9 @@ final class ApiController extends Controller
      */
     public function ignored(): Response
     {
-        $botId = self::botId();
-        $add = trim(self::post('add'));
-        $remove = trim(self::post('remove'));
+        $botId = $this->botId();
+        $add = trim($this->post('add'));
+        $remove = trim($this->post('remove'));
         $name = $add !== '' ? $add : $remove;
         if ($botId === null || ($add !== '') === ($remove !== '') || mb_strlen($name) > 50 || preg_match('/[\s:]/u', $name) === 1) {
             return self::json((string) json_encode(['error' => 'invalid request']), 400);
@@ -88,7 +88,7 @@ final class ApiController extends Controller
      */
     public function points(): Response
     {
-        $botId = self::botId();
+        $botId = $this->botId();
         if ($botId === null) {
             return self::json((string) json_encode(['error' => 'invalid bot id']), 400);
         }
@@ -98,22 +98,22 @@ final class ApiController extends Controller
             return self::json((string) json_encode(['error' => 'unknown bot']), 404);
         }
 
-        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-            $name = $_GET['name'] ?? null;
+        if ($this->request->getRealMethod() !== 'POST') {
+            $name = $this->request->query->all()['name'] ?? null;
             if ($name !== null) {
                 if (!is_string($name) || !Points::isValidName(trim($name))) {
                     return self::json((string) json_encode(['error' => 'invalid name']), 400);
                 }
                 return self::json((string) json_encode(['active' => $active] + $points->of($botId, trim($name)), JSON_UNESCAPED_UNICODE));
             }
-            $limit = $_GET['limit'] ?? '10';
+            $limit = $this->request->query->all()['limit'] ?? '10';
             if (!is_string($limit) || preg_match('/^[1-9]\d{0,2}$/', $limit) !== 1 || (int) $limit > 100) {
                 return self::json((string) json_encode(['error' => 'invalid limit']), 400);
             }
             return self::json((string) json_encode(['active' => $active, 'toplist' => $points->toplist($botId, (int) $limit)], JSON_UNESCAPED_UNICODE));
         }
 
-        $request = json_decode((string) file_get_contents('php://input', length: 65536), true);
+        $request = json_decode((string) stream_get_contents($this->request->getContent(true), 65536), true);
         if (!is_array($request) || count($request) !== 1) {
             return self::json((string) json_encode(['error' => 'invalid request']), 400);
         }
@@ -171,10 +171,10 @@ final class ApiController extends Controller
         }
     }
 
-    private static function botId(): ?string
+    private function botId(): ?string
     {
-        $botId = $_GET['b_id'] ?? null;
-        return is_string($botId) && preg_match('/^[0-9a-f]{10}$/', $botId) === 1 ? $botId : null;
+        $botId = $this->query('b_id');
+        return $botId !== null && preg_match('/^[0-9a-f]{10}$/', $botId) === 1 ? $botId : null;
     }
 
     private static function json(string $body, int $status = 200): Response

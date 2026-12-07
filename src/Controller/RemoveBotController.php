@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * /admin/removebot/{id}: a manager who isn't the master gives the bot up (only their assignment is removed).

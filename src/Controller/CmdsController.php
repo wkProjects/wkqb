@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * /admin/cmds/{id}: custom commands (name, output, whisper mode, minimum level).
@@ -31,11 +31,11 @@ final class CmdsController extends Controller
 
         $row = $this->app->db->one('SELECT `b_cmdsign` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
         $commandSign = (string) ($row['b_cmdsign'] ?? '');
-        $outputs = self::postList('cmdout');
-        $whispers = self::postList('cmdfluest');
-        $levels = self::postList('cmdlevel');
+        $outputs = $this->postList('cmdout');
+        $whispers = $this->postList('cmdfluest');
+        $levels = $this->postList('cmdlevel');
         $newNames = $newOutputs = $newWhispers = $newLevels = [];
-        foreach (self::postList('cmdname') as $key => $name) {
+        foreach ($this->postList('cmdname') as $key => $name) {
             if (trim($name) === '' || trim($outputs[$key] ?? '') === '') {
                 continue; // an empty name or output deletes the command
             }

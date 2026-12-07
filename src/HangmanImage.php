@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The hangman pictures in the chosen colour: /hangman/{mode}/{rrggbb}/hm{n}.gif. The GIFs in web/hangman/

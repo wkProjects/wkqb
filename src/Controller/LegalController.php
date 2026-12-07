@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 
 /** The static legal pages: imprint, privacy policy and terms of use. */
 final class LegalController extends Controller

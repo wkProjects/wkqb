@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 
 /** The public help pages (/hilfe): how chatters use the bot, and how managers set it up. */
 final class HelpController extends Controller

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\Points;
-use Wkqb\Http\Response;
 
 /**
  * /admin/points/{id}: the toplist of the bot's games, the points system on or off, editing, deleting and
@@ -35,20 +35,20 @@ final class PointsController extends Controller
         }
 
         $points = new Points($this->app->db);
-        $points->setActive($bot['id'], self::checked('active') === 1);
+        $points->setActive($bot['id'], $this->checked('active') === 1);
         $notes = [];
 
-        if (self::checked('reset') === 1) {
+        if ($this->checked('reset') === 1) {
             $points->reset($bot['id']);
             $notes[] = ['type' => 'success', 'text' => 'Alle Punkte wurden zurückgesetzt!'];
             return $this->render($bot, $notes);
         }
 
         // only rows that were changed on the page: the bot may have handed out points meanwhile
-        $before = self::postList('before');
-        $after = self::postList('points');
-        $delete = self::postList('delete');
-        foreach (self::postList('name') as $key => $name) {
+        $before = $this->postList('before');
+        $after = $this->postList('points');
+        $delete = $this->postList('delete');
+        foreach ($this->postList('name') as $key => $name) {
             if (!Points::isValidName($name)) {
                 continue;
             }
@@ -67,8 +67,8 @@ final class PointsController extends Controller
             $points->set($bot['id'], $name, (int) $value);
         }
 
-        $newName = trim(self::post('newname'));
-        $newPoints = trim(self::post('newpoints'));
+        $newName = trim($this->post('newname'));
+        $newPoints = trim($this->post('newpoints'));
         if ($newName !== '' || $newPoints !== '') {
             if (!Points::isValidName($newName)) {
                 $notes[] = ['type' => 'warning', 'text' => 'Der Name ist ungültig: Erlaubt sind nur Buchstaben (a-z), Ziffern, "_" und "-"!'];

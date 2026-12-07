@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\CronExpression;
-use Wkqb\Http\Response;
 
 /**
  * /admin/quotes/{id}: when (cron minutes and hours) and which quotes the bot sends.
@@ -29,11 +29,11 @@ final class QuotesController extends Controller
         }
 
         $form = [
-            'interval' => CronExpression::normalizeField(self::post('interval')),
-            'hours' => CronExpression::normalizeField(self::post('hours')),
-            'prefix' => self::post('prefix'),
-            'suffix' => self::post('suffix'),
-            'quotes' => self::post('quotes'),
+            'interval' => CronExpression::normalizeField($this->post('interval')),
+            'hours' => CronExpression::normalizeField($this->post('hours')),
+            'prefix' => $this->post('prefix'),
+            'suffix' => $this->post('suffix'),
+            'quotes' => $this->post('quotes'),
         ];
         $error = match (true) {
             $form['interval'] === '' || $form['hours'] === '' => 'Du musst ein Intervall angeben!',

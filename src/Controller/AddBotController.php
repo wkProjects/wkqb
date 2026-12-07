@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\BotClaim;
 use Wkqb\Database;
-use Wkqb\Http\Response;
 
 /**
  * /admin/addbot: adds a bot to the account, either by its id or with the credentials of its chat account
@@ -21,7 +21,7 @@ final class AddBotController extends Controller
 
     public function save(): Response
     {
-        $claim = BotClaim::check($this->app, self::post('botid'), self::post('chatserver'), self::post('chatname'), self::post('botname'), self::post('passwort'));
+        $claim = BotClaim::check($this->app, $this->post('botid'), $this->post('chatserver'), $this->post('chatname'), $this->post('botname'), $this->post('passwort'));
         if (is_string($claim)) {
             return $this->error($claim);
         }

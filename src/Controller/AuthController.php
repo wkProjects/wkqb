@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Auth;
-use Wkqb\Http\Response;
 use Wkqb\Session;
 
 /** Login and logout. */
@@ -21,11 +21,11 @@ final class AuthController extends Controller
 
     public function login(): Response
     {
-        if ($_POST === []) {
+        if ($this->request->request->all() === []) {
             return $this->render([]);
         }
-        $password = self::post('password');
-        $error = (new Auth($this->app->db))->attempt(trim(self::post('username')), $password);
+        $password = $this->post('password');
+        $error = (new Auth($this->app->db))->attempt(trim($this->post('username')), $password);
         if ($error !== null) {
             $notes = [['type' => 'error', 'text' => $error]];
             // Depends only on what was typed, so it reveals nothing about the account

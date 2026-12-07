@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * /admin/quiz/{id}: quizzes (title, questions, answers; one question/answer per line) of the quiz game.
@@ -29,9 +29,9 @@ final class QuizController extends Controller
             return $this->redirectToRoute('member_admin_start');
         }
 
-        $titles = self::postList('quiztitles');
-        $questions = self::postList('quizquestions');
-        $answers = self::postList('quizanswers');
+        $titles = $this->postList('quiztitles');
+        $questions = $this->postList('quizquestions');
+        $answers = $this->postList('quizanswers');
         $notes = [];
         $newTitles = $newQuestions = $newAnswers = [];
         foreach ($titles as $key => $title) {
@@ -55,7 +55,7 @@ final class QuizController extends Controller
                 trim(html_entity_decode(implode("\n", $newTitles), ENT_QUOTES)),
                 trim(html_entity_decode(implode("\n", $newQuestions), ENT_QUOTES)),
                 trim(implode("\n", $newAnswers)),
-                self::checked('quizshow'),
+                $this->checked('quizshow'),
                 $bot['id'],
             ],
         );

@@ -50,7 +50,7 @@ final class RegistrationTest extends WebTestCase
 
         $this->assertOk($response);
         $this->assertSame('application/json; charset=utf-8', $response->header('Content-Type'));
-        $this->assertSame('no-store', $response->header('Cache-Control'));
+        $this->assertSame('no-store, private', $response->header('Cache-Control'));
         $challenge = json_decode($response->body, true);
         $this->assertIsArray($challenge);
         $this->assertSame('PBKDF2/SHA-256', $challenge['parameters']['algorithm'] ?? null);

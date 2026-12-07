@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Text;
 
 /**
@@ -32,7 +32,7 @@ final class HangmanController extends Controller
 
         $notes = [];
         $words = [];
-        foreach (array_map('trim', explode("\n", self::post('hmwords'))) as $word) {
+        foreach (array_map('trim', explode("\n", $this->post('hmwords'))) as $word) {
             if (empty($word)) {
                 continue;
             }
@@ -45,19 +45,19 @@ final class HangmanController extends Controller
         natcasesort($words);
         $words = Text::uniqueCaseInsensitive($words);
 
-        $imageSet = self::post('imgSet');
+        $imageSet = $this->post('imgSet');
         if ($imageSet === 'smilies') {
             $output = 'smilies';
         } elseif (!in_array($imageSet, ['handgemalt', 'gerade', 'strichliste'], true)) {
             $output = 'text';
         } else {
-            $color = preg_match('/^#?([0-9a-f]{6})$/i', self::post('imgColor'), $m) === 1 ? strtolower($m[1]) : 'ff6600';
+            $color = preg_match('/^#?([0-9a-f]{6})$/i', $this->post('imgColor'), $m) === 1 ? strtolower($m[1]) : 'ff6600';
             $output = strtolower($imageSet) . ':' . $color;
         }
 
         $this->app->db->query(
             'UPDATE `bots` SET `b_hmwords` = ?, `b_hmshow` = ?, `b_hmout` = ? WHERE `b_id` = ?',
-            [trim(html_entity_decode(implode("\n", $words), ENT_QUOTES)), self::checked('hmshow'), $output, $bot['id']],
+            [trim(html_entity_decode(implode("\n", $words), ENT_QUOTES)), $this->checked('hmshow'), $output, $bot['id']],
         );
         $notes[] = ['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!'];
         return $this->render($bot, $notes);

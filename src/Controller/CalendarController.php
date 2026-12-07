@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\CronExpression;
-use Wkqb\Http\Response;
 
 use function Symfony\Component\Clock\now;
 
@@ -34,11 +34,11 @@ final class CalendarController extends Controller
 
         $columns = [];
         foreach (['tactionminute', 'tactionhour', 'tactionday', 'tactionmonth', 'tactionwday', 'tactionyear'] as $name) {
-            $columns[$name] = self::postList($name);
+            $columns[$name] = $this->postList($name);
         }
         $notes = [];
         $newTexts = $newTimes = $newLasts = [];
-        foreach (self::postList('tactiontext') as $key => $text) {
+        foreach ($this->postList('tactiontext') as $key => $text) {
             if (trim($text) === '') {
                 continue; // an empty text deletes the entry
             }

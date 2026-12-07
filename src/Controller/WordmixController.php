@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Text;
 
 /**
@@ -32,7 +32,7 @@ final class WordmixController extends Controller
 
         $notes = [];
         $words = [];
-        foreach (array_map('trim', explode("\n", self::post('wmwords'))) as $word) {
+        foreach (array_map('trim', explode("\n", $this->post('wmwords'))) as $word) {
             if (empty($word)) {
                 continue;
             }
@@ -49,7 +49,7 @@ final class WordmixController extends Controller
 
         $this->app->db->query(
             'UPDATE `bots` SET `b_wmwords` = ?, `b_wmshow` = ?, `b_wmhint` = ? WHERE `b_id` = ?',
-            [trim(html_entity_decode(implode("\n", $words), ENT_QUOTES)), self::checked('wmshow'), self::checked('wmhint'), $bot['id']],
+            [trim(html_entity_decode(implode("\n", $words), ENT_QUOTES)), $this->checked('wmshow'), $this->checked('wmhint'), $bot['id']],
         );
         $notes[] = ['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!'];
         return $this->render($bot, $notes);

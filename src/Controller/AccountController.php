@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Auth;
-use Wkqb\Http\Response;
-use Wkqb\Session;
 use Wkqb\Mail;
 use Wkqb\Password;
+use Wkqb\Session;
 
 /**
  * The account of the logged-in user: /changedata (name, password, e-mail) and /delete.
@@ -28,8 +28,8 @@ final class AccountController extends Controller
         $db = $this->app->db;
         $userId = $this->userId();
         $user = $db->one('SELECT * FROM `users` WHERE `u_id` = ?', [$userId]);
-        $username = trim(self::post('username'));
-        $mail = trim(self::post('usermail'));
+        $username = trim($this->post('username'));
+        $mail = trim($this->post('usermail'));
         if ($username === '') {
             return $this->error('Es wurden nicht alle Felder ausgefüllt.');
         }
@@ -52,15 +52,15 @@ final class AccountController extends Controller
             $nick = (string) $user['u_nick'];
         }
         // an empty password field keeps the current password
-        $newPassword = self::post('userpass');
+        $newPassword = $this->post('userpass');
         if ($newPassword !== '') {
-            $problem = Password::problem($newPassword, self::post('userpass2'));
+            $problem = Password::problem($newPassword, $this->post('userpass2'));
             if ($problem !== null) {
                 return $this->error($problem);
             }
         }
         // before the check whether the address is taken, so that doesn't answer without the password either
-        if (($newPassword !== '' || $mail !== (string) $user['u_mail']) && !(new Auth($db))->confirm($userId, self::post('currentpass'))) {
+        if (($newPassword !== '' || $mail !== (string) $user['u_mail']) && !(new Auth($db))->confirm($userId, $this->post('currentpass'))) {
             return $this->error(self::WRONG_PASSWORD);
         }
         // another account's address, in any case (the collation ignores it); the own one in other case is a change

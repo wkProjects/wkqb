@@ -6,6 +6,7 @@ namespace Wkqb\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Wkqb\Controller\ApiController;
@@ -15,7 +16,6 @@ use Wkqb\Controller\HelpController;
 use Wkqb\Controller\LogController;
 use Wkqb\Controller\StartController;
 use Wkqb\Http\Dispatcher;
-use Wkqb\Http\Response;
 
 /**
  * The routes of config/routes.php, above all the URLs outside the site that must keep working: the bots' config
@@ -71,7 +71,7 @@ final class RoutesTest extends TestCase
     public function testUrls(string $method, string $path, string $expected, bool $login): void
     {
         self::$guarded = [];
-        $this->assertSame($expected, self::dispatcher()->dispatch($method, $path)?->body);
+        $this->assertSame($expected, self::dispatcher()->dispatch($method, $path)?->getContent());
         $this->assertSame($login ? [$method] : [], self::$guarded, 'login checked');
     }
 
@@ -89,15 +89,15 @@ final class RoutesTest extends TestCase
     public function testRedirects(string $path, string $location, int $status): void
     {
         $response = self::dispatcher()->dispatch('GET', $path);
-        $this->assertSame($status, $response?->status);
-        $this->assertSame($location, $response->headers['Location']);
+        $this->assertSame($status, $response?->getStatusCode());
+        $this->assertSame($location, $response->headers->get('Location'));
     }
 
     public function testReadOnlyBotPages(): void
     {
-        $this->assertSame(405, self::dispatcher()->dispatch('POST', '/admin/log/1')?->status);
-        $this->assertSame(405, self::dispatcher()->dispatch('POST', '/admin/quotelist/1')?->status);
-        $this->assertSame(405, self::dispatcher()->dispatch('GET', '/js/botlogout.php')?->status);
+        $this->assertSame(405, self::dispatcher()->dispatch('POST', '/admin/log/1')?->getStatusCode());
+        $this->assertSame(405, self::dispatcher()->dispatch('POST', '/admin/quotelist/1')?->getStatusCode());
+        $this->assertSame(405, self::dispatcher()->dispatch('GET', '/js/botlogout.php')?->getStatusCode());
     }
 
     public function testUnknownUrls(): void
@@ -111,8 +111,8 @@ final class RoutesTest extends TestCase
     {
         foreach (['gerade', 'handgemalt', 'strichliste'] as $mode) {
             $response = self::dispatcher()->dispatch('GET', "/hangman/{$mode}/00ff00/hm10.gif");
-            $this->assertSame(200, $response?->status, $mode);
-            $this->assertSame('image/gif', $response->headers['Content-Type'] ?? null, $mode);
+            $this->assertSame(200, $response?->getStatusCode(), $mode);
+            $this->assertSame('image/gif', $response->headers->get('Content-Type'), $mode);
         }
     }
 

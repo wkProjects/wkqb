@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Controller;
 
-use Wkqb\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * /admin/config/{id}: general settings of the bot (autostart, guest mode, who may start games, password, command sign, login text).
@@ -29,7 +29,7 @@ final class ConfigController extends Controller
             return $this->redirectToRoute('member_admin_start');
         }
 
-        $cmdsign = trim(self::post('cmdsign'));
+        $cmdsign = trim($this->post('cmdsign'));
         if (empty($cmdsign) || str_starts_with($cmdsign, '/')) {
             $cmdsign = '!';
         }
@@ -39,7 +39,7 @@ final class ConfigController extends Controller
 
         $passwordSql = '';
         $passwordParams = [];
-        $newPassword = self::post('newpw');
+        $newPassword = $this->post('newpw');
         if (!empty($newPassword)) {
             $sid = $this->app->chats->sessionId($bot['server'], $bot['cid'], $bot['name'], $newPassword);
             if (empty($sid)) {
@@ -53,7 +53,7 @@ final class ConfigController extends Controller
 
         $this->app->db->query(
             "UPDATE `bots` SET {$passwordSql}`b_jointext` = ?, `b_canstartgames` = ?, `b_cmdsign` = ?, `b_guestmode` = ?, `b_autostart` = ? WHERE `b_id` = ?",
-            [...$passwordParams, self::post('jointext'), (int) self::post('canstartgames'), $cmdsign, (int) self::post('guestmode'), self::checked('autostart'), $bot['id']],
+            [...$passwordParams, $this->post('jointext'), (int) $this->post('canstartgames'), $cmdsign, (int) $this->post('guestmode'), $this->checked('autostart'), $bot['id']],
         );
         return $this->render($bot, [['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!']]);
     }

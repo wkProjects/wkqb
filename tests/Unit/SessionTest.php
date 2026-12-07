@@ -5,83 +5,115 @@ declare(strict_types=1);
 namespace Wkqb\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Wkqb\Session;
 
 /**
- * Only the parts that don't need cookies/headers: the user ID and CSRF token checks on $_SESSION.
- * Without an active session (like anonymous requests) there is no token at all.
+ * The login session on Symfony's in-memory storage: when it is resumed, the user ID and the CSRF token. Cookies
+ * and the native session are covered by the web tests (LoginTest).
  */
 final class SessionTest extends TestCase
 {
+    private MockArraySessionStorage $storage;
+    private int $created = 0;
+
     protected function setUp(): void
     {
-        $_SESSION = [];
+        $this->storage = new MockArraySessionStorage();
+        $this->created = 0;
     }
 
-    protected function tearDown(): void
+    /** A session over $this->storage, as for a request with or without session cookie. */
+    private function session(bool $cookieSent): Session
     {
-        unset($_SESSION);
+        return new Session(function (): MockArraySessionStorage {
+            $this->created++;
+            return $this->storage;
+        }, $cookieSent);
     }
 
-    public function testNotLoggedInByDefault(): void
+    /** @param array<string, mixed> $values a session that was stored before this request */
+    private function resumed(array $values): Session
     {
-        self::assertNull(Session::userId());
+        $this->storage->setSessionData(['_sf2_attributes' => $values]);
+        return $this->session(cookieSent: true);
+    }
+
+    public function testVisitorsHaveNoSession(): void
+    {
+        $session = $this->session(cookieSent: false);
+        self::assertNull($session->userId());
+        self::assertNull($session->value('u_lastnews'));
+        self::assertSame('', $session->csrfToken(), 'no token without session');
+        self::assertFalse($session->isValidCsrfToken(''));
+        self::assertSame(0, $this->created, 'not even created');
+    }
+
+    public function testLoginStartsANewSession(): void
+    {
+        $session = $this->session(cookieSent: false);
+        $session->login(5, ['u_lastnews' => 7]);
+        self::assertSame(5, $session->userId());
+        self::assertSame(7, $session->value('u_lastnews'));
+        self::assertTrue($this->storage->isStarted());
+    }
+
+    public function testLoginReplacesAnOldSession(): void
+    {
+        $session = $this->resumed(['u_id' => 3, 'csrf_token' => 'old', 'other' => 'x']);
+        $id = $this->storage->getId();
+        $session->login(5);
+        self::assertSame(5, $session->userId());
+        self::assertNull($session->value('other'));
+        self::assertNotSame('old', $session->csrfToken(), 'new token');
+        self::assertNotSame($id, $this->storage->getId(), 'new session ID (session fixation)');
     }
 
     /** @return iterable<string, array{array<string, mixed>, ?int}> */
-    public static function sessions(): iterable
+    public static function storedIds(): iterable
     {
         yield 'logged in' => [['u_id' => 5], 5];
-        // sessions from before the switch to "only the ID" still work
-        yield 'old session' => [['login' => true, 'u_id' => 5, 'u_nick' => 'tester'], 5];
-        yield 'no id' => [['login' => true], null];
+        yield 'no id' => [['other' => true], null];
         yield 'zero' => [['u_id' => 0], null];
         yield 'not a number' => [['u_id' => 'abc'], null];
         yield 'array' => [['u_id' => [5]], null];
     }
 
-    /** @param array<string, mixed> $session */
-    #[DataProvider('sessions')]
-    public function testUserId(array $session, ?int $expected): void
+    /** @param array<string, mixed> $values */
+    #[DataProvider('storedIds')]
+    public function testUserIdOfAResumedSession(array $values, ?int $expected): void
     {
-        $_SESSION = $session;
-        self::assertSame($expected, Session::userId());
+        self::assertSame($expected, $this->resumed($values)->userId());
     }
 
-    public function testNoCsrfTokenWithoutSession(): void
+    public function testCsrfToken(): void
     {
-        self::assertSame('', Session::csrfToken());
-    }
-
-    public function testNoTokenIsValidWithoutSession(): void
-    {
-        self::assertFalse(Session::isValidCsrfToken(''));
-        self::assertFalse(Session::isValidCsrfToken('abc'));
-        self::assertFalse(Session::isValidCsrfToken(null));
-    }
-
-    #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
-    public function testCsrfTokenValidation(): void
-    {
-        session_id('unittestsession');
-        ini_set('session.use_cookies', '0');
-        ini_set('session.save_path', sys_get_temp_dir());
-        session_start();
-
-        $token = Session::csrfToken();
+        $session = $this->resumed(['u_id' => 5]);
+        $token = $session->csrfToken();
 
         self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $token);
-        self::assertSame($token, Session::csrfToken(), 'stays the same within a session');
-        self::assertTrue(Session::isValidCsrfToken($token));
-        self::assertFalse(Session::isValidCsrfToken(strrev($token) === $token ? 'x' : strrev($token)));
-        self::assertFalse(Session::isValidCsrfToken(''));
-        self::assertFalse(Session::isValidCsrfToken(null));
-        self::assertFalse(Session::isValidCsrfToken([$token]));
-        self::assertFalse(Session::isValidCsrfToken(123));
-        session_destroy();
+        self::assertSame($token, $session->csrfToken(), 'stays the same within a session');
+        self::assertTrue($session->isValidCsrfToken($token));
+        self::assertFalse($session->isValidCsrfToken(strrev($token)));
+        self::assertFalse($session->isValidCsrfToken(''));
+        self::assertFalse($session->isValidCsrfToken(null));
+        self::assertFalse($session->isValidCsrfToken([$token]));
+        self::assertFalse($session->isValidCsrfToken(123));
+    }
+
+    public function testLogoutWithoutCookieDoesNothing(): void
+    {
+        $this->session(cookieSent: false)->logout();
+        self::assertSame(0, $this->created);
+    }
+
+    public function testLogoutEndsTheSession(): void
+    {
+        $session = $this->resumed(['u_id' => 5]);
+        $session->logout();
+        self::assertNull($session->userId());
+        self::assertSame('', $session->csrfToken());
+        self::assertNull($this->resumed([])->value('u_id'), 'stored values removed');
     }
 }

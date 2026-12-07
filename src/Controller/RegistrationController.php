@@ -9,7 +9,6 @@ use Wkqb\Bot\BotClaim;
 use Wkqb\Database;
 use Wkqb\Mail;
 use Wkqb\Password;
-use Wkqb\Session;
 
 /**
  * /register: a new account always comes with a bot (by its id or the credentials of its chat account, see
@@ -87,7 +86,7 @@ final class RegistrationController extends Controller
             $claim->assign($db, $userId, $nick);
             return $userId;
         });
-        Session::login($userId);
+        $this->app->session()->login($userId);
         return $this->redirectToRoute('member_admin_start', status: 303);
     }
 

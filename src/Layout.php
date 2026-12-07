@@ -44,7 +44,7 @@ final readonly class Layout
             'bots' => $bots,
             'botCount' => (int) $this->app->db->value('SELECT COUNT(`b_id`) FROM `bots`'),
             'runningCount' => $running === null ? null : count($running),
-            'csrfToken' => $user !== null ? Session::csrfToken() : null,
+            'csrfToken' => $user !== null ? $this->app->session()->csrfToken() : null,
         ];
     }
 }

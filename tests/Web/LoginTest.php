@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Web;
 
+use Wkqb\Tests\Support\Browser;
 use Wkqb\Tests\Support\TestDatabase;
 use Wkqb\Tests\Support\WebTestCase;
 
@@ -16,6 +17,26 @@ final class LoginTest extends WebTestCase
         $start = $this->browser->get('admin/start');
         $this->assertOk($start);
         $this->assertStringContainsString(TestDatabase::BOT_NAME, $start->body);
+    }
+
+    public function testPagesOfTheSessionAreNotCached(): void
+    {
+        $this->loginAs();
+        $this->assertSame('no-store, private', $this->browser->get('admin/start')->header('Cache-Control'));
+        $this->assertSame('no-cache, private', (new Browser($this->server))->get('start')->header('Cache-Control'), 'visitors');
+    }
+
+    public function testSessionCookieIsSameSiteLaxAndHttpOnly(): void
+    {
+        $cookies = $this->browser->login()->headers['set-cookie'] ?? [];
+        $session = array_values(array_filter($cookies, fn (string $c): bool => str_starts_with($c, 'PHPSESSID=') && !str_contains($c, 'deleted')));
+        $this->assertNotEmpty($session, 'session cookie set on login');
+        foreach ($session as $cookie) {
+            $this->assertMatchesRegularExpression('/;\s*SameSite=Lax\b/i', $cookie);
+            $this->assertMatchesRegularExpression('/;\s*HttpOnly\b/i', $cookie);
+            $this->assertMatchesRegularExpression('/;\s*secure\b/i', $cookie);
+            $this->assertDoesNotMatchRegularExpression('/;\s*(domain|expires|max-age)=/i', $cookie, 'host-only browser session cookie');
+        }
     }
 
     public function testWrongPassword(): void

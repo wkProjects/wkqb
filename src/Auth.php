@@ -24,8 +24,8 @@ final readonly class Auth
     {
     }
 
-    /** Check nickname and password and log in. Returns null on success, otherwise the message to show. */
-    public function attempt(string $nick, string $password): ?string
+    /** Check nickname and password and log in to $session. Returns null on success, otherwise the message to show. */
+    public function attempt(string $nick, string $password, Session $session): ?string
     {
         $account = $this->db->one('SELECT `u_id`, `u_pass`, `u_login_failures`, `u_login_locked_until` FROM `users` WHERE `u_nick` = ? LIMIT 1', [$nick]);
         if (!$this->verify($account, $password)) {
@@ -36,7 +36,7 @@ final readonly class Auth
         if (Password::needsRehash((string) $account['u_pass'])) {
             $this->db->query('UPDATE `users` SET `u_pass` = ? WHERE `u_id` = ?', [Password::hash($password), $id]);
         }
-        Session::login($id);
+        $session->login($id);
         return null;
     }
 

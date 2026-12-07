@@ -23,6 +23,7 @@ use Wkqb\Webkicks\ChatFactory;
 final class App
 {
     private ?View $view = null;
+    private ?Session $session = null;
     private ?RouteCollection $routes = null;
     private ?UrlGenerator $urls = null;
     /** @var array{id: int, nick: string}|false|null false: not loaded yet */
@@ -68,6 +69,18 @@ final class App
         return new self($db, $bots, $log, $secrets, $chats, Mail::fromEnv($env, new Address('system@wkqb.de', 'wkQB')), Captcha::fromEnv($db, $env), $siteUrl);
     }
 
+    /** Set by web/index.php for the request; there is none on the command line. */
+    public function useSession(Session $session): void
+    {
+        $this->session = $session;
+    }
+
+    /** The login session of this web request. */
+    public function session(): Session
+    {
+        return $this->session ?? throw new \LogicException('No session outside web requests');
+    }
+
     /**
      * The logged-in user, or null for visitors. Read from the database once per request; a session whose
      * account no longer exists is logged out.
@@ -79,10 +92,10 @@ final class App
         if ($this->user !== false) {
             return $this->user;
         }
-        $id = Session::userId();
+        $id = $this->session?->userId();
         $row = $id === null ? null : $this->db->one('SELECT `u_nick` FROM `users` WHERE `u_id` = ?', [$id]);
         if ($id !== null && $row === null) {
-            Session::logout();
+            $this->session->logout();
         }
         return $this->user = $id === null || $row === null ? null : ['id' => $id, 'nick' => (string) $row['u_nick']];
     }

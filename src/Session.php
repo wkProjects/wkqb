@@ -4,23 +4,64 @@ declare(strict_types=1);
 
 namespace Wkqb;
 
+use Closure;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session as SymfonySession;
+use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
+use Symfony\Component\HttpFoundation\Session\Storage\SessionStorageInterface;
+
 /**
- * The login session. It only exists after login: visitors get no session and no cookie (privacy policy).
- * Only the user ID is kept; everything else about the user is read from the database on every request
- * (App::user()), so changes and deleted accounts take effect at once.
+ * The login session (Symfony's Session on PHP's native sessions). It only exists after login: visitors get no
+ * session and no cookie (privacy policy). Only the user ID is kept; everything else about the user is read from
+ * the database on every request (App::user()), so changes and deleted accounts take effect at once.
  *
- * Every method resumes the session on demand, so requests that don't need it (e.g. images) don't touch it.
+ * Created for every web request by web/index.php (App::session()), but the session itself is only resumed when
+ * the browser sent a session cookie, and only when something asks for it, so requests that don't need it (e.g.
+ * images) don't touch it.
  */
 final class Session
 {
+    public const string COOKIE = 'PHPSESSID';
     private const string CSRF_KEY = 'csrf_token';
 
-    /** Resume the session, if the browser sent a session cookie. */
-    public static function resume(): void
+    /**
+     * Same cookie settings everywhere: different settings in different places create two PHPSESSID cookies (with
+     * and without Domain), and PHP then reads the wrong one.
+     */
+    private const array OPTIONS = [
+        'name' => self::COOKIE,
+        'cookie_lifetime' => 0,
+        'cookie_path' => '/',
+        'cookie_domain' => '',      // host-only cookie
+        'cookie_secure' => true,
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'lax',
+        'use_strict_mode' => 1,
+        'use_only_cookies' => 1,
+        // no caching headers from the session; web/index.php marks the response instead
+        'cache_limiter' => '0',
+    ];
+
+    private ?SymfonySession $session = null;
+    /** Logged out in this request: the session is gone and is not resumed again. */
+    private bool $ended = false;
+
+    /**
+     * @param Closure(): SessionStorageInterface $storage      creates the storage when the session is first needed
+     * @param bool                               $cookieSent   did the browser send a session cookie?
+     * @param string                             $legacyDomain the host the old login code set the cookie for ('' to skip)
+     */
+    public function __construct(private readonly Closure $storage, private readonly bool $cookieSent, private readonly string $legacyDomain = '')
     {
-        if (session_status() === PHP_SESSION_NONE && isset($_COOKIE[session_name()])) {
-            self::start();
-        }
+    }
+
+    public static function fromRequest(Request $request): self
+    {
+        return new self(
+            static fn (): SessionStorageInterface => new NativeSessionStorage(self::OPTIONS),
+            $request->cookies->has(self::COOKIE),
+            (string) $request->server->get('SERVER_NAME', ''),
+        );
     }
 
     /**
@@ -28,13 +69,15 @@ final class Session
      *
      * @param array<string, scalar> $values
      */
-    public static function login(int $userId, array $values = []): void
+    public function login(int $userId, array $values = []): void
     {
-        self::start();
+        $session = $this->session ??= new SymfonySession(($this->storage)());
+        $session->start();
         // New session ID on login, so a session ID planted before login (session fixation) becomes useless
-        session_regenerate_id(true);
-        self::expireLegacyCookie();
-        $_SESSION = ['u_id' => $userId] + $values;
+        $session->migrate(true);
+        $session->replace(['u_id' => $userId] + $values);
+        $this->ended = false;
+        $this->expireLegacyCookie();
     }
 
     /**
@@ -42,86 +85,77 @@ final class Session
      * Does nothing if the request brought no session cookie, e.g. a POST from another site (SameSite=Lax):
      * deleting the cookie anyway would let any site log visitors out.
      */
-    public static function logout(): void
+    public function logout(): void
     {
-        self::resume();
-        if (session_status() !== PHP_SESSION_ACTIVE) {
+        $session = $this->resumed();
+        if ($session === null) {
             return;
         }
-        $_SESSION = [];
-        session_destroy();
-        setcookie((string) session_name(), '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
-        self::expireLegacyCookie();
+        $session->clear();
+        // Destroyed, not invalidate()d: that would start a new (empty) session with a new cookie
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+        $this->session = null;
+        $this->ended = true;
+        setcookie(self::COOKIE, '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+        $this->expireLegacyCookie();
     }
 
     /** ID of the logged-in user, or null. Whether the account still exists is checked by App::user(). */
-    public static function userId(): ?int
+    public function userId(): ?int
     {
-        self::resume();
-        $id = $_SESSION['u_id'] ?? null;
+        $id = $this->resumed()?->get('u_id');
         return is_numeric($id) && (int) $id > 0 ? (int) $id : null;
     }
 
     /** A value stored at login (login()'s $values), or null. */
-    public static function value(string $key): mixed
+    public function value(string $key): mixed
     {
-        self::resume();
-        return $_SESSION[$key] ?? null;
+        return $this->resumed()?->get($key);
     }
 
     /**
      * The CSRF token of the session ('' without session); one token for all forms, so several open tabs
      * don't invalidate each other.
      */
-    public static function csrfToken(): string
+    public function csrfToken(): string
     {
-        self::resume();
-        if (session_status() !== PHP_SESSION_ACTIVE) {
+        $session = $this->resumed();
+        if ($session === null) {
             return '';
         }
-        if (empty($_SESSION[self::CSRF_KEY]) || !is_string($_SESSION[self::CSRF_KEY])) {
-            $_SESSION[self::CSRF_KEY] = bin2hex(random_bytes(32));
+        $token = $session->get(self::CSRF_KEY);
+        if (!is_string($token) || $token === '') {
+            $session->set(self::CSRF_KEY, $token = bin2hex(random_bytes(32)));
         }
-        return $_SESSION[self::CSRF_KEY];
+        return $token;
     }
 
-    public static function isValidCsrfToken(mixed $token): bool
+    public function isValidCsrfToken(mixed $token): bool
     {
-        $expected = self::csrfToken();
+        $expected = $this->csrfToken();
         return $expected !== '' && is_string($token) && hash_equals($expected, $token);
     }
 
-    /**
-     * Same cookie settings everywhere: different settings in different places create two PHPSESSID cookies
-     * (with and without Domain), and PHP then reads the wrong one.
-     */
-    private static function start(): void
+    /** The session, resumed on first use if the browser sent a session cookie; null for visitors and after logout. */
+    private function resumed(): ?SymfonySession
     {
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            return;
+        if ($this->session === null && $this->cookieSent && !$this->ended) {
+            $this->session = new SymfonySession(($this->storage)());
+            $this->session->start();
         }
-        ini_set('session.use_strict_mode', '1');
-        ini_set('session.use_only_cookies', '1');
-        session_set_cookie_params([
-            'lifetime' => 0,
-            'path' => '/',
-            'domain' => '',      // host-only cookie
-            'secure' => true,
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ]);
-        session_start();
+        return $this->session;
     }
 
     /**
      * The old login code set the session cookie with Domain=<SERVER_NAME> and never deleted it. Browsers keep
      * it next to the host-only cookie and may send it first, so it is removed explicitly.
      */
-    private static function expireLegacyCookie(): void
+    private function expireLegacyCookie(): void
     {
-        $host = $_SERVER['SERVER_NAME'] ?? '';
-        if (is_string($host) && $host !== '') {
-            setcookie((string) session_name(), '', ['expires' => 1, 'path' => '/', 'domain' => $host, 'secure' => true, 'httponly' => true]);
+        if ($this->legacyDomain !== '') {
+            setcookie(self::COOKIE, '', ['expires' => 1, 'path' => '/', 'domain' => $this->legacyDomain, 'secure' => true, 'httponly' => true]);
         }
     }
 }

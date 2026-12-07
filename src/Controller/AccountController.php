@@ -8,7 +8,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Auth;
 use Wkqb\Mail;
 use Wkqb\Password;
-use Wkqb\Session;
 
 /**
  * The account of the logged-in user: /changedata (name, password, e-mail) and /delete.
@@ -101,7 +100,7 @@ final class AccountController extends Controller
             $db->query('DELETE FROM `users` WHERE `u_id` = ?', [$userId]);
             $db->query('DELETE FROM `user_bots` WHERE `u_id` = ?', [$userId]);
         });
-        Session::logout();
+        $this->app->session()->logout();
         return $this->redirectToRoute('start');
     }
 

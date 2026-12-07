@@ -16,7 +16,7 @@ use Wkqb\Session;
 $app = require __DIR__ . '/../bootstrap.php';
 
 $request = Request::createFromGlobals();
-$app->useSession(Session::fromRequest($request));
+$app->useSession(Session::fromRequest($request, $app->db));
 
 $dispatcher = new Dispatcher(
     $app->routes(),

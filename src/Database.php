@@ -50,6 +50,15 @@ final class Database
         ]);
     }
 
+    /**
+     * The PDO connection itself, for the session handler (Session). Everything else uses query() and friends.
+     * Connects if it isn't yet.
+     */
+    public function pdo(): PDO
+    {
+        return $this->connection();
+    }
+
     /** If the connection fails, the PDOException reaches the exception handler in bootstrap.php (logged, generic page). */
     private function connection(): PDO
     {

@@ -7,11 +7,13 @@ namespace Wkqb;
 use Closure;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as SymfonySession;
+use Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler;
 use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 use Symfony\Component\HttpFoundation\Session\Storage\SessionStorageInterface;
 
 /**
- * The login session (Symfony's Session on PHP's native sessions). It only exists after login: visitors get no
+ * The login session (Symfony's Session on PHP's native sessions), stored in the database table `sessions`, so
+ * logins survive deployments (a new container) and work with more than one container. It only exists after login: visitors get no
  * session and no cookie (privacy policy). Only the user ID is kept; everything else about the user is read from
  * the database on every request (App::user()), so changes and deleted accounts take effect at once.
  *
@@ -22,6 +24,10 @@ use Symfony\Component\HttpFoundation\Session\Storage\SessionStorageInterface;
 final class Session
 {
     public const string COOKIE = 'PHPSESSID';
+    /** Table of the stored sessions (migrations/0001-create-sessions.sql), in PdoSessionHandler's default columns */
+    public const string TABLE = 'sessions';
+    /** Seconds without a request after which a session ends (180 minutes) */
+    public const int LIFETIME = 10800;
     private const string CSRF_KEY = 'csrf_token';
 
     /**
@@ -38,6 +44,9 @@ final class Session
         'cookie_samesite' => 'lax',
         'use_strict_mode' => 1,
         'use_only_cookies' => 1,
+        'gc_maxlifetime' => self::LIFETIME,
+        // expired sessions are deleted by the cron job cron:cleanup-sessions, not during requests
+        'gc_probability' => 0,
         // no caching headers from the session; web/index.php marks the response instead
         'cache_limiter' => '0',
     ];
@@ -55,13 +64,32 @@ final class Session
     {
     }
 
-    public static function fromRequest(Request $request): self
+    /**
+     * The session of a web request, stored in $db. It shares the application's connection, so the handler locks a
+     * session with GET_LOCK() (held until the session is written at the end of the request, like the file lock
+     * before), not with a transaction that the application's own queries would end up in.
+     */
+    public static function fromRequest(Request $request, Database $db): self
     {
         return new self(
-            static fn (): SessionStorageInterface => new NativeSessionStorage(self::OPTIONS),
+            static fn (): SessionStorageInterface => new NativeSessionStorage(self::OPTIONS, new PdoSessionHandler($db->pdo(), [
+                'db_table' => self::TABLE,
+                'lock_mode' => PdoSessionHandler::LOCK_ADVISORY,
+            ])),
             $request->cookies->has(self::COOKIE),
             (string) $request->server->get('SERVER_NAME', ''),
         );
+    }
+
+    /**
+     * Delete the sessions that have expired (cron:cleanup-sessions). They no longer work anyway: the handler
+     * treats an expired session as empty.
+     *
+     * @return int number of deleted sessions
+     */
+    public static function deleteExpired(Database $db): int
+    {
+        return $db->query('DELETE FROM `' . self::TABLE . '` WHERE `sess_lifetime` < UNIX_TIMESTAMP()')->rowCount();
     }
 
     /**

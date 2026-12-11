@@ -6,10 +6,8 @@ namespace Wkqb\Webkicks;
 
 use GuzzleHttp\Client as HttpClient;
 use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Uri;
-use GuzzleHttp\TransferStats;
 use Psr\Http\Message\RequestInterface;
 use wkprojects\wkapi\Chat;
 use wkprojects\wkapi\ChatName;
@@ -83,42 +81,16 @@ final class ChatFactory
      * What Webkicks says about a chat: 'ok', 'missing' (404, or a redirect away from the chat),
      * 'locked' ("Chat gesperrt.") or 'unknown' (other status, network error, timeout, unknown server, a chat
      * name that isn't one).
-     * Asks in lower case: Webkicks creates chats in lower case, and the lower-case name is canonical (some addresses
-     * in other case work, /<chat> without the slash doesn't). Known chats redirect /<chat> to /<chat>/, unknown ones
-     * answer /<chat> with 404 and /<chat>/ with a redirect to https://www.webkicks.de/.
-     * Like WkStats\Webkicks::chatState().
      *
      * @param float $timeout seconds for the whole request, redirects included
      * @return 'ok'|'missing'|'locked'|'unknown'
      */
     public function chatState(string $server, string $cid, float $timeout = 5): string
     {
-        $cid = ChatName::normalize($cid);
-        if (!self::isValidServer($server) || $cid === null) {
+        if (!self::isValidServer($server) || !ChatName::isValid($cid)) {
             return 'unknown';
         }
-        $finalUri = null;
-        try {
-            // http_errors false: 4xx/5xx are answers too (404 = chat doesn't exist), not exceptions
-            $response = $this->http()->request('GET', "https://server{$server}.webkicks.de/" . rawurlencode($cid), [
-                'http_errors' => false,
-                'timeout' => $timeout,
-                'on_stats' => static function (TransferStats $stats) use (&$finalUri): void {
-                    $finalUri = $stats->getEffectiveUri();
-                },
-            ]);
-        } catch (GuzzleException) {
-            return 'unknown';
-        }
-        $status = $response->getStatusCode();
-        $leftChat = $finalUri !== null && !str_ends_with(strtolower(rtrim(rawurldecode($finalUri->getPath()), '/')), '/' . $cid);
-        return match (true) {
-            $status === 404 => 'missing',
-            $status === 200 && $leftChat => 'missing',
-            $status === 200 && str_contains((string) $response->getBody(), 'Chat gesperrt.') => 'locked',
-            $status === 200 => 'ok',
-            default => 'unknown',
-        };
+        return Chat::state('server' . $server, $cid, $this->http(), $timeout)->value;
     }
 
     /** Logs a failed Webkicks request without the URL, which can contain the session id. */

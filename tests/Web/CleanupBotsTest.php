@@ -26,7 +26,7 @@ final class CleanupBotsTest extends WebTestCase
             ['0000000904', '3', 'gibtsnichtlaeuft', 'Laeuft'],
         ] as [$id, $server, $chat, $name]) {
             TestDatabase::run(
-                "INSERT IGNORE INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_sid`, `b_sid_nonce`, `b_master`) VALUES (?, ?, ?, ?, '', '', '', '', ?)",
+                "INSERT IGNORE INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_master`) VALUES (?, ?, ?, ?, '', '', ?)",
                 [$id, $server, $chat, $name, TestDatabase::MASTER_ID],
             );
             TestDatabase::run(

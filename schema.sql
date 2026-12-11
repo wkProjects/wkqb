@@ -20,8 +20,6 @@ CREATE TABLE `bots` (
   `b_name` varchar(20) NOT NULL,
   `b_sodium_pw` text NOT NULL,
   `b_sodium_nonce` text NOT NULL,
-  `b_sid` text NOT NULL,
-  `b_sid_nonce` text NOT NULL,
   `b_master` int(11) NOT NULL DEFAULT 0,
   `b_hitext` varchar(600) NOT NULL DEFAULT 'Hallo %USER%!',
   `b_wbtext` varchar(600) NOT NULL DEFAULT 'wb %USER%!',
@@ -59,7 +57,6 @@ CREATE TABLE `bots` (
   `b_pointsactive` tinyint(1) NOT NULL DEFAULT 1,
   `b_tactiontimes` text DEFAULT NULL,
   `b_tactiontexts` text DEFAULT NULL,
-  `b_tactionlasts` text DEFAULT NULL,
   `b_chatmaster` varchar(20) DEFAULT '',
   `b_admins` text DEFAULT NULL,
   `b_mods` text DEFAULT NULL,
@@ -187,7 +184,8 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `schema_migrations` (`name`) VALUES
-('0001-create-sessions.sql');
+('0001-create-sessions.sql'),
+('0002-drop-unused-bot-columns.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

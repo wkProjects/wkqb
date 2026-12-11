@@ -133,14 +133,13 @@ final class TestDatabase
         $insertUser->execute([self::OUTSIDER_ID, self::OUTSIDER, self::PASSWORD_HASH, 'outsider@example.org']);
 
         $password = self::encrypt(FakeWebkicks::PASSWORD);
-        $sid = self::encrypt(FakeWebkicks::SID);
         $pdo->prepare(
-            'INSERT INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_sid`, `b_sid_nonce`, `b_master`,
+            'INSERT INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_master`,
                 `b_quotes`, `b_chatmaster`, `b_quiztitles`, `b_quizquestions`, `b_quizanswers`)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )->execute([
             self::BOT_ID, self::BOT_SERVER, self::BOT_CHAT, self::BOT_NAME,
-            $password['password'], $password['nonce'], $sid['password'], $sid['nonce'], self::MASTER_ID,
+            $password['password'], $password['nonce'], self::MASTER_ID,
             "Erster Spruch\nZweiter Spruch", self::USER,
             'Hauptstädte', 'Deutschland?%SEP%Frankreich?', 'Berlin%SEP%Paris',
         ]);

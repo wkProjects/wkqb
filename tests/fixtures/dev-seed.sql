@@ -16,24 +16,24 @@ INSERT INTO `users` (`u_id`, `u_nick`, `u_pass`, `u_mail`) VALUES
 (2, 'comanager', '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ', 'comanager@example.org');
 
 INSERT INTO `bots` (
-  `b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_sid`, `b_sid_nonce`, `b_master`,
+  `b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_master`,
   `b_quotes`,
   `b_owncmds`, `b_cmdout`, `b_cmdfluest`, `b_cmdlevel`,
   `b_greetname`, `b_greethello`, `b_greetwb`,
   `b_kireg`, `b_kiout`, `b_kimode`, `b_kibname`, `b_kigmode`,
   `b_hmwords`, `b_wmwords`,
   `b_quiztitles`, `b_quizquestions`, `b_quizanswers`,
-  `b_tactiontexts`, `b_tactiontimes`, `b_tactionlasts`,
+  `b_tactiontexts`, `b_tactiontimes`,
   `b_chatmaster`
 ) VALUES (
-  'abcdef1234', '1', 'testchat', 'TestBot', '', '', '', '', 1,
+  'abcdef1234', '1', 'testchat', 'TestBot', '', '', 1,
   'Erster Spruch\nZweiter Spruch\nDritter Spruch',
   'hallo', 'Hallo %USER%!', '0', '0',
   'Frank', 'Hallo Frank, schön dich zu sehen!', 'Willkommen zurück, Frank!',
   'guten morgen', 'Guten Morgen, %USER%!', '0', '0', '1',
   'Haus\nBaum\nSonnenschein', 'Schmetterling\nRegenbogen',
   'Hauptstädte', 'Hauptstadt von Deutschland?%SEP%Hauptstadt von Frankreich?', 'Berlin%SEP%Paris',
-  'Zeit für Kaffee!', '0 12 * * * *', '0',
+  'Zeit für Kaffee!', '0 12 * * * *',
   'tester'
 );
 

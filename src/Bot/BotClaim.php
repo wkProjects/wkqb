@@ -20,8 +20,8 @@ final readonly class BotClaim
 {
     /**
      * @param 'id'|'data' $type how the bot was added (user_bots.type)
-     * @param ?array{server: string, cid: string, password: array{password: string, nonce: string}, sid: array{password: string, nonce: string}} $new
-     *        the bot to create (password and session id encrypted), null if it exists
+     * @param ?array{server: string, cid: string, password: array{password: string, nonce: string}} $new
+     *        the bot to create (password encrypted), null if it exists
      */
     private function __construct(
         public string $botId,
@@ -82,7 +82,6 @@ final readonly class BotClaim
             'server' => $server,
             'cid' => $cid,
             'password' => $app->secrets->encrypt($password),
-            'sid' => $app->secrets->encrypt($sid),
         ]);
     }
 
@@ -100,8 +99,8 @@ final readonly class BotClaim
     {
         if ($this->new !== null) {
             $db->query(
-                'INSERT INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_sid`, `b_sid_nonce`, `b_master`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                [$this->botId, $this->new['server'], $this->new['cid'], $this->botName, $this->new['password']['password'], $this->new['password']['nonce'], $this->new['sid']['password'], $this->new['sid']['nonce'], $userId],
+                'INSERT INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_master`) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [$this->botId, $this->new['server'], $this->new['cid'], $this->botName, $this->new['password']['password'], $this->new['password']['nonce'], $userId],
             );
         }
         $db->query('INSERT INTO `user_bots` (`b_id`, `u_id`, `u_name`, `b_name`, `type`) VALUES (?, ?, ?, ?, ?)', [$this->botId, $userId, $nick, $this->botName, $this->type]);

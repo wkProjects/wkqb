@@ -413,7 +413,6 @@ final class BotSettingsTest extends WebTestCase
         $bot = $this->bot();
         $this->assertSame('Frohe Weihnachten', $bot['b_tactiontexts']);
         $this->assertSame('0 12 24 12 * *', $bot['b_tactiontimes']);
-        $this->assertEqualsWithDelta(time(), (int) $bot['b_tactionlasts'], 30);
         $this->assertStringContainsString('value="Frohe Weihnachten"', $response->body);
     }
 

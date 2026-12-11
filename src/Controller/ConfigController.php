@@ -46,9 +46,8 @@ final class ConfigController extends Controller
                 return $this->render($bot, [['type' => 'error', 'text' => 'Das angegebene Bot-Passwort ist nicht korrekt!']]);
             }
             $password = $this->app->secrets->encrypt($newPassword);
-            $encryptedSid = $this->app->secrets->encrypt($sid);
-            $passwordSql = '`b_sodium_pw` = ?, `b_sodium_nonce` = ?, `b_sid` = ?, `b_sid_nonce` = ?, ';
-            $passwordParams = [$password['password'], $password['nonce'], $encryptedSid['password'], $encryptedSid['nonce']];
+            $passwordSql = '`b_sodium_pw` = ?, `b_sodium_nonce` = ?, ';
+            $passwordParams = [$password['password'], $password['nonce']];
         }
 
         $this->app->db->query(

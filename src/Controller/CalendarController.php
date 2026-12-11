@@ -7,8 +7,6 @@ namespace Wkqb\Controller;
 use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\CronExpression;
 
-use function Symfony\Component\Clock\now;
-
 /**
  * /admin/calendar/{id}: messages the bot sends at given times (crontab syntax plus an optional year).
  *
@@ -37,7 +35,7 @@ final class CalendarController extends Controller
             $columns[$name] = $this->postList($name);
         }
         $notes = [];
-        $newTexts = $newTimes = $newLasts = [];
+        $newTexts = $newTimes = [];
         foreach ($this->postList('tactiontext') as $key => $text) {
             if (trim($text) === '') {
                 continue; // an empty text deletes the entry
@@ -56,12 +54,11 @@ final class CalendarController extends Controller
             }
             $newTexts[] = trim($text);
             $newTimes[] = implode(' ', $fields) . ' ' . $year;
-            $newLasts[] = now()->getTimestamp();
         }
 
         $this->app->db->query(
-            'UPDATE `bots` SET `b_tactiontexts` = ?, `b_tactiontimes` = ?, `b_tactionlasts` = ? WHERE `b_id` = ?',
-            [trim(implode("\n", $newTexts)), trim(implode("\n", $newTimes)), trim(implode("\n", $newLasts)), $bot['id']],
+            'UPDATE `bots` SET `b_tactiontexts` = ?, `b_tactiontimes` = ? WHERE `b_id` = ?',
+            [trim(implode("\n", $newTexts)), trim(implode("\n", $newTimes)), $bot['id']],
         );
         $notes[] = ['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!'];
         return $this->render($bot, $notes);

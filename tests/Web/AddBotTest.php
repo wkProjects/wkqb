@@ -103,7 +103,6 @@ final class AddBotTest extends WebTestCase
         $decrypt = static fn (string $value, string $nonce): string => sodium_crypto_stream_xor((string) base64_decode($value), (string) base64_decode($nonce), $key);
         $this->assertNotSame(FakeWebkicks::PASSWORD, $bot['b_sodium_pw']);
         $this->assertSame(FakeWebkicks::PASSWORD, $decrypt((string) $bot['b_sodium_pw'], (string) $bot['b_sodium_nonce']));
-        $this->assertSame(FakeWebkicks::SID, $decrypt((string) $bot['b_sid'], (string) $bot['b_sid_nonce']));
         $link = TestDatabase::row('SELECT * FROM `user_bots` WHERE `b_id` = ? AND `u_id` = ?', [$bot['b_id'], TestDatabase::OUTSIDER_ID]);
         $this->assertSame('data', $link['type'] ?? null);
         $this->assertSame('NeuBot', $link['b_name'] ?? null);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Bot;
 
 /**
- * Encrypts the chat password (and session id) of the bots for the database, with the key SODIUM_KEY
+ * Encrypts the chat password of the bots for the database, with the key SODIUM_KEY
  * (base64 of 32 bytes). Stored as base64 of nonce and ciphertext (b_sodium_nonce, b_sodium_pw), the
  * format the web interface always used.
  */

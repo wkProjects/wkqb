@@ -8,9 +8,9 @@ declare(strict_types=1);
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use WkProjects\WebCore\Http\Dispatcher;
+use WkProjects\WebCore\Session;
 use Wkqb\App;
-use Wkqb\Http\Dispatcher;
-use Wkqb\Session;
 
 /** @var App $app */
 $app = require __DIR__ . '/../bootstrap.php';

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
+use WkProjects\WebCore\Database;
+use WkProjects\WebCore\Mail;
+use WkProjects\WebCore\Password;
 use Wkqb\Bot\BotClaim;
-use Wkqb\Database;
-use Wkqb\Mail;
-use Wkqb\Password;
 
 /**
  * /register: a new account always comes with a bot (by its id or the credentials of its chat account, see

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Bot;
 
-use Wkqb\Database;
+use WkProjects\WebCore\Database;
 
 /**
  * The log of a bot (table system_logs), shown to its managers on the "Log" page.

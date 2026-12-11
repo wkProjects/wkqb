@@ -7,7 +7,7 @@ namespace Wkqb\Controller;
 use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\ConfigExporter;
 use Wkqb\Bot\Points;
-use Wkqb\Database;
+use WkProjects\WebCore\Database;
 use Wkqb\Kubernetes\KubernetesException;
 
 use function Symfony\Component\Clock\now;

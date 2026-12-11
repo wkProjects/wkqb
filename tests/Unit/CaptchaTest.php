@@ -7,7 +7,7 @@ namespace Wkqb\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Wkqb\Captcha;
-use Wkqb\Database;
+use WkProjects\WebCore\Database;
 
 final class CaptchaTest extends TestCase
 {

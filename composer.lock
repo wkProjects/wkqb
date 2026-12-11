@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0e263dbd4c531a73ab699ced8ffe21a6",
+    "content-hash": "b6288616dc423fdc95800f3076d7c4e8",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -2931,6 +2931,63 @@
             ],
             "time": "2026-11-24T12:48:40+00:00",
             "published-time": "2026-11-24T12:48:53+00:00"
+        },
+        {
+            "name": "wkprojects/web-core",
+            "version": "v1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/wkProjects/web-core.git",
+                "reference": "df8451552e9748fe9964e353b06c88315df31d31"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/wkProjects/web-core/zipball/df8451552e9748fe9964e353b06c88315df31d31",
+                "reference": "df8451552e9748fe9964e353b06c88315df31d31",
+                "shasum": ""
+            },
+            "require": {
+                "ext-filter": "*",
+                "ext-mbstring": "*",
+                "ext-pdo": "*",
+                "ext-pdo_mysql": "*",
+                "ext-session": "*",
+                "php": ">=8.5",
+                "symfony/clock": "^8.0",
+                "symfony/config": "^8.0",
+                "symfony/console": "^8.0",
+                "symfony/http-foundation": "^8.0",
+                "symfony/mailer": "^8.0",
+                "symfony/routing": "^8.0",
+                "twig/twig": "^3.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^13.0",
+                "squizlabs/php_codesniffer": "^3.11 || ^4.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "WkProjects\\WebCore\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "Shared web infrastructure for wkprojects PHP applications",
+            "support": {
+                "issues": "https://github.com/wkProjects/web-core/issues",
+                "source": "https://github.com/wkProjects/web-core/tree/v1.0.0"
+            },
+            "time": "2026-12-11T22:25:51+00:00",
+            "published-time": "2026-12-11T22:28:22+00:00"
         },
         {
             "name": "wkprojects/wkapi",

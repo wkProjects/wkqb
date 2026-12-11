@@ -8,8 +8,8 @@ declare(strict_types=1);
 //
 //   php tools/check-migrations.php [<git ref>]      default: origin/main; in DDEV: ddev exec php tools/check-migrations.php
 
-use Wkqb\Migrations;
-use Wkqb\Tests\Support\SchemaDump;
+use WkProjects\WebCore\Migrations;
+use WkProjects\WebCore\SchemaDump;
 use Wkqb\Tests\Support\TestDatabase;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -32,7 +32,7 @@ if (proc_close($git) !== 0) {
 $db = TestDatabase::scratch('migrations');
 try {
     $db->script($base);
-    $applied = Migrations::ofProject($db)->migrate();
+    $applied = (new Migrations($db, "{$root}/migrations"))->migrate();
     $actual = SchemaDump::sql($db);
 } finally {
     TestDatabase::dropScratch('migrations');

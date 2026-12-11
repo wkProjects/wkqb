@@ -8,7 +8,7 @@ use wkprojects\wkapi\ChatName;
 use wkprojects\wkapi\Exception\ApiException;
 use wkprojects\wkapi\Exception\ChatNotFoundException;
 use Wkqb\App;
-use Wkqb\Database;
+use WkProjects\WebCore\Database;
 use Wkqb\Webkicks\ChatFactory;
 
 /**

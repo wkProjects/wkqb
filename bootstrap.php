@@ -40,7 +40,7 @@ set_exception_handler(static function (Throwable $e): void {
 
 if (PHP_SAPI !== 'cli') {
     // No inline scripts or styles: web/js/functions.js uses event listeners, the templates use classes from style.css
-    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; manifest-src 'none'");
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; manifest-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
 }

@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
-use Wkqb\Password;
-
-use function Symfony\Component\Clock\now;
+use WkProjects\WebCore\Password;
 
 /**
  * Password reset in two steps (as in wkstats):
  *  1. /passwort          – request a link by nickname or e-mail address. The request only goes into the
- *                          `reset_requests` queue; cron/password_resets.php looks up the account and sends
+ *                          `reset_requests` queue; cron:password-resets looks up the account and sends
  *                          the mail. So the page does the same work whether an account exists or not.
  *  2. /passwort/{token}  – set a new password via the link from the mail.
  * Only the SHA-256 hash of the token is stored; the link is valid for one hour and works once.
@@ -39,15 +37,13 @@ final class PasswordController extends Controller
         if ($input === '') {
             return $this->passwordPage(['form' => 'request', 'error' => 'Bitte gib deinen Nickname oder deine E-Mail-Adresse ein.'], 422);
         }
-        // Always exactly one INSERT, whether an account exists or not (no timing differences).
-        // The answer is the same in every case, so nobody can find out which nicknames or addresses exist.
-        $this->app->db->query('INSERT INTO `reset_requests` (`r_login`, `r_time`) VALUES (?, ?)', [mb_substr($input, 0, 100), now()->getTimestamp()]);
+        $this->app->passwordReset()->queueRequest($input);
         return $this->redirectToRoute('password', status: 303, query: 'gesendet');
     }
 
     public function resetForm(string $token): Response
     {
-        $account = $this->account($token);
+        $account = $this->app->passwordReset()->accountForToken($token);
         if ($account === null) {
             return $this->invalidLink();
         }
@@ -56,7 +52,8 @@ final class PasswordController extends Controller
 
     public function reset(string $token): Response
     {
-        $account = $this->account($token);
+        $reset = $this->app->passwordReset();
+        $account = $reset->accountForToken($token);
         if ($account === null) {
             return $this->invalidLink();
         }
@@ -65,34 +62,16 @@ final class PasswordController extends Controller
         if ($problem !== null) {
             return $this->resetPage($token, $account, $problem);
         }
-        // The token condition makes sure the link can only be used once, even with two parallel submits
-        $updated = $this->app->db->query(
-            'UPDATE `users` SET `u_pass` = ?, `u_reset_hash` = NULL, `u_reset_expires` = NULL, `u_login_failures` = 0, `u_login_locked_until` = NULL WHERE `u_id` = ? AND `u_reset_hash` = ?',
-            [Password::hash($pass1), $account['u_id'], hash('sha256', $token)],
-        );
-        if ($updated->rowCount() !== 1) {
+        if (!$reset->resetPassword($token, $account['id'], $pass1)) {
             return $this->invalidLink();
         }
         return $this->redirectToRoute('password', status: 303, query: 'gespeichert');
     }
 
-    /** @return array{u_id: int, u_nick: string}|null account for a valid, unexpired token */
-    private function account(string $token): ?array
-    {
-        if (preg_match('/^[0-9a-f]{64}$/D', $token) !== 1) {
-            return null;
-        }
-        $row = $this->app->db->one(
-            'SELECT `u_id`, `u_nick` FROM `users` WHERE `u_reset_hash` = ? AND `u_reset_expires` >= ? LIMIT 1',
-            [hash('sha256', $token), now()->getTimestamp()],
-        );
-        return $row === null ? null : ['u_id' => (int) $row['u_id'], 'u_nick' => (string) $row['u_nick']];
-    }
-
-    /** @param array{u_id: int, u_nick: string} $account */
+    /** @param array{id: int, nick: string} $account */
     private function resetPage(string $token, array $account, ?string $error = null): Response
     {
-        return $this->passwordPage(['form' => 'reset', 'token' => $token, 'nick' => $account['u_nick'], 'error' => $error], $error === null ? 200 : 422);
+        return $this->passwordPage(['form' => 'reset', 'token' => $token, 'nick' => $account['nick'], 'error' => $error], $error === null ? 200 : 422);
     }
 
     /** @param array<string, mixed> $vars */

@@ -15,7 +15,7 @@ use Wkqb\Controller\ConfigController;
 use Wkqb\Controller\HelpController;
 use Wkqb\Controller\LogController;
 use Wkqb\Controller\StartController;
-use Wkqb\Http\Dispatcher;
+use WkProjects\WebCore\Http\Dispatcher;
 
 /**
  * The routes of config/routes.php, above all the URLs outside the site that must keep working: the bots' config
@@ -161,7 +161,8 @@ final class RoutesTest extends TestCase
                 $used[$name] = substr($path, strlen($root) + 1);
             }
         }
-        $this->assertArrayHasKey('password_form', $used);
+        $this->assertNotNull($routes->get('password_form'), 'route used by PasswordResetMailer');
+        $this->assertArrayHasKey('start', $used);
         foreach ($used as $name => $file) {
             $this->assertNotNull($routes->get($name), "Unknown route \"{$name}\" in {$file}");
         }

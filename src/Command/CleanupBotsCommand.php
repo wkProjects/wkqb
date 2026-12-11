@@ -9,7 +9,7 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Wkqb\App;
-use Wkqb\CronLog;
+use WkProjects\WebCore\CronLog;
 use Wkqb\Kubernetes\KubernetesException;
 
 use function Symfony\Component\Clock\now;

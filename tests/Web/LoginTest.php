@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Web;
 
+use WkProjects\WebCore\Session;
 use Wkqb\Tests\Support\Browser;
 use Wkqb\Tests\Support\TestDatabase;
 use Wkqb\Tests\Support\WebTestCase;
@@ -26,7 +27,7 @@ final class LoginTest extends WebTestCase
         $id = (string) $this->browser->cookie('PHPSESSID');
         $row = TestDatabase::row('SELECT sess_lifetime - UNIX_TIMESTAMP() AS remaining FROM sessions WHERE sess_id = ?', [$id]);
         $this->assertNotNull($row, 'session row after login');
-        $this->assertEqualsWithDelta(\Wkqb\Session::LIFETIME, $row['remaining'], 5);
+        $this->assertEqualsWithDelta(Session::LIFETIME, $row['remaining'], 5);
 
         $this->browser->logout();
         $this->assertNull(TestDatabase::row('SELECT 1 FROM sessions WHERE sess_id = ?', [$id]), 'deleted on logout');

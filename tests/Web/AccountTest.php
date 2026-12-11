@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Web;
 
-use Wkqb\Auth;
-use Wkqb\Password;
+use WkProjects\WebCore\Auth;
+use WkProjects\WebCore\Password;
 use Wkqb\Tests\Support\Browser;
 use Wkqb\Tests\Support\TestDatabase;
 use Wkqb\Tests\Support\WebTestCase;

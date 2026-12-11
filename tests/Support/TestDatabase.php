@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Tests\Support;
 
 use PDO;
-use Wkqb\Database;
+use WkProjects\WebCore\Database;
 
 /**
  * Creates the test database from schema.sql and fills it with a small, known data set:

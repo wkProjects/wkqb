@@ -8,6 +8,7 @@ use AltchaOrg\Altcha\Algorithm\Pbkdf2;
 use AltchaOrg\Altcha\Altcha;
 use AltchaOrg\Altcha\CreateChallengeOptions;
 use AltchaOrg\Altcha\VerifySolutionOptions;
+use WkProjects\WebCore\Database;
 
 use function Symfony\Component\Clock\now;
 

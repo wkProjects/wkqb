@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Wkqb\Tests\Web;
 
 use RuntimeException;
-use Wkqb\Database;
-use Wkqb\Migrations;
-use Wkqb\Tests\Support\SchemaDump;
+use WkProjects\WebCore\Database;
+use WkProjects\WebCore\Migrations;
+use WkProjects\WebCore\SchemaDump;
 use Wkqb\Tests\Support\TestDatabase;
 use Wkqb\Tests\Support\WebTestCase;
 
@@ -92,7 +92,7 @@ final class MigrationsTest extends WebTestCase
     {
         $this->db->script((string) file_get_contents(dirname(__DIR__, 2) . '/schema.sql'));
 
-        $this->assertSame([], Migrations::ofProject($this->db)->pending(), 'schema.sql lacks migrations: "ddev migrate", then "ddev dump-schema"');
+        $this->assertSame([], (new Migrations($this->db, dirname(__DIR__, 2) . '/migrations'))->pending(), 'schema.sql lacks migrations: "ddev migrate", then "ddev dump-schema"');
         $this->assertSame(file_get_contents(dirname(__DIR__, 2) . '/schema.sql'), SchemaDump::sql($this->db), 'schema.sql is not as "ddev dump-schema" writes it');
     }
 

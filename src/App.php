@@ -8,10 +8,19 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
+use Twig\TwigFilter;
+use WkProjects\WebCore\Auth;
+use WkProjects\WebCore\Database;
+use WkProjects\WebCore\Http\Dispatcher;
+use WkProjects\WebCore\Mail;
+use WkProjects\WebCore\Migrations;
+use WkProjects\WebCore\PasswordReset;
+use WkProjects\WebCore\Session;
+use WkProjects\WebCore\Url;
+use WkProjects\WebCore\View;
 use Wkqb\Bot\BotController;
 use Wkqb\Bot\BotLog;
 use Wkqb\Bot\BotSecrets;
-use Wkqb\Http\Dispatcher;
 use Wkqb\Kubernetes\Client as KubernetesClient;
 use Wkqb\Kubernetes\ImageRegistry;
 use Wkqb\Webkicks\ChatFactory;
@@ -111,9 +120,37 @@ final class App
         return $this->user() ?? throw new \LogicException('Page for logged-in users without login; is the route missing login: true?');
     }
 
+    public function auth(): Auth
+    {
+        return new Auth($this->db, table: 'users', lastLoginColumn: 'u_last_login');
+    }
+
+    public function migrations(): Migrations
+    {
+        return new Migrations($this->db, dirname(__DIR__) . '/migrations');
+    }
+
+    public function passwordReset(): PasswordReset
+    {
+        return new PasswordReset($this->db, usersTable: 'users', requestsTable: 'reset_requests');
+    }
+
     public function view(): View
     {
-        return $this->view ??= new View(dirname(__DIR__) . '/templates', new Layout($this), $this->siteUrl, $this->path(...));
+        return $this->view ??= new View(
+            templateDir: dirname(__DIR__) . '/templates',
+            layout: (new Layout($this))->data(...),
+            siteUrl: $this->siteUrl,
+            path: $this->path(...),
+            cacheDir: sys_get_temp_dir() . '/wkqb-twig',
+            // escaping for element content: like "html", but quotes stay quotes ({{ note.text|escape_text }});
+            // never use it for attribute values
+            filters: [new TwigFilter(
+                'escape_text',
+                static fn (string $value): string => htmlspecialchars($value, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                ['is_safe' => ['html']],
+            )],
+        );
     }
 
     /** The routes of config/routes.php, loaded once per request. */

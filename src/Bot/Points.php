@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Bot;
 
-use Wkqb\Database;
+use WkProjects\WebCore\Database;
 
 /**
  * The points the chatters win in the games of a bot (table `points`), and whether the bot hands them

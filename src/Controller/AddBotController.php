@@ -6,7 +6,7 @@ namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\BotClaim;
-use Wkqb\Database;
+use WkProjects\WebCore\Database;
 
 /**
  * /admin/addbot: adds a bot to the account, either by its id or with the credentials of its chat account

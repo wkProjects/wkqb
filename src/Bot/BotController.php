@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Bot;
 
-use Wkqb\Database;
+use WkProjects\WebCore\Database;
 use Wkqb\Kubernetes\BotManifests;
 use Wkqb\Kubernetes\Client as KubernetesClient;
 use Wkqb\Kubernetes\ImageRegistry;

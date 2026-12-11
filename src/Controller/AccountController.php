@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
-use Wkqb\Auth;
-use Wkqb\Mail;
-use Wkqb\Password;
+use WkProjects\WebCore\Mail;
+use WkProjects\WebCore\Password;
 
 /**
  * The account of the logged-in user: /changedata (name, password, e-mail) and /delete.
@@ -42,7 +41,7 @@ final class AccountController extends Controller
         if ($user === null) {
             throw new \LogicException('The logged-in user does not exist');
         }
-        if (strtolower($username) !== strtolower((string) $user['u_nick'])) {
+        if (mb_strtolower($username) !== mb_strtolower((string) $user['u_nick'])) {
             if ($db->exists('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$username])) {
                 return $this->error('Dieser Username ist leider schon vergeben.');
             }
@@ -59,7 +58,7 @@ final class AccountController extends Controller
             }
         }
         // before the check whether the address is taken, so that doesn't answer without the password either
-        if (($newPassword !== '' || $mail !== (string) $user['u_mail']) && !(new Auth($db))->confirm($userId, $this->post('currentpass'))) {
+        if (($newPassword !== '' || $mail !== (string) $user['u_mail']) && !$this->app->auth()->confirm($userId, $this->post('currentpass'))) {
             return $this->error(self::WRONG_PASSWORD);
         }
         // another account's address, in any case (the collation ignores it); the own one in other case is a change

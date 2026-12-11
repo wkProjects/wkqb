@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Wkqb;
 
 use Symfony\Component\Console\Application;
+use WkProjects\WebCore\Command\CleanupSessionsCommand;
+use WkProjects\WebCore\Command\MigrateCommand;
+use WkProjects\WebCore\Command\PasswordResetsCommand;
+use WkProjects\WebCore\PasswordResetMailer;
 use Wkqb\Command\CleanupBotsCommand;
-use Wkqb\Command\CleanupSessionsCommand;
-use Wkqb\Command\MigrateCommand;
-use Wkqb\Command\PasswordResetsCommand;
 use Wkqb\Command\SuperviseBotsCommand;
 use Wkqb\Command\UpdateBotsCommand;
 
@@ -26,7 +27,23 @@ final class Console
     public static function application(App $app): Application
     {
         $application = new Application('wkqb');
-        $application->addCommands([new SuperviseBotsCommand($app), new PasswordResetsCommand($app), new CleanupBotsCommand($app), new CleanupSessionsCommand($app), new UpdateBotsCommand($app), new MigrateCommand($app)]);
+        $passwordMailer = new PasswordResetMailer(
+            $app->db,
+            $app->mail,
+            $app->siteUrl,
+            'wkQB.de',
+            $app->path(...),
+            usersTable: 'users',
+            requestsTable: 'reset_requests',
+        );
+        $application->addCommands([
+            new SuperviseBotsCommand($app),
+            new PasswordResetsCommand($passwordMailer),
+            new CleanupBotsCommand($app),
+            new CleanupSessionsCommand($app->db),
+            new UpdateBotsCommand($app),
+            new MigrateCommand($app->migrations()),
+        ]);
         return $application;
     }
 }

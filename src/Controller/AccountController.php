@@ -68,18 +68,35 @@ final class AccountController extends Controller
         // the password only if it changes, so this can't write back an older hash (e.g. one replaced by a reset meanwhile)
         $passwordHash = $newPassword === '' ? null : Password::hash($newPassword);
         $mailChanged = $mail !== (string) $user['u_mail'];
-        $db->transaction(static function ($db) use ($nick, $mail, $mailChanged, $passwordHash, $userId): void {
+        $session = $this->app->session();
+        $version = (int) $session->value('u_password_version');
+        $saved = $db->transaction(static function ($db) use ($nick, $mail, $mailChanged, $passwordHash, $userId, $version): bool {
+            // A concurrent reset or password change wins over this stale form.
+            if ($passwordHash !== null) {
+                $changed = $db->query(
+                    'UPDATE `users` SET `u_pass` = ?, `u_password_version` = `u_password_version` + 1,
+                        `u_reset_hash` = NULL, `u_reset_expires` = NULL WHERE `u_id` = ? AND `u_password_version` = ?',
+                    [$passwordHash, $userId, $version],
+                );
+                if ($changed->rowCount() !== 1) {
+                    return false;
+                }
+            }
             $db->query('UPDATE `users` SET `u_nick` = ?, `u_mail` = ? WHERE `u_id` = ?', [$nick, $mail, $userId]);
-            if ($mailChanged) {
+            if ($mailChanged && $passwordHash === null) {
                 // a reset link went to the old address, which may be why it is changed: it stops working
                 $db->query('UPDATE `users` SET `u_reset_hash` = NULL, `u_reset_expires` = NULL WHERE `u_id` = ?', [$userId]);
             }
-            if ($passwordHash !== null) {
-                // a reset link sent before is for the old password: it stops working
-                $db->query('UPDATE `users` SET `u_pass` = ?, `u_reset_hash` = NULL, `u_reset_expires` = NULL WHERE `u_id` = ?', [$passwordHash, $userId]);
-            }
             $db->query('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [$nick, $userId]);
+            return true;
         });
+        if (!$saved) {
+            $session->logout();
+            return $this->redirectToRoute('start', status: 303);
+        }
+        if ($passwordHash !== null) {
+            $session->login($userId, ['u_password_version' => $version + 1]);
+        }
         return $this->render([['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!']]);
     }
 

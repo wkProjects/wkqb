@@ -102,9 +102,12 @@ final class App
             return $this->user;
         }
         $id = $this->session?->userId();
-        $row = $id === null ? null : $this->db->one('SELECT `u_nick` FROM `users` WHERE `u_id` = ?', [$id]);
-        if ($id !== null && $row === null) {
+        $row = $id === null ? null : $this->db->one('SELECT `u_password_version`, `u_nick` FROM `users` WHERE `u_id` = ?', [$id]);
+        // Sessions created before versioning and first logins after registration start at zero.
+        if ($id !== null && ($row === null
+            || (int) $row['u_password_version'] !== (int) $this->session->value('u_password_version'))) {
             $this->session->logout();
+            $row = null;
         }
         return $this->user = $id === null || $row === null ? null : ['id' => $id, 'nick' => (string) $row['u_nick']];
     }
@@ -122,7 +125,7 @@ final class App
 
     public function auth(): Auth
     {
-        return new Auth($this->db, table: 'users', lastLoginColumn: 'u_last_login');
+        return new Auth($this->db, table: 'users', lastLoginColumn: 'u_last_login', sessionColumns: ['u_password_version']);
     }
 
     public function migrations(): Migrations

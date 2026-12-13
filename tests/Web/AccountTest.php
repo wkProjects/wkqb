@@ -50,12 +50,21 @@ final class AccountTest extends WebTestCase
 
     public function testChangePassword(): void
     {
+        $second = new Browser($this->server);
+        $this->assertSame(302, $second->login()->status);
+        $this->assertOk($second->get('changedata'));
+        $oldId = $this->browser->cookie('PHPSESSID');
+
         $response = $this->browser->submit('changedata', ['username' => 'tester', 'usermail' => 'tester@example.org', 'userpass' => 'neues-passwort', 'userpass2' => 'neues-passwort', 'currentpass' => TestDatabase::PASSWORD]);
 
         $this->assertOk($response);
         $hash = (string) $this->userValue('u_pass');
         $this->assertTrue(password_verify('neues-passwort', $hash));
         $this->assertStringStartsWith('$argon2id$', $hash);
+
+        $this->assertNotSame($oldId, $this->browser->cookie('PHPSESSID'));
+        $this->assertOk($this->browser->get('changedata'));
+        $this->assertSame(302, $second->get('changedata')->status);
 
         $other = new Browser($this->server);
         $this->assertSame(302, $other->login('tester', 'neues-passwort')->status);
@@ -71,6 +80,21 @@ final class AccountTest extends WebTestCase
         $token = bin2hex(random_bytes(32));
         TestDatabase::run('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ? WHERE `u_id` = ?', [hash('sha256', $token), time() + 3600, TestDatabase::MASTER_ID]);
         return $token;
+    }
+
+    public function testPasswordResetEndsAllSessions(): void
+    {
+        $second = new Browser($this->server);
+        $this->assertSame(302, $second->login()->status);
+        $token = $this->resetLink();
+        $path = "passwort/{$token}";
+        $this->assertSame(422, $this->browser->post($path, ['passwort1' => 'kurz', 'passwort2' => 'kurz'])->status);
+        $this->assertOk($second->get('changedata'));
+
+        $response = $this->browser->post($path, ['passwort1' => 'neuespasswort', 'passwort2' => 'neuespasswort']);
+        $this->assertSame(303, $response->status);
+        $this->assertSame(302, $this->browser->get('changedata')->status);
+        $this->assertSame(302, $second->get('changedata')->status);
     }
 
     public function testChangingThePasswordEndsResetLinks(): void

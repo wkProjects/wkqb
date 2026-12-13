@@ -171,6 +171,7 @@ CREATE TABLE `users` (
   `u_id` int(11) NOT NULL AUTO_INCREMENT,
   `u_nick` varchar(20) NOT NULL,
   `u_pass` varchar(255) NOT NULL,
+  `u_password_version` int(10) unsigned NOT NULL DEFAULT 0,
   `u_mail` varchar(100) NOT NULL,
   `u_reg` timestamp NOT NULL DEFAULT current_timestamp(),
   `u_last_login` timestamp NULL DEFAULT NULL,
@@ -185,7 +186,8 @@ CREATE TABLE `users` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `schema_migrations` (`name`) VALUES
 ('0001-create-sessions.sql'),
-('0002-drop-unused-bot-columns.sql');
+('0002-drop-unused-bot-columns.sql'),
+('0003-password-version.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

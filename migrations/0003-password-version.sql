@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `u_password_version` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `u_pass`;

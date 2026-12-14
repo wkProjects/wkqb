@@ -33,8 +33,6 @@ final class Console
             $app->siteUrl,
             'wkQB.de',
             $app->path(...),
-            usersTable: 'users',
-            requestsTable: 'reset_requests',
         );
         $application->addCommands([
             new SuperviseBotsCommand($app),

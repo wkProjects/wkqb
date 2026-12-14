@@ -17,6 +17,7 @@ use WkProjects\WebCore\Migrations;
 use WkProjects\WebCore\PasswordReset;
 use WkProjects\WebCore\Session;
 use WkProjects\WebCore\Url;
+use WkProjects\WebCore\Users;
 use WkProjects\WebCore\View;
 use Wkqb\Bot\BotController;
 use Wkqb\Bot\BotLog;
@@ -91,25 +92,19 @@ final class App
     }
 
     /**
-     * The logged-in user, or null for visitors. Read from the database once per request; a session whose
-     * account no longer exists is logged out.
+     * The logged-in user, or null for visitors and CLI commands. Auth checks the account once per request.
      *
      * @return array{id: int, nick: string}|null
      */
     public function user(): ?array
     {
-        if ($this->user !== false) {
-            return $this->user;
+        if ($this->session === null) {
+            return null;
         }
-        $id = $this->session?->userId();
-        $row = $id === null ? null : $this->db->one('SELECT `u_password_version`, `u_nick` FROM `users` WHERE `u_id` = ?', [$id]);
-        // Sessions created before versioning and first logins after registration start at zero.
-        if ($id !== null && ($row === null
-            || (int) $row['u_password_version'] !== (int) $this->session->value('u_password_version'))) {
-            $this->session->logout();
-            $row = null;
+        if ($this->user === false) {
+            $this->user = $this->auth()->currentUser($this->session);
         }
-        return $this->user = $id === null || $row === null ? null : ['id' => $id, 'nick' => (string) $row['u_nick']];
+        return $this->user;
     }
 
     /**
@@ -125,7 +120,12 @@ final class App
 
     public function auth(): Auth
     {
-        return new Auth($this->db, table: 'users', lastLoginColumn: 'u_last_login', sessionColumns: ['u_password_version']);
+        return new Auth($this->db);
+    }
+
+    public function users(): Users
+    {
+        return new Users($this->db);
     }
 
     public function migrations(): Migrations
@@ -135,7 +135,7 @@ final class App
 
     public function passwordReset(): PasswordReset
     {
-        return new PasswordReset($this->db, usersTable: 'users', requestsTable: 'reset_requests');
+        return new PasswordReset($this->db);
     }
 
     public function view(): View

@@ -184,7 +184,7 @@ final class RegressionTest extends WebTestCase
 
         $this->assertOk($response);
         $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
-        $this->assertSame('name@example.photography', TestDatabase::row('SELECT `u_mail` FROM `users` WHERE `u_id` = ?', [TestDatabase::MASTER_ID])['u_mail'] ?? null);
+        $this->assertSame('name@example.photography', TestDatabase::row('SELECT `mail` FROM `users` WHERE `id` = ?', [TestDatabase::MASTER_ID])['mail'] ?? null);
     }
 
     /**

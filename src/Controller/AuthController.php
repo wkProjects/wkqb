@@ -23,7 +23,7 @@ final class AuthController extends Controller
             return $this->render([]);
         }
         $password = $this->post('password');
-        $error = $this->app->auth()->attempt(trim($this->post('username')), $password, $this->app->session());
+        $error = $this->app->auth()->attempt($this->post('username'), $password, $this->app->session());
         if ($error !== null) {
             $notes = [['type' => 'error', 'text' => $error]];
             // Depends only on what was typed, so it reveals nothing about the account

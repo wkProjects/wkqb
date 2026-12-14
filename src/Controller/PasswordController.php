@@ -62,15 +62,7 @@ final class PasswordController extends Controller
         if ($problem !== null) {
             return $this->resetPage($token, $account, $problem);
         }
-        // Commit session revocation together with consumption of the single-use link.
-        $saved = $this->app->db->transaction(static function ($db) use ($reset, $token, $account, $pass1): bool {
-            if (!$reset->resetPassword($token, $account['id'], $pass1)) {
-                return false;
-            }
-            $db->query('UPDATE `users` SET `u_password_version` = `u_password_version` + 1 WHERE `u_id` = ?', [$account['id']]);
-            return true;
-        });
-        if (!$saved) {
+        if (!$reset->resetPassword($token, $account['id'], $pass1)) {
             return $this->invalidLink();
         }
         return $this->redirectToRoute('password', status: 303, query: 'gespeichert');

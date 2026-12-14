@@ -111,10 +111,10 @@ DROP TABLE IF EXISTS `reset_requests`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `reset_requests` (
-  `r_id` int(11) NOT NULL AUTO_INCREMENT,
-  `r_login` varchar(100) NOT NULL,
-  `r_time` int(11) NOT NULL,
-  PRIMARY KEY (`r_id`)
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `login` varchar(100) NOT NULL,
+  `requested_at` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `schema_migrations`;
@@ -168,26 +168,32 @@ DROP TABLE IF EXISTS `users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `users` (
-  `u_id` int(11) NOT NULL AUTO_INCREMENT,
-  `u_nick` varchar(20) NOT NULL,
-  `u_pass` varchar(255) NOT NULL,
-  `u_password_version` int(10) unsigned NOT NULL DEFAULT 0,
-  `u_mail` varchar(100) NOT NULL,
-  `u_reg` timestamp NOT NULL DEFAULT current_timestamp(),
-  `u_last_login` timestamp NULL DEFAULT NULL,
-  `u_reset_hash` char(64) DEFAULT NULL,
-  `u_reset_expires` int(11) DEFAULT NULL,
-  `u_login_failures` int(11) NOT NULL DEFAULT 0,
-  `u_login_locked_until` int(11) DEFAULT NULL,
-  PRIMARY KEY (`u_id`),
-  UNIQUE KEY `u_nick` (`u_nick`),
-  KEY `idx_reset_hash` (`u_reset_hash`)
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nick` varchar(20) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `password_version` int(10) unsigned NOT NULL DEFAULT 0,
+  `mail` varchar(100) NOT NULL,
+  `mail_key` varchar(100) GENERATED ALWAYS AS (nullif(`mail`,'')) VIRTUAL COMMENT 'mail, NULL without address: unique, but any number of accounts may have none',
+  `banned` tinyint(1) NOT NULL DEFAULT 0,
+  `registered_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `last_login` timestamp NULL DEFAULT NULL,
+  `reset_hash` char(64) DEFAULT NULL,
+  `reset_expires` int(11) DEFAULT NULL,
+  `login_failures` int(11) NOT NULL DEFAULT 0,
+  `login_locked_until` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nick` (`nick`),
+  UNIQUE KEY `mail` (`mail_key`),
+  KEY `idx_reset_hash` (`reset_hash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `schema_migrations` (`name`) VALUES
 ('0001-create-sessions.sql'),
 ('0002-drop-unused-bot-columns.sql'),
-('0003-password-version.sql');
+('0003-password-version.sql'),
+('0004-rename-user-columns.sql'),
+('0005-rename-reset-request-columns.sql'),
+('0006-add-user-banned-and-mail-key.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
+use WkProjects\WebCore\Database;
+use WkProjects\WebCore\Users;
 use Wkqb\Kubernetes\KubernetesException;
 use Wkqb\Text;
 
@@ -53,7 +55,7 @@ final class MasterController extends Controller
         // managers are identified by their user id; the master can't remove themselves
         foreach ($this->postList('managers') as $managerId) {
             $manager = $db->one(
-                'SELECT ub.`u_id`, COALESCE(u.`u_nick`, ub.`u_name`) AS `nick` FROM `user_bots` ub LEFT JOIN `users` u ON u.`u_id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` = ?',
+                'SELECT ub.`u_id`, COALESCE(u.`nick`, ub.`u_name`) AS `nick` FROM `user_bots` ub LEFT JOIN `users` u ON u.`id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` = ?',
                 [$bot['id'], (int) $managerId],
             );
             if ($manager === null || (int) $manager['u_id'] === $this->userId()) {
@@ -63,18 +65,14 @@ final class MasterController extends Controller
             $notes[] = ['type' => 'success', 'text' => 'Der User ' . $manager['nick'] . ' ist kein Verwalter mehr!'];
         }
 
-        $newMaster = $this->post('newmaster');
-        if (!empty($newMaster)) {
-            $user = $db->one('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$newMaster]);
-            if ($user === null) {
-                $notes[] = ['type' => 'error', 'text' => 'Der Nick des neuen Masters ist ungültig!'];
-                $failed = true;
-            } elseif (!$db->exists('SELECT `u_id` FROM `user_bots` WHERE `b_id` = ? AND `u_id` = ?', [$bot['id'], $user['u_id']])) {
-                $notes[] = ['type' => 'error', 'text' => 'Der neue Master ist kein Verwalter des Bots!'];
+        $newMaster = Users::normalizeNick($this->post('newmaster'));
+        if ($newMaster !== '') {
+            $result = $this->transfer($bot['id'], $newMaster);
+            if (is_string($result)) {
+                $notes[] = ['type' => 'error', 'text' => $result];
                 $failed = true;
             } else {
-                $db->query('UPDATE `bots` SET `b_master` = ? WHERE `b_id` = ?', [$user['u_id'], $bot['id']]);
-                $bot['master'] = (int) $user['u_id'];
+                $bot['master'] = $result;
             }
         }
 
@@ -116,6 +114,26 @@ final class MasterController extends Controller
         return $bot === null || $bot['master'] !== $this->userId() ? null : $bot;
     }
 
+    /** Lock the new master's account and membership until the transfer commits. Returns the ID or a form error. */
+    private function transfer(string $botId, string $nick): int|string
+    {
+        return $this->app->db->transaction(static function (Database $db) use ($botId, $nick): int|string {
+            $user = $db->one(
+                'SELECT u.`id`, ub.`u_id` FROM `users` u LEFT JOIN `user_bots` ub ON ub.`u_id` = u.`id` AND ub.`b_id` = ?
+                 WHERE u.`nick` = ? FOR UPDATE',
+                [$botId, $nick],
+            );
+            if ($user === null) {
+                return 'Der Nick des neuen Masters ist ungültig!';
+            }
+            if ($user['u_id'] === null) {
+                return 'Der neue Master ist kein Verwalter des Bots!';
+            }
+            $db->query('UPDATE `bots` SET `b_master` = ? WHERE `b_id` = ?', [$user['id'], $botId]);
+            return (int) $user['id'];
+        });
+    }
+
     /** Chat names, one per line (older versions stored them colon-separated). */
     private static function chatNames(string $value): string
     {
@@ -131,10 +149,10 @@ final class MasterController extends Controller
     {
         $db = $this->app->db;
         $row = $db->one('SELECT `b_chatmaster`, `b_admins`, `b_mods`, `b_ignored` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
-        // the current nick of each manager (user_bots.u_name is the nick at the time of adding)
+        // Keep the stored name as a fallback for mappings whose user is missing.
         $managers = [];
         foreach ($db->all(
-            'SELECT ub.`u_id`, COALESCE(u.`u_nick`, ub.`u_name`) AS `nick`, ub.`type` FROM `user_bots` ub LEFT JOIN `users` u ON u.`u_id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` <> ? ORDER BY `nick`',
+            'SELECT ub.`u_id`, COALESCE(u.`nick`, ub.`u_name`) AS `nick`, ub.`type` FROM `user_bots` ub LEFT JOIN `users` u ON u.`id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` <> ? ORDER BY `nick`',
             [$bot['id'], $this->userId()],
         ) as $manager) {
             $managers[] = ['id' => (int) $manager['u_id'], 'nick' => (string) $manager['nick'], 'viaId' => $manager['type'] === 'id'];

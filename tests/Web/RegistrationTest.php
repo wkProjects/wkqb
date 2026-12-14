@@ -131,15 +131,17 @@ final class RegistrationTest extends WebTestCase
 
     public function testRegisterWithBotId(): void
     {
-        $response = $this->register(['botid' => strtoupper(TestDatabase::BOT_ID), 'chatname' => '', 'botname' => '', 'passwort' => '']);
+        $response = $this->register(['username' => '  ' . self::NICK . ' ', 'botid' => strtoupper(TestDatabase::BOT_ID), 'chatname' => '', 'botname' => '', 'passwort' => '']);
 
         $this->assertRegistered($response);
         $user = $this->user();
         $this->assertNotNull($user);
-        $this->assertSame('neuling@example.org', $user['u_mail']);
-        $this->assertTrue(password_verify(self::PASSWORD, (string) $user['u_pass']));
-        $this->assertNotNull($user['u_last_login'], 'registering logs in');
-        $link = TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [$user['u_id']]);
+        $this->assertSame('neuling@example.org', $user['mail']);
+        $this->assertSame(0, $user['password_version']);
+        $this->assertSame(0, $user['banned']);
+        $this->assertTrue(password_verify(self::PASSWORD, (string) $user['password']));
+        $this->assertNotNull($user['last_login'], 'registering logs in');
+        $link = TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [$user['id']]);
         $this->assertSame(TestDatabase::BOT_ID, $link['b_id'] ?? null);
         $this->assertSame('id', $link['type'] ?? null);
         $this->assertSame(self::NICK, $link['u_name'] ?? null);
@@ -158,9 +160,9 @@ final class RegistrationTest extends WebTestCase
         $this->assertNotNull($bot);
         $this->assertSame('2', $bot['b_server']);
         $this->assertSame('neuerchat', $bot['b_cid']);
-        $this->assertSame((int) $user['u_id'], (int) $bot['b_master']);
+        $this->assertSame((int) $user['id'], (int) $bot['b_master']);
         $this->assertNotSame(FakeWebkicks::PASSWORD, $bot['b_sodium_pw']);
-        $this->assertSame('data', TestDatabase::value('SELECT `type` FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [$user['u_id'], $bot['b_id']]));
+        $this->assertSame('data', TestDatabase::value('SELECT `type` FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [$user['id'], $bot['b_id']]));
     }
 
     public function testRegisterWithCredentialsOfAKnownBot(): void
@@ -175,8 +177,28 @@ final class RegistrationTest extends WebTestCase
 
     public function testMailIsOptional(): void
     {
+        TestDatabase::run("UPDATE users SET mail = '' WHERE id = ?", [TestDatabase::OUTSIDER_ID]);
         $this->assertRegistered($this->register(['usermail' => '']));
-        $this->assertSame('', $this->user()['u_mail'] ?? null);
+        $this->assertSame('', $this->user()['mail'] ?? null);
+        $this->assertSame(2, TestDatabase::value('SELECT COUNT(*) FROM users WHERE mail_key IS NULL'));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function duplicateKeys(): iterable
+    {
+        yield 'nick' => ["nick = 'TESTER'", 'Dieser Name ist leider schon vergeben.'];
+        yield 'mail' => ["mail = 'Tester@example.org'", 'Diese E-Mail-Adresse wird bereits benutzt.'];
+    }
+
+    #[DataProvider('duplicateKeys')]
+    public function testLateDuplicateRollsBackRegistrationAndNewBot(string $conflict, string $error): void
+    {
+        // Both inserts have succeeded by the time the bot is assigned.
+        TestDatabase::run("CREATE TRIGGER duplicate_account BEFORE INSERT ON user_bots FOR EACH ROW
+            UPDATE users SET {$conflict} WHERE id = NEW.u_id");
+        $this->assertRejected($this->register(['chatname' => 'NeuerChat', 'botname' => 'NeuBot']), $error);
+        $this->assertSame(3, TestDatabase::value('SELECT COUNT(*) FROM users'));
+        $this->assertNull($this->browser->cookie('PHPSESSID'));
     }
 
     public function testWithoutBotNothingIsStored(): void
@@ -336,6 +358,6 @@ final class RegistrationTest extends WebTestCase
     /** @return array<string, mixed>|null */
     private function user(): ?array
     {
-        return TestDatabase::row('SELECT * FROM `users` WHERE `u_nick` = ?', [self::NICK]);
+        return TestDatabase::row('SELECT * FROM `users` WHERE `nick` = ?', [self::NICK]);
     }
 }

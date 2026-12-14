@@ -6,8 +6,10 @@ namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
 use WkProjects\WebCore\Database;
+use WkProjects\WebCore\DuplicateKeyException;
 use WkProjects\WebCore\Mail;
 use WkProjects\WebCore\Password;
+use WkProjects\WebCore\Users;
 use Wkqb\Bot\BotClaim;
 
 /**
@@ -19,8 +21,8 @@ use Wkqb\Bot\BotClaim;
  */
 final class RegistrationController extends Controller
 {
-    /** Maximum length of a nickname, as in the database (u_nick) */
-    public const MAX_NICK = 20;
+    private const NICK_TAKEN = 'Dieser Name ist leider schon vergeben.';
+    private const MAIL_TAKEN = 'Diese E-Mail-Adresse wird bereits benutzt.';
 
     /** The form fields shown again after an error (not the passwords) */
     private const FIELDS = ['username', 'usermail', 'botid', 'chatserver', 'chatname', 'botname', 'tos'];
@@ -45,23 +47,22 @@ final class RegistrationController extends Controller
         if (!$this->app->captcha->verify($this->post('altcha'))) {
             return $this->registerPage(['Die Prüfung, ob du ein Mensch bist, ist fehlgeschlagen oder abgelaufen. Bitte versuche es noch einmal.'], 422);
         }
-        $nick = trim($this->post('username'));
+        $users = $this->app->users();
+        $nick = Users::normalizeNick($this->post('username'));
         $password = $this->post('userpass');
         $mail = trim($this->post('usermail'));
         $bot = [$this->post('botid'), $this->post('chatserver'), $this->post('chatname'), $this->post('botname'), $this->post('passwort')];
 
         $errors = [];
-        if ($nick === '') {
-            $errors[] = 'Bitte gib einen Namen ein.';
-        } elseif (mb_strlen($nick) > self::MAX_NICK) {
-            $errors[] = 'Der Name darf höchstens ' . self::MAX_NICK . ' Zeichen lang sein.';
-        } elseif ($this->app->db->exists('SELECT `u_id` FROM `users` WHERE `u_nick` = ?', [$nick])) {
-            $errors[] = 'Dieser Name ist leider schon vergeben.';
-        }
+        $errors[] = match (Users::nickProblem($nick)) {
+            'empty' => 'Bitte gib einen Namen ein.',
+            'too_long' => 'Der Name darf höchstens ' . Users::MAX_NICK . ' Zeichen lang sein.',
+            null => $users->nickExists($nick) ? self::NICK_TAKEN : null,
+        };
         $errors[] = Password::problem($password, $this->post('userpass2'));
         $errors[] = Mail::problem($mail);
-        if ($mail !== '' && $this->app->db->exists('SELECT `u_id` FROM `users` WHERE `u_mail` = ?', [$mail])) {
-            $errors[] = 'Diese E-Mail-Adresse wird bereits benutzt.';
+        if ($users->mailInUse($mail)) {
+            $errors[] = self::MAIL_TAKEN;
         }
         if ($this->post('tos') !== '1') {
             $errors[] = 'Das Einverständnis mit unseren Nutzungsbedingungen und den Erläuterungen zum Datenschutz ist erforderlich.';
@@ -80,13 +81,21 @@ final class RegistrationController extends Controller
             return $this->registerPage([$claim], 422);
         }
 
-        $userId = $this->app->db->transaction(function (Database $db) use ($nick, $password, $mail, $claim): int {
-            $db->query('INSERT INTO `users` (`u_nick`, `u_pass`, `u_mail`, `u_last_login`) VALUES (?, ?, ?, CURRENT_TIMESTAMP)', [$nick, Password::hash($password), $mail]);
-            $userId = $db->insertId();
-            $claim->assign($db, $userId, $nick);
-            return $userId;
-        });
-        $this->app->session()->login($userId);
+        try {
+            $userId = $this->app->db->transaction(static function (Database $db) use ($users, $nick, $password, $mail, $claim): int {
+                $userId = $users->create($nick, $password, $mail);
+                $claim->assign($db, $userId, $nick);
+                return $userId;
+            });
+        } catch (DuplicateKeyException $e) {
+            $error = match ($e->key) {
+                Users::KEY_NICK => self::NICK_TAKEN,
+                Users::KEY_MAIL => self::MAIL_TAKEN,
+                default => throw $e,
+            };
+            return $this->registerPage([$error], 422);
+        }
+        $this->app->session()->login($userId, 0);
         return $this->redirectToRoute('member_admin_start', status: 303);
     }
 
@@ -105,7 +114,7 @@ final class RegistrationController extends Controller
         return $this->page('auth/register.html.twig', [
             'notes' => array_map(static fn (string $text): array => ['type' => 'error', 'text' => $text], $errors),
             'form' => $form,
-            'maxNick' => self::MAX_NICK,
+            'maxNick' => Users::MAX_NICK,
             'maxMail' => Mail::MAX_LENGTH,
             'minPassword' => Password::MIN_LENGTH,
         ], $status);

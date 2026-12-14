@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b6288616dc423fdc95800f3076d7c4e8",
+    "content-hash": "f1b533fd345b9561b9933467155d7ff4",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -2934,16 +2934,16 @@
         },
         {
             "name": "wkprojects/web-core",
-            "version": "v1.0.0",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wkProjects/web-core.git",
-                "reference": "df8451552e9748fe9964e353b06c88315df31d31"
+                "reference": "d12936a547d4de67278ea7e4fdb6aa7a3cf5f2e3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wkProjects/web-core/zipball/df8451552e9748fe9964e353b06c88315df31d31",
-                "reference": "df8451552e9748fe9964e353b06c88315df31d31",
+                "url": "https://api.github.com/repos/wkProjects/web-core/zipball/d12936a547d4de67278ea7e4fdb6aa7a3cf5f2e3",
+                "reference": "d12936a547d4de67278ea7e4fdb6aa7a3cf5f2e3",
                 "shasum": ""
             },
             "require": {
@@ -2969,7 +2969,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "1.x-dev"
+                    "dev-main": "2.x-dev"
                 }
             },
             "autoload": {
@@ -2984,10 +2984,10 @@
             "description": "Shared web infrastructure for wkprojects PHP applications",
             "support": {
                 "issues": "https://github.com/wkProjects/web-core/issues",
-                "source": "https://github.com/wkProjects/web-core/tree/v1.0.0"
+                "source": "https://github.com/wkProjects/web-core/tree/v2.0.0"
             },
-            "time": "2026-12-11T22:25:51+00:00",
-            "published-time": "2026-12-11T22:28:22+00:00"
+            "time": "2026-12-14T11:09:07+00:00",
+            "published-time": "2026-12-14T11:10:20+00:00"
         },
         {
             "name": "wkprojects/wkapi",

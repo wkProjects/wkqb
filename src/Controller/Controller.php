@@ -7,6 +7,7 @@ namespace Wkqb\Controller;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use WkProjects\WebCore\Http\Controller as BaseController;
+use WkProjects\WebCore\StaleAccountException;
 use WkProjects\WebCore\View;
 use Wkqb\App;
 
@@ -40,9 +41,23 @@ abstract class Controller extends BaseController
         return $this->app->member()['id'];
     }
 
-    protected function userNick(): string
+    /** Inside a bot ownership transaction, serialize assignment with account deletion and renames. */
+    protected function lockMemberNick(): string
     {
-        return $this->app->member()['nick'];
+        $nick = $this->app->db->value(
+            'SELECT `nick` FROM `users` WHERE `id` = ? AND `password_version` = ? AND `banned` = 0 FOR UPDATE',
+            [$this->userId(), $this->app->session()->passwordVersion()],
+        );
+        if ($nick === null) {
+            throw new StaleAccountException('Account changed while updating bot ownership');
+        }
+        return (string) $nick;
+    }
+
+    protected function staleAccount(): Response
+    {
+        $this->app->session()->logout();
+        return $this->redirectToRoute('start', status: 303);
     }
 
     /**

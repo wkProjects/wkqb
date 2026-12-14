@@ -14,7 +14,7 @@ final class PasswordResetTest extends WebTestCase
     {
         parent::setUp();
         TestDatabase::run('DELETE FROM `reset_requests`');
-        TestDatabase::run('UPDATE `users` SET `u_reset_hash` = NULL, `u_reset_expires` = NULL');
+        TestDatabase::run('UPDATE `users` SET `reset_hash` = NULL, `reset_expires` = NULL');
     }
 
     public function testRequestIsQueuedAndProcessedByCron(): void
@@ -22,7 +22,7 @@ final class PasswordResetTest extends WebTestCase
         $response = $this->browser->post('passwort', ['login' => TestDatabase::USER]);
         $this->assertSame(303, $response->status, 'redirect after POST');
         $this->assertSame('/passwort?gesendet', $response->header('Location'));
-        $this->assertNotNull(TestDatabase::row('SELECT `r_id` FROM `reset_requests` WHERE `r_login` = ?', [TestDatabase::USER]));
+        $this->assertNotNull(TestDatabase::row('SELECT `id` FROM `reset_requests` WHERE `login` = ?', [TestDatabase::USER]));
 
         $sent = $this->browser->get('passwort?gesendet');
         $this->assertOk($sent);
@@ -30,8 +30,8 @@ final class PasswordResetTest extends WebTestCase
         $this->assertStringNotContainsString('<form method="post" action="/passwort">', $sent->body);
 
         $this->runCron();
-        $this->assertNull(TestDatabase::row('SELECT `r_id` FROM `reset_requests`'));
-        $this->assertNotNull(TestDatabase::row('SELECT `u_reset_hash` FROM `users` WHERE `u_id` = ? AND `u_reset_hash` IS NOT NULL', [TestDatabase::MASTER_ID]));
+        $this->assertNull(TestDatabase::row('SELECT `id` FROM `reset_requests`'));
+        $this->assertNotNull(TestDatabase::row('SELECT `reset_hash` FROM `users` WHERE `id` = ? AND `reset_hash` IS NOT NULL', [TestDatabase::MASTER_ID]));
     }
 
     public function testRequestByMailAddress(): void
@@ -40,21 +40,21 @@ final class PasswordResetTest extends WebTestCase
 
         $this->runCron();
 
-        $this->assertNotNull(TestDatabase::row('SELECT `u_reset_hash` FROM `users` WHERE `u_id` = ? AND `u_reset_hash` IS NOT NULL', [TestDatabase::COMANAGER_ID]));
-        $this->assertNull(TestDatabase::row('SELECT `u_reset_hash` FROM `users` WHERE `u_id` = ? AND `u_reset_hash` IS NOT NULL', [TestDatabase::MASTER_ID]));
+        $this->assertNotNull(TestDatabase::row('SELECT `reset_hash` FROM `users` WHERE `id` = ? AND `reset_hash` IS NOT NULL', [TestDatabase::COMANAGER_ID]));
+        $this->assertNull(TestDatabase::row('SELECT `reset_hash` FROM `users` WHERE `id` = ? AND `reset_hash` IS NOT NULL', [TestDatabase::MASTER_ID]));
     }
 
     public function testNoNewLinkWithinTenMinutes(): void
     {
         $this->browser->post('passwort', ['login' => TestDatabase::USER]);
         $this->runCron();
-        $first = TestDatabase::row('SELECT `u_reset_hash` FROM `users` WHERE `u_id` = ?', [TestDatabase::MASTER_ID])['u_reset_hash'] ?? null;
+        $first = TestDatabase::row('SELECT `reset_hash` FROM `users` WHERE `id` = ?', [TestDatabase::MASTER_ID])['reset_hash'] ?? null;
 
         $this->browser->post('passwort', ['login' => TestDatabase::USER]);
         $this->runCron();
 
         $this->assertNotNull($first);
-        $this->assertSame($first, TestDatabase::row('SELECT `u_reset_hash` FROM `users` WHERE `u_id` = ?', [TestDatabase::MASTER_ID])['u_reset_hash'] ?? null);
+        $this->assertSame($first, TestDatabase::row('SELECT `reset_hash` FROM `users` WHERE `id` = ?', [TestDatabase::MASTER_ID])['reset_hash'] ?? null);
     }
 
     public function testSameAnswerForUnknownAccounts(): void
@@ -70,14 +70,14 @@ final class PasswordResetTest extends WebTestCase
         $this->assertSame(422, $response->status);
         $this->assertStringContainsString('Bitte gib deinen Nickname', $response->body);
         $this->assertStringContainsString('<form method="post" action="/passwort">', $response->body);
-        $this->assertNull(TestDatabase::row('SELECT `r_id` FROM `reset_requests`'), 'nothing queued');
+        $this->assertNull(TestDatabase::row('SELECT `id` FROM `reset_requests`'), 'nothing queued');
     }
 
     public function testSetNewPasswordWithLink(): void
     {
         $token = bin2hex(random_bytes(32));
         // a locked account (Auth) is unlocked by the new password
-        TestDatabase::run('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ?, `u_login_failures` = 2, `u_login_locked_until` = ? WHERE `u_id` = ?', [hash('sha256', $token), time() + 3600, time() + 600, TestDatabase::OUTSIDER_ID]);
+        TestDatabase::run('UPDATE `users` SET `reset_hash` = ?, `reset_expires` = ?, `login_failures` = 2, `login_locked_until` = ? WHERE `id` = ?', [hash('sha256', $token), time() + 3600, time() + 600, TestDatabase::OUTSIDER_ID]);
 
         $this->assertOk($form = $this->browser->get("passwort/{$token}"));
         $this->assertStringContainsString('Hallo ' . TestDatabase::OUTSIDER, $form->body);
@@ -103,7 +103,7 @@ final class PasswordResetTest extends WebTestCase
         $this->assertStringContainsString('ungültig oder abgelaufen', $again->body);
         $this->assertSame(404, $this->browser->post("passwort/{$token}", ['passwort1' => 'nochmal1234', 'passwort2' => 'nochmal1234'])->status);
 
-        TestDatabase::run('UPDATE `users` SET `u_pass` = (SELECT `u_pass` FROM (SELECT `u_pass` FROM `users` WHERE `u_id` = ?) AS master) WHERE `u_id` = ?', [TestDatabase::MASTER_ID, TestDatabase::OUTSIDER_ID]);
+        TestDatabase::run('UPDATE `users` SET `password` = (SELECT `password` FROM (SELECT `password` FROM `users` WHERE `id` = ?) AS master) WHERE `id` = ?', [TestDatabase::MASTER_ID, TestDatabase::OUTSIDER_ID]);
     }
 
     public function testOldPasswordStaysValidUntilTheLinkIsUsed(): void
@@ -119,7 +119,7 @@ final class PasswordResetTest extends WebTestCase
         $this->assertStringContainsString('ungültig oder abgelaufen', $this->browser->get('passwort/kein-token')->body);
 
         $token = bin2hex(random_bytes(32));
-        TestDatabase::run('UPDATE `users` SET `u_reset_hash` = ?, `u_reset_expires` = ? WHERE `u_id` = ?', [hash('sha256', $token), time() - 1, TestDatabase::OUTSIDER_ID]);
+        TestDatabase::run('UPDATE `users` SET `reset_hash` = ?, `reset_expires` = ? WHERE `id` = ?', [hash('sha256', $token), time() - 1, TestDatabase::OUTSIDER_ID]);
         $this->assertSame(404, $this->browser->get("passwort/{$token}")->status);
     }
 

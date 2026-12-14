@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Web;
 
+use WkProjects\WebCore\Auth;
 use WkProjects\WebCore\Session;
 use Wkqb\Tests\Support\Browser;
 use Wkqb\Tests\Support\TestDatabase;
@@ -84,7 +85,7 @@ final class LoginTest extends WebTestCase
             $this->assertStringContainsString('Nickname oder Passwort ist falsch', $response->body);
             $this->assertStringContainsString('Dein Passwort enthält Umlaute oder andere Sonderzeichen', $response->body);
         }
-        TestDatabase::run('UPDATE `users` SET `u_login_failures` = 0 WHERE `u_id` = ?', [TestDatabase::MASTER_ID]);
+        TestDatabase::run('UPDATE `users` SET `login_failures` = 0 WHERE `id` = ?', [TestDatabase::MASTER_ID]);
     }
 
     public function testSessionIdChangesOnLogin(): void
@@ -103,7 +104,7 @@ final class LoginTest extends WebTestCase
             for ($i = 0; $i < 5; $i++) {
                 $this->assertSame(422, $this->browser->login(TestDatabase::OUTSIDER, 'falsch')->status);
             }
-            $this->assertNotNull(TestDatabase::row('SELECT 1 FROM `users` WHERE `u_id` = ? AND `u_login_locked_until` > UNIX_TIMESTAMP()', [TestDatabase::OUTSIDER_ID]));
+            $this->assertNotNull(TestDatabase::row('SELECT 1 FROM `users` WHERE `id` = ? AND `login_locked_until` > UNIX_TIMESTAMP()', [TestDatabase::OUTSIDER_ID]));
 
             // even the right password doesn't help during the lock, and the answer is the same
             $locked = $this->browser->login(TestDatabase::OUTSIDER);
@@ -114,7 +115,7 @@ final class LoginTest extends WebTestCase
             // other accounts are not affected
             $this->loginAs(TestDatabase::USER);
         } finally {
-            TestDatabase::run('UPDATE `users` SET `u_login_failures` = 0, `u_login_locked_until` = NULL WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]);
+            TestDatabase::run('UPDATE `users` SET `login_failures` = 0, `login_locked_until` = NULL WHERE `id` = ?', [TestDatabase::OUTSIDER_ID]);
         }
     }
 
@@ -130,30 +131,45 @@ final class LoginTest extends WebTestCase
 
     public function testLoginIsRecorded(): void
     {
-        TestDatabase::run('UPDATE `users` SET `u_last_login` = NULL WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]);
+        TestDatabase::run('UPDATE `users` SET `last_login` = NULL WHERE `id` = ?', [TestDatabase::OUTSIDER_ID]);
 
         $this->browser->login(TestDatabase::OUTSIDER, 'falsch');
         $this->assertNull($this->lastLogin(), 'a failed attempt is no login');
 
         $this->loginAs(TestDatabase::OUTSIDER);
         $this->assertNotNull($this->lastLogin());
-        $this->assertLessThan(60, abs((int) TestDatabase::value('SELECT TIMESTAMPDIFF(SECOND, `u_last_login`, CURRENT_TIMESTAMP) FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID])));
+        $this->assertLessThan(60, abs((int) TestDatabase::value('SELECT TIMESTAMPDIFF(SECOND, `last_login`, CURRENT_TIMESTAMP) FROM `users` WHERE `id` = ?', [TestDatabase::OUTSIDER_ID])));
     }
 
     public function testDeletedAccountIsLoggedOut(): void
     {
         $this->loginAs(TestDatabase::OUTSIDER);
-        $user = TestDatabase::row('SELECT * FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]) ?? [];
-        TestDatabase::run('DELETE FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]);
+        TestDatabase::run('DELETE FROM `users` WHERE `id` = ?', [TestDatabase::OUTSIDER_ID]);
         try {
             $this->assertRedirect($this->browser->get('admin/start'), '/start');
             $this->assertNull($this->browser->cookie('PHPSESSID'), 'session ended, not just ignored');
         } finally {
-            TestDatabase::run(
-                'INSERT INTO `users` (' . implode(', ', array_map(static fn (string $c): string => "`{$c}`", array_keys($user))) . ') VALUES (' . implode(', ', array_fill(0, count($user), '?')) . ')',
-                array_values($user),
-            );
+            TestDatabase::reset();
         }
+    }
+
+    public function testBanEndsAnExistingSessionAndBlocksLoginButKeepsTheBotApiAvailable(): void
+    {
+        $this->loginAs("  tester\t");
+        TestDatabase::run('UPDATE `users` SET `banned` = 2 WHERE `id` = ?', [TestDatabase::MASTER_ID]);
+        try {
+            $this->assertRedirect($this->browser->get('admin/start'), '/start');
+            $this->assertNull($this->browser->cookie('PHPSESSID'));
+            $this->assertStringContainsString(Auth::ERROR, $this->browser->login(TestDatabase::USER, 'falsch')->body);
+            $denied = $this->browser->login();
+            $this->assertSame(422, $denied->status);
+            $this->assertStringContainsString(Auth::BANNED, $denied->body);
+            $this->assertNull($this->browser->cookie('PHPSESSID'));
+            $this->assertOk($this->browser->get('api/config.php?b_id=' . TestDatabase::BOT_ID));
+        } finally {
+            TestDatabase::run('UPDATE `users` SET `banned` = 0 WHERE `id` = ?', [TestDatabase::MASTER_ID]);
+        }
+        $this->loginAs();
     }
 
     public function testLogout(): void
@@ -177,11 +193,11 @@ final class LoginTest extends WebTestCase
 
     private function lastLogin(): mixed
     {
-        return TestDatabase::value('SELECT `u_last_login` FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID]);
+        return TestDatabase::value('SELECT `last_login` FROM `users` WHERE `id` = ?', [TestDatabase::OUTSIDER_ID]);
     }
 
     private function failures(): mixed
     {
-        return TestDatabase::row('SELECT `u_login_failures` FROM `users` WHERE `u_id` = ?', [TestDatabase::OUTSIDER_ID])['u_login_failures'] ?? null;
+        return TestDatabase::row('SELECT `login_failures` FROM `users` WHERE `id` = ?', [TestDatabase::OUTSIDER_ID])['login_failures'] ?? null;
     }
 }

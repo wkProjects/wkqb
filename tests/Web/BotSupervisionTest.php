@@ -35,6 +35,18 @@ final class BotSupervisionTest extends WebTestCase
         $this->assertSame(['INFO Überwachung: Bot gestartet.'], $this->log());
     }
 
+    public function testAccountBanDoesNotDisableBotSupervision(): void
+    {
+        TestDatabase::run('UPDATE users SET banned = 1 WHERE id = ?', [TestDatabase::MASTER_ID]);
+        try {
+            $this->setBot(running: true, autostart: false);
+            $this->runCron();
+            $this->assertSame([self::POD], FakeKubernetes::names('Pod'));
+        } finally {
+            TestDatabase::run('UPDATE users SET banned = 0 WHERE id = ?', [TestDatabase::MASTER_ID]);
+        }
+    }
+
     public function testStartsAutostartBot(): void
     {
         $this->setBot(running: false, autostart: true);

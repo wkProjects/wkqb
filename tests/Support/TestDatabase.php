@@ -27,7 +27,7 @@ final class TestDatabase
     public const BOT_CHAT = 'testchat';
     public const BOT_SERVER = '1';
 
-    /** Argon2id hash of PASSWORD, with the parameters of Wkqb\Password */
+    /** Argon2id hash of PASSWORD, with the parameters of WkProjects\WebCore\Password */
     private const PASSWORD_HASH = '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ';
 
     private static ?PDO $pdo = null;
@@ -127,7 +127,7 @@ final class TestDatabase
 
     private static function seed(PDO $pdo): void
     {
-        $insertUser = $pdo->prepare('INSERT INTO `users` (`u_id`, `u_nick`, `u_pass`, `u_mail`) VALUES (?, ?, ?, ?)');
+        $insertUser = $pdo->prepare('INSERT INTO `users` (`id`, `nick`, `password`, `mail`) VALUES (?, ?, ?, ?)');
         $insertUser->execute([self::MASTER_ID, self::USER, self::PASSWORD_HASH, 'tester@example.org']);
         $insertUser->execute([self::COMANAGER_ID, self::COMANAGER, self::PASSWORD_HASH, 'comanager@example.org']);
         $insertUser->execute([self::OUTSIDER_ID, self::OUTSIDER, self::PASSWORD_HASH, 'outsider@example.org']);

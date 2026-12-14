@@ -8,10 +8,10 @@ DELETE FROM `system_logs` WHERE `bot` = 'abcdef1234';
 DELETE FROM `points` WHERE `b_id` = 'abcdef1234';
 DELETE FROM `user_bots` WHERE `b_id` = 'abcdef1234' OR `u_id` IN (1, 2);
 DELETE FROM `bots` WHERE `b_id` = 'abcdef1234';
-DELETE FROM `users` WHERE `u_id` IN (1, 2);
+DELETE FROM `users` WHERE `id` IN (1, 2);
 
 -- Password for both users: tester123 (Argon2id)
-INSERT INTO `users` (`u_id`, `u_nick`, `u_pass`, `u_mail`) VALUES
+INSERT INTO `users` (`id`, `nick`, `password`, `mail`) VALUES
 (1, 'tester', '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ', 'tester@example.org'),
 (2, 'comanager', '$argon2id$v=19$m=16384,t=6,p=4$cEF4cEI5aXhTS3BsNlFtbA$W5fAKHoOYCXdGsePUYLkm17FzS1Esr3kaO9u0u1pvLQ', 'comanager@example.org');
 

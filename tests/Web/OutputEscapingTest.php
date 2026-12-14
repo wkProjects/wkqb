@@ -178,7 +178,7 @@ final class OutputEscapingTest extends WebTestCase
     {
         $payload = '\'"&<b>x</b>';
         // the page shows the managers' current nicks
-        TestDatabase::run('UPDATE `users` SET `u_nick` = ? WHERE `u_id` = ?', [$payload, TestDatabase::COMANAGER_ID]);
+        TestDatabase::run('UPDATE `users` SET `nick` = ? WHERE `id` = ?', [$payload, TestDatabase::COMANAGER_ID]);
         try {
             $response = $this->browser->get('admin/master/0');
 
@@ -186,7 +186,7 @@ final class OutputEscapingTest extends WebTestCase
             // the label and the info text of the manager's checkbox
             $this->assertEscapedOnce($response->body, $payload, 2);
         } finally {
-            TestDatabase::run('UPDATE `users` SET `u_nick` = ? WHERE `u_id` = ?', [TestDatabase::COMANAGER, TestDatabase::COMANAGER_ID]);
+            TestDatabase::run('UPDATE `users` SET `nick` = ? WHERE `id` = ?', [TestDatabase::COMANAGER, TestDatabase::COMANAGER_ID]);
         }
     }
 
@@ -194,7 +194,7 @@ final class OutputEscapingTest extends WebTestCase
     {
         $nick = '\'"&<b>x</b>';
         $mail = '"><script>alert(1)</script>';
-        TestDatabase::run('UPDATE `users` SET `u_nick` = ?, `u_mail` = ? WHERE `u_id` = ?', [$nick, $mail, TestDatabase::MASTER_ID]);
+        TestDatabase::run('UPDATE `users` SET `nick` = ?, `mail` = ? WHERE `id` = ?', [$nick, $mail, TestDatabase::MASTER_ID]);
         try {
             $response = $this->browser->get('changedata');
 
@@ -202,7 +202,7 @@ final class OutputEscapingTest extends WebTestCase
             $this->assertEscapedOnce($response->body, $nick, 1);
             $this->assertEscapedOnce($response->body, $mail, 1);
         } finally {
-            TestDatabase::run('UPDATE `users` SET `u_nick` = ?, `u_mail` = ? WHERE `u_id` = ?', [TestDatabase::USER, 'tester@example.org', TestDatabase::MASTER_ID]);
+            TestDatabase::run('UPDATE `users` SET `nick` = ?, `mail` = ? WHERE `id` = ?', [TestDatabase::USER, 'tester@example.org', TestDatabase::MASTER_ID]);
         }
     }
 

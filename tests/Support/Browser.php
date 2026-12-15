@@ -62,6 +62,38 @@ final class Browser
         return $this->post($path, $data + ['token' => $this->csrfToken()]);
     }
 
+    /**
+     * submit() without waiting for the answer, to have several requests running at the same time: returns as soon as
+     * the request is sent. Call the result to wait for the response.
+     *
+     * @param array<string, mixed> $data
+     * @return \Closure(): Response
+     */
+    public function submitInBackground(string $path, array $data): \Closure
+    {
+        $body = http_build_query($data + ['token' => $this->csrfToken()]);
+        $responseHeaders = [];
+        $ch = $this->handle('POST', $path, $body, [], $responseHeaders);
+        $multi = curl_multi_init();
+        curl_multi_add_handle($multi, $ch);
+        do {
+            curl_multi_exec($multi, $running);
+            curl_multi_select($multi, 0.01);
+        } while ($running > 0 && curl_getinfo($ch, CURLINFO_SIZE_UPLOAD_T) < strlen($body));
+
+        return function () use ($multi, $ch, $path, &$responseHeaders): Response {
+            do {
+                curl_multi_exec($multi, $running);
+                curl_multi_select($multi, 0.1);
+            } while ($running > 0);
+            $result = curl_multi_info_read($multi);
+            if ($result === false || $result['result'] !== CURLE_OK) {
+                throw new \RuntimeException("Request POST {$path} failed: " . curl_error($ch));
+            }
+            return $this->response($ch, $responseHeaders, (string) curl_multi_getcontent($ch));
+        };
+    }
+
     public function login(string $nick = TestDatabase::USER, string $password = TestDatabase::PASSWORD): Response
     {
         return $this->post('login', ['username' => $nick, 'password' => $password, 'submit' => 'Login']);
@@ -94,8 +126,23 @@ final class Browser
      */
     private function request(string $method, string $path, ?string $body, array $headers): Response
     {
-        $ch = curl_init($this->server->url . ltrim($path, '/'));
         $responseHeaders = [];
+        $ch = $this->handle($method, $path, $body, $headers, $responseHeaders);
+        $responseBody = curl_exec($ch);
+        if (!is_string($responseBody)) {
+            throw new \RuntimeException("Request {$method} {$path} failed: " . curl_error($ch));
+        }
+        return $this->response($ch, $responseHeaders, $responseBody);
+    }
+
+    /**
+     * @param non-empty-string $method
+     * @param array<string, string> $headers
+     * @param array<string, list<string>> $responseHeaders filled while the request runs
+     */
+    private function handle(string $method, string $path, ?string $body, array $headers, array &$responseHeaders): \CurlHandle
+    {
+        $ch = curl_init($this->server->url . ltrim($path, '/'));
         $headerLines = [];
         foreach ($headers as $name => $value) {
             $headerLines[] = "{$name}: {$value}";
@@ -124,10 +171,12 @@ final class Browser
         if ($body !== null) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
         }
-        $responseBody = curl_exec($ch);
-        if (!is_string($responseBody)) {
-            throw new \RuntimeException("Request {$method} {$path} failed: " . curl_error($ch));
-        }
+        return $ch;
+    }
+
+    /** @param array<string, list<string>> $responseHeaders */
+    private function response(\CurlHandle $ch, array $responseHeaders, string $responseBody): Response
+    {
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 
         foreach ($responseHeaders['set-cookie'] ?? [] as $cookie) {

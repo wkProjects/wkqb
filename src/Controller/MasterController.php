@@ -61,7 +61,11 @@ final class MasterController extends Controller
             if ($manager === null || (int) $manager['u_id'] === $this->userId()) {
                 continue;
             }
-            $db->query('DELETE FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [$manager['u_id'], $bot['id']]);
+            if (!$this->removeManager($bot['id'], (int) $manager['u_id'])) {
+                $notes[] = ['type' => 'error', 'text' => 'Der User ' . $manager['nick'] . ' ist jetzt Master des Bots und bleibt Verwalter!'];
+                $failed = true;
+                continue;
+            }
             $notes[] = ['type' => 'success', 'text' => 'Der User ' . $manager['nick'] . ' ist kein Verwalter mehr!'];
         }
 
@@ -117,12 +121,16 @@ final class MasterController extends Controller
     /** Lock the new master's account and membership until the transfer commits. Returns the ID or a form error. */
     private function transfer(string $botId, string $nick): int|string
     {
-        return $this->app->db->transaction(static function (Database $db) use ($botId, $nick): int|string {
+        // Lock by ID, like account edits and deletion: locking by nickname takes the locks in another order and can
+        // deadlock with them. Look the ID up before the transaction, so its first read is the locking one.
+        $userId = $this->app->db->value('SELECT `id` FROM `users` WHERE `nick` = ?', [$nick]);
+        return $this->app->db->transaction(static function (Database $db) use ($botId, $userId): int|string {
             $user = $db->one(
                 'SELECT u.`id`, ub.`u_id` FROM `users` u LEFT JOIN `user_bots` ub ON ub.`u_id` = u.`id` AND ub.`b_id` = ?
-                 WHERE u.`nick` = ? FOR UPDATE',
-                [$botId, $nick],
+                 WHERE u.`id` = ? AND u.`banned` = 0 FOR UPDATE',
+                [$botId, $userId],
             );
+            // Unknown, just deleted or banned: the same answer, so it doesn't reveal a ban
             if ($user === null) {
                 return 'Der Nick des neuen Masters ist ungültig!';
             }

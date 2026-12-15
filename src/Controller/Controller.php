@@ -6,6 +6,7 @@ namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use WkProjects\WebCore\Database;
 use WkProjects\WebCore\Http\Controller as BaseController;
 use WkProjects\WebCore\StaleAccountException;
 use WkProjects\WebCore\View;
@@ -52,6 +53,23 @@ abstract class Controller extends BaseController
             throw new StaleAccountException('Account changed while updating bot ownership');
         }
         return (string) $nick;
+    }
+
+    /**
+     * Remove a manager from a bot, unless they are its master: then nothing changes and the result is false.
+     * Their account is locked first, as in a transfer to them, so the bot can't end up with a master who doesn't
+     * manage it.
+     */
+    protected function removeManager(string $botId, int $managerId): bool
+    {
+        return $this->app->db->transaction(static function (Database $db) use ($botId, $managerId): bool {
+            $db->one('SELECT `id` FROM `users` WHERE `id` = ? FOR UPDATE', [$managerId]);
+            if ($db->exists('SELECT 1 FROM `bots` WHERE `b_id` = ? AND `b_master` = ?', [$botId, $managerId])) {
+                return false;
+            }
+            $db->query('DELETE FROM `user_bots` WHERE `b_id` = ? AND `u_id` = ?', [$botId, $managerId]);
+            return true;
+        });
     }
 
     protected function staleAccount(): Response

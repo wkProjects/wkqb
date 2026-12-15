@@ -63,6 +63,17 @@ final class BotOwnershipTest extends WebTestCase
         $this->assertSame(TestDatabase::MASTER_ID, (int) $this->botValue('b_master'));
     }
 
+    public function testBannedManagerCannotBecomeMaster(): void
+    {
+        TestDatabase::run('UPDATE `users` SET `banned` = 2 WHERE `id` = ?', [TestDatabase::COMANAGER_ID]);
+
+        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => TestDatabase::COMANAGER]));
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Der Nick des neuen Masters ist ungültig', $response->body, 'the ban is not revealed');
+        $this->assertSame(TestDatabase::MASTER_ID, $this->botValue('b_master'));
+    }
+
     public function testNewBotId(): void
     {
         TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 7)", [TestDatabase::BOT_ID]);

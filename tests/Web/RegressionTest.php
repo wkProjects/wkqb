@@ -33,15 +33,6 @@ final class RegressionTest extends WebTestCase
 
     // MasterController
 
-    public function testMasterRemovesAManager(): void
-    {
-        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->masterForm(['managers' => [(string) TestDatabase::COMANAGER_ID]]));
-
-        $this->assertOk($response);
-        $this->assertStringContainsString('comanager ist kein Verwalter mehr', $response->body);
-        $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID]));
-    }
-
     public function testMasterSaveKeepsAdminsAndMods(): void
     {
         TestDatabase::run('UPDATE `bots` SET `b_admins` = ?, `b_mods` = ? WHERE `b_id` = ?', ['Anna:Bernd', 'Carl', TestDatabase::BOT_ID]);

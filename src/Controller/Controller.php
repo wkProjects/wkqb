@@ -56,20 +56,28 @@ abstract class Controller extends BaseController
     }
 
     /**
-     * Remove a manager from a bot, unless they are its master: then nothing changes and the result is false.
-     * Their account is locked first, as in a transfer to them, so the bot can't end up with a master who doesn't
+     * Remove managers from a bot, except its master. Call it inside a transaction.
+     * Their accounts are locked first, as in a transfer to them, so the bot can't end up with a master who doesn't
      * manage it.
+     *
+     * @param list<int> $managerIds
+     * @return list<int>|null the removed ones; null if there is no bot with this id (any more)
      */
-    protected function removeManager(string $botId, int $managerId): bool
+    protected function removeManagers(Database $db, string $botId, array $managerIds): ?array
     {
-        return $this->app->db->transaction(static function (Database $db) use ($botId, $managerId): bool {
+        sort($managerIds); // always lock in the same order
+        foreach ($managerIds as $managerId) {
             $db->one('SELECT `id` FROM `users` WHERE `id` = ? FOR UPDATE', [$managerId]);
-            if ($db->exists('SELECT 1 FROM `bots` WHERE `b_id` = ? AND `b_master` = ?', [$botId, $managerId])) {
-                return false;
-            }
+        }
+        $master = $db->value('SELECT `b_master` FROM `bots` WHERE `b_id` = ? FOR UPDATE', [$botId]);
+        if ($master === null) {
+            return null;
+        }
+        $removed = array_values(array_diff($managerIds, [(int) $master]));
+        foreach ($removed as $managerId) {
             $db->query('DELETE FROM `user_bots` WHERE `b_id` = ? AND `u_id` = ?', [$botId, $managerId]);
-            return true;
-        });
+        }
+        return $removed;
     }
 
     protected function staleAccount(): Response

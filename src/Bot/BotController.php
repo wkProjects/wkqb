@@ -73,6 +73,23 @@ final class BotController
         return $id;
     }
 
+    /**
+     * Gives the bot a new id, so the old one can't be used to add it to an account any more. Its managers, log and
+     * points stay. Call it inside a transaction; callers make sure the bot isn't running (isRunning()), as its pod
+     * still uses the old id.
+     *
+     * @return string the new id
+     */
+    public function changeId(string $oldId): string
+    {
+        $newId = $this->newId();
+        $this->db->query('UPDATE `bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
+        $this->db->query('UPDATE `user_bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
+        $this->db->query('UPDATE `system_logs` SET `bot` = ? WHERE `bot` = ?', [$newId, $oldId]);
+        $this->db->query('UPDATE `points` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
+        return $newId;
+    }
+
     public function isRunning(string $botId): bool
     {
         foreach ($this->pods()[$botId] ?? [] as $pod) {

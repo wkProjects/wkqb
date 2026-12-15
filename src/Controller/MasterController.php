@@ -34,39 +34,48 @@ final class MasterController extends Controller
         $notes = [];
         $failed = false;
 
-        if ($this->post('newid') === '1') {
+        // Whoever is removed may know the bot id and could add the bot again with it, so it gets a new one.
+        $managers = $this->managersToRemove($bot['id']);
+        $hasNewId = false;
+        if ($managers !== []) {
+            $busy = $this->busy($bot['id'], 'keine neue ID bekommen');
+            if ($busy !== null) {
+                $notes[] = ['type' => 'error', 'text' => $busy . ' Deshalb wurde kein Verwalter entfernt.'];
+                $failed = true;
+            } else {
+                $oldId = $bot['id'];
+                [$removed, $bot['id']] = $db->transaction(function (Database $db) use ($oldId, $managers): array {
+                    $removed = $this->removeManagers($db, $oldId, array_keys($managers));
+                    return [$removed, $removed === null || $removed === [] ? $oldId : $this->app->bots->changeId($oldId)];
+                });
+                if ($removed === null) {
+                    // another request just replaced the id or deleted the bot: show the current state
+                    return $this->redirectToRoute('member_master', ['id' => $id]);
+                }
+                foreach ($managers as $managerId => $nick) {
+                    if (in_array($managerId, $removed, true)) {
+                        $notes[] = ['type' => 'success', 'text' => "Der User {$nick} ist kein Verwalter mehr!"];
+                    } else {
+                        $notes[] = ['type' => 'error', 'text' => "Der User {$nick} ist jetzt Master des Bots und bleibt Verwalter!"];
+                        $failed = true;
+                    }
+                }
+                if ($removed !== []) {
+                    $hasNewId = true;
+                    $notes[] = ['type' => 'success', 'text' => 'Der Bot hat eine neue ID bekommen, die alte funktioniert nicht mehr!'];
+                }
+            }
+        }
+
+        if ($this->post('newid') === '1' && !$hasNewId) {
             $busy = $this->busy($bot['id'], 'keine neue ID bekommen');
             if ($busy !== null) {
                 $notes[] = ['type' => 'error', 'text' => $busy];
                 $failed = true;
             } else {
-                $newId = $this->app->bots->newId();
                 $oldId = $bot['id'];
-                $db->transaction(function ($db) use ($newId, $oldId) {
-                    $db->query('UPDATE `bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
-                    $db->query('UPDATE `user_bots` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
-                    $db->query('UPDATE `system_logs` SET `bot` = ? WHERE `bot` = ?', [$newId, $oldId]);
-                    $db->query('UPDATE `points` SET `b_id` = ? WHERE `b_id` = ?', [$newId, $oldId]);
-                });
-                $bot['id'] = $newId;
+                $bot['id'] = $db->transaction(fn (): string => $this->app->bots->changeId($oldId));
             }
-        }
-
-        // managers are identified by their user id; the master can't remove themselves
-        foreach ($this->postList('managers') as $managerId) {
-            $manager = $db->one(
-                'SELECT ub.`u_id`, COALESCE(u.`nick`, ub.`u_name`) AS `nick` FROM `user_bots` ub LEFT JOIN `users` u ON u.`id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` = ?',
-                [$bot['id'], (int) $managerId],
-            );
-            if ($manager === null || (int) $manager['u_id'] === $this->userId()) {
-                continue;
-            }
-            if (!$this->removeManager($bot['id'], (int) $manager['u_id'])) {
-                $notes[] = ['type' => 'error', 'text' => 'Der User ' . $manager['nick'] . ' ist jetzt Master des Bots und bleibt Verwalter!'];
-                $failed = true;
-                continue;
-            }
-            $notes[] = ['type' => 'success', 'text' => 'Der User ' . $manager['nick'] . ' ist kein Verwalter mehr!'];
         }
 
         $newMaster = Users::normalizeNick($this->post('newmaster'));
@@ -116,6 +125,26 @@ final class MasterController extends Controller
     {
         $bot = $this->ownBot($id);
         return $bot === null || $bot['master'] !== $this->userId() ? null : $bot;
+    }
+
+    /**
+     * The managers ticked in the form, identified by their user id; the master can't remove themselves.
+     *
+     * @return array<int, string> user id => nick
+     */
+    private function managersToRemove(string $botId): array
+    {
+        $managers = [];
+        foreach ($this->postList('managers') as $managerId) {
+            $manager = $this->app->db->one(
+                'SELECT ub.`u_id`, COALESCE(u.`nick`, ub.`u_name`) AS `nick` FROM `user_bots` ub LEFT JOIN `users` u ON u.`id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` = ?',
+                [$botId, (int) $managerId],
+            );
+            if ($manager !== null && (int) $manager['u_id'] !== $this->userId()) {
+                $managers[(int) $manager['u_id']] = (string) $manager['nick'];
+            }
+        }
+        return $managers;
     }
 
     /** Lock the new master's account and membership until the transfer commits. Returns the ID or a form error. */

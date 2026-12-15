@@ -30,7 +30,7 @@
 						<label for="delbot">Bot löschen:</label><span class="formw"><input type="checkbox" name="delbot" id="delbot" value="1" /></span>
 					</div>
 {% if managers %}
-					<br /><fieldset><legend><template class="info"><p>Wenn du bei einem Verwalter einen Haken setzt, entfernst du ihn aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!</p></template>Verwalter</legend>
+					<br /><fieldset><legend><template class="info"><p>Wenn du bei einem Verwalter einen Haken setzt, entfernst du ihn aus der Liste der Verwalter! Der Bot bekommt dabei eine neue ID, damit er sich nicht mit der alten wieder hinzufügen kann. Das geht nur, solange der Bot nicht eingeloggt ist. Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!</p></template>Verwalter</legend>
 {% for manager in managers %}
 						<div class="row"><template class="info"><p>Wenn du diesen Haken setzt, entfernst du "{{ manager.nick }}" aus der Liste der Verwalter! Der Text in Klammern zeigt, ob der Verwalter diesen Bot über die Bot-ID oder die Bot-Daten zugeordnet hat!</p></template><label for="manager_{{ manager.id }}">{{ manager.nick }} ({{ manager.viaId ? 'ID' : 'Bot-Daten' }}):</label><span class="formw"><input type="checkbox" name="managers[]" id="manager_{{ manager.id }}" value="{{ manager.id }}" /></span></div>
 {% endfor %}

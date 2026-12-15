@@ -11,7 +11,7 @@ use Wkqb\Tests\Support\WebTestCase;
 /**
  * The master page (new master, new bot id, delete bot) and handing a bot back as a co-manager.
  * Every test starts with a fresh database. All fields the form sends are posted, because the
- * page needs them (see KnownBugsTest for what happens without), and removing a manager is in KnownBugsTest too.
+ * page needs them (see RegressionTest for what happens without).
  */
 final class BotOwnershipTest extends WebTestCase
 {
@@ -102,6 +102,42 @@ final class BotOwnershipTest extends WebTestCase
         $this->assertSame('Eintrag', TestDatabase::row('SELECT `message` FROM `system_logs` WHERE `bot` = ?', [$newId])['message'] ?? null);
     }
 
+    public function testRemovingAManagerGivesTheBotANewId(): void
+    {
+        TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 7)", [TestDatabase::BOT_ID]);
+
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, ['managers' => [(string) TestDatabase::COMANAGER_ID]] + $this->form(['botha' => 'Frank']));
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('comanager ist kein Verwalter mehr', $response->body);
+        $this->assertStringContainsString('Der Bot hat eine neue ID bekommen', $response->body);
+        $newId = (string) $this->botValue('b_id');
+        $this->assertNotSame(TestDatabase::BOT_ID, $newId);
+        $this->assertStringContainsString("Die Bot-ID ist {$newId}", $response->body);
+        $this->assertSame('Frank', $this->botValue('b_chatmaster'), 'the other settings are saved too');
+        $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID]));
+        $this->assertSame($newId, TestDatabase::value('SELECT `b_id` FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::MASTER_ID]), 'the master keeps the bot');
+        $this->assertSame(7, TestDatabase::value('SELECT `p_points` FROM `points` WHERE `b_id` = ?', [$newId]), 'points moved to the new id');
+
+        // the removed manager can't come back with the id they know
+        $this->browser = new \Wkqb\Tests\Support\Browser($this->server);
+        $this->loginAs(TestDatabase::COMANAGER);
+        $this->assertStringContainsString('Es gibt keinen Bot mit dieser ID', $this->browser->submit('admin/addbot', ['botid' => TestDatabase::BOT_ID])->body);
+    }
+
+    public function testNoManagerIsRemovedWhileRunning(): void
+    {
+        FakeKubernetes::putBotPod(TestDatabase::BOT_ID);
+
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, ['managers' => [(string) TestDatabase::COMANAGER_ID]] + $this->form());
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('keine neue ID bekommen, solange er eingeloggt ist! Deshalb wurde kein Verwalter entfernt.', $response->body);
+        $this->assertStringNotContainsString('ist kein Verwalter mehr', $response->body);
+        $this->assertSame(TestDatabase::BOT_ID, $this->botValue('b_id'));
+        $this->assertNotNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID]));
+    }
+
     public function testNoNewIdWhileRunning(): void
     {
         FakeKubernetes::putBotPod(TestDatabase::BOT_ID);
@@ -156,7 +192,7 @@ final class BotOwnershipTest extends WebTestCase
 
         $this->assertRedirect($response, '/admin/start');
         $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [TestDatabase::COMANAGER_ID, TestDatabase::BOT_ID]));
-        $this->assertNotNull($this->bot(), 'the bot stays');
+        $this->assertSame(TestDatabase::BOT_ID, $this->botValue('b_id'), 'the bot stays, with its id');
         $this->assertNotNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::MASTER_ID]));
         $this->assertRedirect($this->browser->get('admin/config/' . TestDatabase::BOT_PUBLIC_ID), '/admin/start');
     }

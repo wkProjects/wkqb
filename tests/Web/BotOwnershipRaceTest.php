@@ -19,6 +19,8 @@ final class BotOwnershipRaceTest extends WebTestCase
     private const PAUSE = 'wkqb_test.pause';
     private const PAUSE_TRANSFER = 'CREATE TRIGGER pause BEFORE UPDATE ON bots FOR EACH ROW
         IF NEW.b_master <> OLD.b_master THEN DO GET_LOCK("' . self::PAUSE . '", 20), RELEASE_LOCK("' . self::PAUSE . '"); END IF';
+    private const PAUSE_NEW_ID = 'CREATE TRIGGER pause BEFORE UPDATE ON bots FOR EACH ROW
+        IF NEW.b_id <> OLD.b_id THEN DO GET_LOCK("' . self::PAUSE . '", 20), RELEASE_LOCK("' . self::PAUSE . '"); END IF';
     private const PAUSE_ACCOUNT_DELETION = 'CREATE TRIGGER pause BEFORE DELETE ON users FOR EACH ROW
         DO GET_LOCK("' . self::PAUSE . '", 20), RELEASE_LOCK("' . self::PAUSE . '")';
 
@@ -69,6 +71,27 @@ final class BotOwnershipRaceTest extends WebTestCase
         $this->assertStringNotContainsString('ist kein Verwalter mehr', $removal->body);
         $this->assertStringNotContainsString('Die Einstellungen wurden gespeichert', $removal->body);
         $this->assertComanagerIsMasterAndManager();
+    }
+
+    public function testRemovingAManagerTwiceGivesTheBotOneNewId(): void
+    {
+        $otherTab = new Browser($this->server);
+        $this->assertRedirect($otherTab->login(), '/admin/start');
+        $form = $this->form(['managers' => [(string) TestDatabase::COMANAGER_ID]]);
+
+        [$first, $second] = $this->race(
+            self::PAUSE_NEW_ID,
+            fn (): Closure => $this->browser->submitInBackground('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $form),
+            fn (): Closure => $otherTab->submitInBackground('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $form),
+        );
+
+        $newId = (string) TestDatabase::value('SELECT `b_id` FROM `bots`');
+        $this->assertNotSame(TestDatabase::BOT_ID, $newId);
+        $this->assertOk($first);
+        $this->assertStringContainsString("Die Bot-ID ist {$newId}", $first->body);
+        $this->assertRedirect($second, '/admin/master/' . TestDatabase::BOT_PUBLIC_ID);
+        $this->assertSame([TestDatabase::MASTER_ID, $newId], array_values(TestDatabase::row('SELECT `u_id`, `b_id` FROM `user_bots`') ?? []));
+        $this->assertSame(1, TestDatabase::value('SELECT COUNT(*) FROM `user_bots`'));
     }
 
     public function testTransferToAnAccountBeingDeletedIsRefusedWithoutDeadlock(): void

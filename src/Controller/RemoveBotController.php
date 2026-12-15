@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
+use WkProjects\WebCore\Database;
 
 /**
  * /admin/removebot/{id}: a manager who isn't the master gives the bot up (only their assignment is removed).
@@ -22,7 +23,7 @@ final class RemoveBotController extends Controller
     {
         $bot = $this->managedBot($id);
         if ($bot !== null) {
-            $this->removeManager($bot['id'], $this->userId());
+            $this->app->db->transaction(fn (Database $db): ?array => $this->removeManagers($db, $bot['id'], [$this->userId()]));
         }
         return $this->redirectToRoute('member_admin_start');
     }

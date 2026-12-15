@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Wkqb\Bot;
 
-use wkprojects\wkapi\ChatName;
+use wkprojects\wkapi\ChatAddress;
 use wkprojects\wkapi\Exception\ApiException;
 use wkprojects\wkapi\Exception\ChatNotFoundException;
 use Wkqb\App;
@@ -52,16 +52,20 @@ final readonly class BotClaim
         }
 
         $server = trim($server);
-        $chatName = str_replace('/', '', trim($chatName));
+        $chatName = trim($chatName);
         $botName = trim($botName);
         if ($server === '' || $chatName === '' || $password === '' || $botName === '') {
             return 'Es wurden nicht alle Felder ausgefüllt!';
         }
-        // the canonical (lower-case) chat name, null if it isn't one
-        $cid = ChatName::normalize($chatName);
-        if (!ChatFactory::isValidServer($server) || $cid === null || mb_strlen($botName) > 20) {
+        // the name or the address of the chat
+        $address = ChatAddress::parse($chatName);
+        if (!ChatFactory::isValidServer($server) || $address === null || mb_strlen($botName) > 20) {
             return 'Der Chat konnte nicht gefunden werden! Bitte prüfe Server und Chatname.';
         }
+        if ($address->server !== null && $address->server !== (int) $server) {
+            return "Die Adresse gehört zu Server {$address->server}, ausgewählt ist aber Server {$server}.";
+        }
+        $cid = $address->name;
         try {
             $sid = $app->chats->chat($server, $cid, $botName, $password)->getApiSid();
         } catch (ChatNotFoundException) {

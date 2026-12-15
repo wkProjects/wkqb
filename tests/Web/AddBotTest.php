@@ -120,6 +120,36 @@ final class AddBotTest extends WebTestCase
         $this->assertSame(0, $this->countUserBots());
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function chatAddresses(): iterable
+    {
+        yield 'address' => ['https://server3.webkicks.de/NeuerChat/'];
+        yield 'address with path' => ['server3.webkicks.de/neuerchat/chat_st/'];
+        yield 'name with path' => ['/neuerchat/chat_st'];
+    }
+
+    #[DataProvider('chatAddresses')]
+    public function testChatAddressIsAccepted(string $address): void
+    {
+        $response = $this->browser->submit('admin/addbot', $this->credentials(['chatname' => $address, 'botname' => 'NeuBot', 'chatserver' => '3']));
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Der Bot wurde deinem Account zugeordnet', $response->body);
+        $bot = TestDatabase::row('SELECT * FROM `bots` WHERE `b_name` = ?', ['NeuBot']);
+        $this->assertSame('3', $bot['b_server'] ?? null);
+        $this->assertSame('neuerchat', $bot['b_cid'] ?? null);
+    }
+
+    public function testChatAddressOnAnotherServerIsRejected(): void
+    {
+        $response = $this->browser->submit('admin/addbot', $this->credentials(['chatname' => 'https://server2.webkicks.de/neuerchat/', 'botname' => 'NeuBot', 'chatserver' => '3']));
+
+        $this->assertOk($response);
+        $this->assertStringContainsString('Die Adresse gehört zu Server 2, ausgewählt ist aber Server 3.', $response->body);
+        $this->assertSame(0, $this->countUserBots());
+        $this->assertSame([], FakeWebkicks::requests());
+    }
+
     /** @return iterable<string, array{string}> not Webkicks chat names: 3 to 20 characters, letters, digits, "-", "_" */
     public static function invalidChatNames(): iterable
     {
@@ -128,6 +158,8 @@ final class AddBotTest extends WebTestCase
         yield 'starts with a dash' => ['-kaffee'];
         yield 'ends with an underscore' => ['kaffee_'];
         yield 'dot' => ['kaffee.klatsch'];
+        yield 'slash inside' => ['ka/ffee'];
+        yield 'other site' => ['https://example.org/kaffee'];
     }
 
     #[DataProvider('invalidChatNames')]

@@ -37,7 +37,7 @@ document.addEventListener("click", function(event){
 		}
 		return;
 	}
-	// Login/logout buttons of the bot pages: <button data-bot-action="login|logout" data-bot="INDEX">
+	// Login/logout buttons of the bot pages: <button data-bot-action="login|logout" data-bot="PUBLIC ID">
 	const button = event.target.closest("button[data-bot-action]");
 	if (button) {
 		if (button.dataset.botAction === "login") {

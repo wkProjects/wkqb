@@ -176,21 +176,23 @@ final class App
     }
 
     /**
-     * The bots a user manages, in the order of the navigation; the position is the {id} in the
-     * /admin/<page>/{id} URLs.
+     * The bots a user manages, in the order of the navigation. "publicId" is the {id} in the /admin/<page>/{id} URLs: it
+     * is the same for all managers and never changes. "id" is secret (BotController::newId()), can be replaced by the
+     * master, and doesn't belong in URLs.
      *
-     * @return list<array{server: string, cid: string, name: string, id: string, master: int}>
+     * @return list<array{publicId: int, server: string, cid: string, name: string, id: string, master: int}>
      */
     public function ownBots(int $userId): array
     {
         $bots = [];
         $rows = $this->db->all(
-            'SELECT b.`b_id`, b.`b_server`, b.`b_cid`, b.`b_name`, b.`b_master` FROM `user_bots` ub JOIN `bots` b ON b.`b_id` = ub.`b_id`
+            'SELECT b.`b_id`, b.`b_public_id`, b.`b_server`, b.`b_cid`, b.`b_name`, b.`b_master` FROM `user_bots` ub JOIN `bots` b ON b.`b_id` = ub.`b_id`
              WHERE ub.`u_id` = ? ORDER BY ub.`b_name`, ub.`b_id`',
             [$userId],
         );
         foreach ($rows as $row) {
             $bots[] = [
+                'publicId' => (int) $row['b_public_id'],
                 'server' => (string) $row['b_server'],
                 'cid' => (string) $row['b_cid'],
                 'name' => (string) $row['b_name'],

@@ -23,6 +23,8 @@ final class TestDatabase
     public const OUTSIDER_ID = 3;
 
     public const BOT_ID = 'abcdef1234';
+    /** The {id} in the URLs of the bot pages (/admin/config/{id}) */
+    public const BOT_PUBLIC_ID = 1001;
     public const BOT_NAME = 'TestBot';
     public const BOT_CHAT = 'testchat';
     public const BOT_SERVER = '1';
@@ -134,11 +136,11 @@ final class TestDatabase
 
         $password = self::encrypt(FakeWebkicks::PASSWORD);
         $pdo->prepare(
-            'INSERT INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_master`,
+            'INSERT INTO `bots` (`b_id`, `b_public_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`, `b_master`,
                 `b_quotes`, `b_chatmaster`, `b_quiztitles`, `b_quizquestions`, `b_quizanswers`)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )->execute([
-            self::BOT_ID, self::BOT_SERVER, self::BOT_CHAT, self::BOT_NAME,
+            self::BOT_ID, self::BOT_PUBLIC_ID, self::BOT_SERVER, self::BOT_CHAT, self::BOT_NAME,
             $password['password'], $password['nonce'], self::MASTER_ID,
             "Erster Spruch\nZweiter Spruch", self::USER,
             'Hauptstädte', 'Deutschland?%SEP%Frankreich?', 'Berlin%SEP%Paris',

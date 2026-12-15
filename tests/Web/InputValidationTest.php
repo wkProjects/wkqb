@@ -41,7 +41,7 @@ final class InputValidationTest extends WebTestCase
     #[DataProvider('validQuoteTimes')]
     public function testValidQuoteTimesAreSaved(string $minutes, string $hours): void
     {
-        $response = $this->browser->submit('admin/quotes/0', $this->quotesForm($minutes, $hours));
+        $response = $this->browser->submit('admin/quotes/' . TestDatabase::BOT_PUBLIC_ID, $this->quotesForm($minutes, $hours));
 
         $this->assertOk($response);
         $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
@@ -62,7 +62,7 @@ final class InputValidationTest extends WebTestCase
     #[DataProvider('invalidQuoteTimes')]
     public function testInvalidQuoteTimesAreRejected(string $minutes, string $hours): void
     {
-        $response = $this->browser->submit('admin/quotes/0', $this->quotesForm($minutes, $hours));
+        $response = $this->browser->submit('admin/quotes/' . TestDatabase::BOT_PUBLIC_ID, $this->quotesForm($minutes, $hours));
 
         $this->assertOk($response);
         $this->assertStringContainsString('Die Zeitangabe ist ungültig', $response->body);
@@ -78,7 +78,7 @@ final class InputValidationTest extends WebTestCase
 
     public function testCalendarKeepsValidAndRemovesInvalidEntries(): void
     {
-        $response = $this->browser->submit('admin/calendar/0', [
+        $response = $this->browser->submit('admin/calendar/' . TestDatabase::BOT_PUBLIC_ID, [
             'tactiontext' => ['Kaffee!', 'Kaputt', 'Weihnachten', 'Nie'],
             'tactionminute' => ['0', '*5', '0', '0'],
             'tactionhour' => ['12', '*', '8', '0'],
@@ -97,7 +97,7 @@ final class InputValidationTest extends WebTestCase
 
     public function testCalendarAcceptsSteps(): void
     {
-        $this->browser->submit('admin/calendar/0', [
+        $this->browser->submit('admin/calendar/' . TestDatabase::BOT_PUBLIC_ID, [
             'tactiontext' => ['Jede Viertelstunde'],
             'tactionminute' => ['*/15'],
             'tactionhour' => ['8 - 22'],
@@ -112,7 +112,7 @@ final class InputValidationTest extends WebTestCase
 
     public function testKiRemovesInvalidRegexes(): void
     {
-        $response = $this->browser->submit('admin/ki/0', [
+        $response = $this->browser->submit('admin/ki/' . TestDatabase::BOT_PUBLIC_ID, [
             'kireg' => ['guten morgen', '\\d{3}', '(kaputt', '\\p{L}+', '(klammer'],
             'kiout' => ['Morgen!', 'Zahl!', 'x', 'y', 'Klammer!'],
             'kimode' => ['0', '1', '1', '1', '0'],
@@ -130,7 +130,7 @@ final class InputValidationTest extends WebTestCase
 
     public function testTooLongCommandSignIsRejected(): void
     {
-        $response = $this->browser->submit('admin/config/0', ['cmdsign' => '!!!!!!', 'jointext' => 'Hallo', 'guestmode' => '1', 'canstartgames' => '0']);
+        $response = $this->browser->submit('admin/config/' . TestDatabase::BOT_PUBLIC_ID, ['cmdsign' => '!!!!!!', 'jointext' => 'Hallo', 'guestmode' => '1', 'canstartgames' => '0']);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Das Befehlszeichen darf höchstens 5 Zeichen lang sein', $response->body);
@@ -140,8 +140,8 @@ final class InputValidationTest extends WebTestCase
     public function testZeroIsAValidText(): void
     {
         // empty() treats "0" as empty; a command or calendar entry "0" must not vanish
-        $this->browser->submit('admin/cmds/0', ['cmdname' => ['0'], 'cmdout' => ['0'], 'cmdfluest' => ['0'], 'cmdlevel' => ['0']]);
-        $this->browser->submit('admin/calendar/0', [
+        $this->browser->submit('admin/cmds/' . TestDatabase::BOT_PUBLIC_ID, ['cmdname' => ['0'], 'cmdout' => ['0'], 'cmdfluest' => ['0'], 'cmdlevel' => ['0']]);
+        $this->browser->submit('admin/calendar/' . TestDatabase::BOT_PUBLIC_ID, [
             'tactiontext' => ['0'], 'tactionminute' => ['0'], 'tactionhour' => ['12'], 'tactionday' => ['*'],
             'tactionmonth' => ['*'], 'tactionwday' => ['*'], 'tactionyear' => ['*'],
         ]);

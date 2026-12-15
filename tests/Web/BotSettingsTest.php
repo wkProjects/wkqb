@@ -48,7 +48,7 @@ final class BotSettingsTest extends WebTestCase
             TestDatabase::run('UPDATE `bots` SET `b_hmout` = ? WHERE `b_id` = ?', ['gerade:ff6600', TestDatabase::BOT_ID]);
         }
 
-        $response = $this->browser->get("admin/{$page}/0");
+        $response = $this->browser->get("admin/{$page}/" . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response, $page);
         $this->assertStringContainsString('für ' . TestDatabase::BOT_NAME, $response->body);
@@ -59,7 +59,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testConfig(): void
     {
-        $response = $this->browser->submit('admin/config/0', [
+        $response = $this->browser->submit('admin/config/' . TestDatabase::BOT_PUBLIC_ID, [
             'autostart' => '1', 'guestmode' => '2', 'canstartgames' => '3', 'cmdsign' => '?', 'jointext' => 'Hallo zusammen',
         ]);
 
@@ -72,7 +72,7 @@ final class BotSettingsTest extends WebTestCase
         $this->assertSame('?', $bot['b_cmdsign']);
         $this->assertSame('Hallo zusammen', $bot['b_jointext']);
 
-        $page = $this->browser->get('admin/config/0')->body;
+        $page = $this->browser->get('admin/config/' . TestDatabase::BOT_PUBLIC_ID)->body;
         $this->assertStringContainsString('value="Hallo zusammen"', $page);
         $this->assertStringContainsString('<option value="2" selected="selected">', $page);
     }
@@ -81,7 +81,7 @@ final class BotSettingsTest extends WebTestCase
     {
         TestDatabase::run('UPDATE `bots` SET `b_autostart` = 1 WHERE `b_id` = ?', [TestDatabase::BOT_ID]);
 
-        $this->browser->submit('admin/config/0', ['guestmode' => '0', 'canstartgames' => '0', 'cmdsign' => '!', 'jointext' => '']);
+        $this->browser->submit('admin/config/' . TestDatabase::BOT_PUBLIC_ID, ['guestmode' => '0', 'canstartgames' => '0', 'cmdsign' => '!', 'jointext' => '']);
 
         $this->assertSame(0, (int) $this->bot()['b_autostart']);
     }
@@ -98,7 +98,7 @@ final class BotSettingsTest extends WebTestCase
     #[DataProvider('commandSigns')]
     public function testConfigCommandSign(string $given, string $stored): void
     {
-        $this->browser->submit('admin/config/0', ['guestmode' => '0', 'canstartgames' => '0', 'cmdsign' => $given, 'jointext' => '']);
+        $this->browser->submit('admin/config/' . TestDatabase::BOT_PUBLIC_ID, ['guestmode' => '0', 'canstartgames' => '0', 'cmdsign' => $given, 'jointext' => '']);
 
         $this->assertSame($stored, $this->bot()['b_cmdsign']);
     }
@@ -107,7 +107,7 @@ final class BotSettingsTest extends WebTestCase
     {
         $before = $this->bot();
 
-        $response = $this->browser->submit('admin/config/0', ['newpw' => 'falsch', 'guestmode' => '0', 'canstartgames' => '0', 'cmdsign' => '!', 'jointext' => 'neu']);
+        $response = $this->browser->submit('admin/config/' . TestDatabase::BOT_PUBLIC_ID, ['newpw' => 'falsch', 'guestmode' => '0', 'canstartgames' => '0', 'cmdsign' => '!', 'jointext' => 'neu']);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Das angegebene Bot-Passwort ist nicht korrekt', $response->body);
@@ -119,7 +119,7 @@ final class BotSettingsTest extends WebTestCase
     {
         $before = $this->bot();
 
-        $response = $this->browser->submit('admin/config/0', ['newpw' => FakeWebkicks::PASSWORD, 'guestmode' => '0', 'canstartgames' => '0', 'cmdsign' => '!', 'jointext' => '']);
+        $response = $this->browser->submit('admin/config/' . TestDatabase::BOT_PUBLIC_ID, ['newpw' => FakeWebkicks::PASSWORD, 'guestmode' => '0', 'canstartgames' => '0', 'cmdsign' => '!', 'jointext' => '']);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
@@ -136,7 +136,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testQuotes(): void
     {
-        $response = $this->browser->submit('admin/quotes/0', [
+        $response = $this->browser->submit('admin/quotes/' . TestDatabase::BOT_PUBLIC_ID, [
             'interval' => '0,30', 'hours' => '8-16', 'quotes' => "Eins\r\nZwei\r\nDrei", 'prefix' => '[%THIS%/%TOTAL%] ', 'suffix' => ' :)',
         ]);
 
@@ -149,14 +149,14 @@ final class BotSettingsTest extends WebTestCase
         $this->assertSame('[%THIS%/%TOTAL%] ', $bot['b_prefix']);
         $this->assertSame(' :)', $bot['b_suffix']);
 
-        $list = $this->browser->get('admin/quotelist/0');
+        $list = $this->browser->get('admin/quotelist/' . TestDatabase::BOT_PUBLIC_ID);
         $this->assertOk($list);
         $this->assertStringContainsString('<li>Zwei', $list->body);
     }
 
     public function testQuotesWithoutIntervalAreRejected(): void
     {
-        $response = $this->browser->submit('admin/quotes/0', ['interval' => '', 'hours' => '*', 'quotes' => 'neu', 'prefix' => '', 'suffix' => '']);
+        $response = $this->browser->submit('admin/quotes/' . TestDatabase::BOT_PUBLIC_ID, ['interval' => '', 'hours' => '*', 'quotes' => 'neu', 'prefix' => '', 'suffix' => '']);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Du musst ein Intervall angeben', $response->body);
@@ -165,7 +165,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testQuotelistShowsTheQuotes(): void
     {
-        $response = $this->browser->get('admin/quotelist/0');
+        $response = $this->browser->get('admin/quotelist/' . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response);
         $this->assertStringContainsString('<li>Erster Spruch</li>', $response->body);
@@ -174,7 +174,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testHangman(): void
     {
-        $response = $this->browser->submit('admin/hangman/0', [
+        $response = $this->browser->submit('admin/hangman/' . TestDatabase::BOT_PUBLIC_ID, [
             'hmshow' => '1', 'hmwords' => "Kirsche\r\nApfel\r\nBirne 2\r\nApfel\r\nGrosse Bohne\r\n", 'imgSet' => 'handgemalt', 'imgColor' => '#00FF00',
         ]);
 
@@ -191,7 +191,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testHangmanSmilies(): void
     {
-        $response = $this->browser->submit('admin/hangman/0', ['hmwords' => 'Apfel', 'imgSet' => 'smilies', 'imgColor' => '']);
+        $response = $this->browser->submit('admin/hangman/' . TestDatabase::BOT_PUBLIC_ID, ['hmwords' => 'Apfel', 'imgSet' => 'smilies', 'imgColor' => '']);
 
         $this->assertOk($response);
         $this->assertSame('smilies', $this->bot()['b_hmout']);
@@ -200,7 +200,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testWordmix(): void
     {
-        $response = $this->browser->submit('admin/wordmix/0', [
+        $response = $this->browser->submit('admin/wordmix/' . TestDatabase::BOT_PUBLIC_ID, [
             'wmshow' => '1', 'wmhint' => '1', 'wmwords' => "Spaziergang\r\nHaus\r\nKartoffel\r\nAb12cdefg\r\n",
         ]);
 
@@ -219,12 +219,12 @@ final class BotSettingsTest extends WebTestCase
     {
         TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 22), (?, 'bernd', 'Bernd', 17), (?, 'cleo', 'Cleo', 3)", [TestDatabase::BOT_ID, TestDatabase::BOT_ID, TestDatabase::BOT_ID]);
         try {
-            $page = $this->browser->get('admin/points/0');
+            $page = $this->browser->get('admin/points/' . TestDatabase::BOT_PUBLIC_ID);
             $this->assertMatchesRegularExpression('#<td>1\.</td>\s*<td>Anna<#', $page->body);
             $this->assertMatchesRegularExpression('#<td>2\.</td>\s*<td>Bernd<#', $page->body);
 
             // Anna was shown with 17, the bot has handed out 5 more since: unchanged rows are not written
-            $response = $this->browser->submit('admin/points/0', [
+            $response = $this->browser->submit('admin/points/' . TestDatabase::BOT_PUBLIC_ID, [
                 'active' => '1',
                 'name' => ['Anna', 'Bernd', 'Cleo'],
                 'before' => ['17', '17', '3'],
@@ -240,7 +240,7 @@ final class BotSettingsTest extends WebTestCase
             $this->assertSame(1, (int) $this->bot()['b_pointsactive']);
 
             // a new entry adds to existing points
-            $this->browser->submit('admin/points/0', ['active' => '1', 'newname' => 'DORA', 'newpoints' => '6']);
+            $this->browser->submit('admin/points/' . TestDatabase::BOT_PUBLIC_ID, ['active' => '1', 'newname' => 'DORA', 'newpoints' => '6']);
             $this->assertSame(['Anna' => 22, 'Bernd' => 20, 'DORA' => 10], $this->points());
         } finally {
             TestDatabase::run('DELETE FROM `points`');
@@ -252,19 +252,19 @@ final class BotSettingsTest extends WebTestCase
         TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 5)", [TestDatabase::BOT_ID]);
         try {
             foreach (['abc', '-3', '1.5', '10000000000'] as $value) {
-                $response = $this->browser->submit('admin/points/0', ['active' => '1', 'name' => ['Anna'], 'before' => ['5'], 'points' => [$value]]);
+                $response = $this->browser->submit('admin/points/' . TestDatabase::BOT_PUBLIC_ID, ['active' => '1', 'name' => ['Anna'], 'before' => ['5'], 'points' => [$value]]);
                 $this->assertStringContainsString('Die Punkte von Anna sind ungültig', $response->body, $value);
             }
             foreach (['Jürgen', 'a b', str_repeat('x', 51)] as $name) {
-                $response = $this->browser->submit('admin/points/0', ['active' => '1', 'newname' => $name, 'newpoints' => '3']);
+                $response = $this->browser->submit('admin/points/' . TestDatabase::BOT_PUBLIC_ID, ['active' => '1', 'newname' => $name, 'newpoints' => '3']);
                 $this->assertStringContainsString('Der Name ist ungültig', $response->body, $name);
             }
             foreach (['', '0', 'x'] as $value) {
-                $response = $this->browser->submit('admin/points/0', ['active' => '1', 'newname' => 'Bernd', 'newpoints' => $value]);
+                $response = $this->browser->submit('admin/points/' . TestDatabase::BOT_PUBLIC_ID, ['active' => '1', 'newname' => 'Bernd', 'newpoints' => $value]);
                 $this->assertStringContainsString('Die Punkte für Bernd sind ungültig', $response->body, $value);
             }
             // rows with a name that isn't a nick are skipped
-            $this->browser->submit('admin/points/0', ['active' => '1', 'name' => ['a b'], 'before' => ['1'], 'points' => ['2']]);
+            $this->browser->submit('admin/points/' . TestDatabase::BOT_PUBLIC_ID, ['active' => '1', 'name' => ['a b'], 'before' => ['1'], 'points' => ['2']]);
             $this->assertSame(['Anna' => 5], $this->points());
         } finally {
             TestDatabase::run('DELETE FROM `points`');
@@ -275,11 +275,11 @@ final class BotSettingsTest extends WebTestCase
     {
         TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 5), ('other00000', 'bert', 'Bert', 3)", [TestDatabase::BOT_ID]);
         try {
-            $response = $this->browser->submit('admin/points/0', []);
+            $response = $this->browser->submit('admin/points/' . TestDatabase::BOT_PUBLIC_ID, []);
             $this->assertSame(0, (int) $this->bot()['b_pointsactive']);
             $this->assertStringNotContainsString("checked='checked' name=\"active\"", $response->body);
 
-            $response = $this->browser->submit('admin/points/0', ['active' => '1', 'reset' => '1', 'newname' => 'Dora', 'newpoints' => '4']);
+            $response = $this->browser->submit('admin/points/' . TestDatabase::BOT_PUBLIC_ID, ['active' => '1', 'reset' => '1', 'newname' => 'Dora', 'newpoints' => '4']);
             $this->assertStringContainsString('Alle Punkte wurden zurückgesetzt', $response->body);
             $this->assertStringContainsString('Bisher hat noch niemand Punkte gesammelt', $response->body);
             $this->assertSame([], $this->points(), 'the reset wins over other changes');
@@ -304,7 +304,7 @@ final class BotSettingsTest extends WebTestCase
     {
         TestDatabase::run('UPDATE `bots` SET `b_wmshow` = 1, `b_wmhint` = 1 WHERE `b_id` = ?', [TestDatabase::BOT_ID]);
 
-        $this->browser->submit('admin/wordmix/0', ['wmwords' => 'Kartoffel']);
+        $this->browser->submit('admin/wordmix/' . TestDatabase::BOT_PUBLIC_ID, ['wmwords' => 'Kartoffel']);
 
         $this->assertSame(0, (int) $this->bot()['b_wmshow']);
         $this->assertSame(0, (int) $this->bot()['b_wmhint']);
@@ -312,7 +312,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testQuiz(): void
     {
-        $response = $this->browser->submit('admin/quiz/0', [
+        $response = $this->browser->submit('admin/quiz/' . TestDatabase::BOT_PUBLIC_ID, [
             'quiztitles' => ['', 'Hauptstädte', 'Tiere', 'Kaputt'],
             'quizquestions' => ['', "Deutschland?%SEP%Frankreich?", "Hund?\r\nKatze?", "Eins?\r\nZwei?"],
             'quizanswers' => ['', 'Berlin%SEP%Paris', "Wuff\r\nMiau", 'Nur eine'],
@@ -333,7 +333,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testGreetings(): void
     {
-        $response = $this->browser->submit('admin/greetings/0', [
+        $response = $this->browser->submit('admin/greetings/' . TestDatabase::BOT_PUBLIC_ID, [
             'hitext' => 'Willkommen!', 'wbtext' => 'Schön, dass du wieder da bist',
             'greetname' => ['', 'Frank', 'Anna'],
             'greethello' => ['', 'Hallo Frank!', ''],
@@ -354,7 +354,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testCmds(): void
     {
-        $response = $this->browser->submit('admin/cmds/0', [
+        $response = $this->browser->submit('admin/cmds/' . TestDatabase::BOT_PUBLIC_ID, [
             'cmdname' => ['', '!Greet', 'ohneausgabe'],
             'cmdout' => ['', 'Hallo %1!', ''],
             'cmdfluest' => ['0', '1', '0'],
@@ -374,7 +374,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testKi(): void
     {
-        $response = $this->browser->submit('admin/ki/0', [
+        $response = $this->browser->submit('admin/ki/' . TestDatabase::BOT_PUBLIC_ID, [
             'kifluest' => '1',
             'kireg' => ['', 'hallo bot', '^wie geht.s'],
             'kiout' => ['', 'Hi!', 'Gut, danke'],
@@ -398,7 +398,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testCalendar(): void
     {
-        $response = $this->browser->submit('admin/calendar/0', [
+        $response = $this->browser->submit('admin/calendar/' . TestDatabase::BOT_PUBLIC_ID, [
             'tactiontext' => ['', 'Frohe Weihnachten'],
             'tactionminute' => ['', '0'],
             'tactionhour' => ['', '12'],
@@ -418,7 +418,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testCalendarRejectsGarbageInTimeFields(): void
     {
-        $response = $this->browser->submit('admin/calendar/0', [
+        $response = $this->browser->submit('admin/calendar/' . TestDatabase::BOT_PUBLIC_ID, [
             'tactiontext' => ['x'], 'tactionminute' => ['0;DROP'], 'tactionhour' => ['1-5'], 'tactionday' => ['*'],
             'tactionmonth' => ['1,2'], 'tactionwday' => ['a'], 'tactionyear' => ['20x26'],
         ]);
@@ -434,7 +434,7 @@ final class BotSettingsTest extends WebTestCase
         TestDatabase::run("INSERT INTO `system_logs` (`timestamp`, `bot`, `level`, `logger`, `message`) VALUES ('2026-01-02 10:00:00', ?, 'ERROR', 'Admin-Panel', 'Neueste Meldung')", [TestDatabase::BOT_ID]);
         TestDatabase::run("INSERT INTO `system_logs` (`timestamp`, `bot`, `level`, `logger`, `message`) VALUES ('2026-01-03 10:00:00', 'fremder123', 'INFO', 'Bot', 'Fremde Meldung')");
 
-        $response = $this->browser->get('admin/log/0');
+        $response = $this->browser->get('admin/log/' . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Neueste Meldung', $response->body);
@@ -447,7 +447,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testQuizPageShowsExistingQuiz(): void
     {
-        $response = $this->browser->get('admin/quiz/0');
+        $response = $this->browser->get('admin/quiz/' . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response);
         $this->assertStringContainsString('value="Hauptstädte"', $response->body);
@@ -456,7 +456,7 @@ final class BotSettingsTest extends WebTestCase
 
     public function testMasterPageShowsBotIdAndManagers(): void
     {
-        $response = $this->browser->get('admin/master/0');
+        $response = $this->browser->get('admin/master/' . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Die Bot-ID ist ' . TestDatabase::BOT_ID, $response->body);

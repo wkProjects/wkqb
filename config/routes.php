@@ -82,7 +82,7 @@ return static function (RoutingConfigurator $routes): void {
     $member->add('admin_start', '/admin/start')->methods(['GET'])->controller([AdminStartController::class, 'show']);
     $member->add('addbot', '/admin/addbot')->methods(['GET'])->controller([AddBotController::class, 'show']);
     $member->add('addbot_save', '/admin/addbot')->methods(['POST'])->controller([AddBotController::class, 'save']);
-    // {id} is the position of the bot in the user's bot list (Controller::ownBot()); every page shows and saves a form
+    // {id} is the public id of the bot (Controller::ownBot()); every page shows and saves a form
     $botPages = [
         'config' => ConfigController::class,
         'quotes' => QuotesController::class,
@@ -112,7 +112,7 @@ return static function (RoutingConfigurator $routes): void {
         ->controller($redirect('/admin/start', 302))
         ->requirements(['page' => implode('|', array_keys($botPages))]);
 
-    // AJAX endpoints of the bot buttons (?id={n}); POST only, as they change state
+    // AJAX endpoints of the bot buttons (?id={id}, as in the bot pages); POST only, as they change state
     $member->add('bot_start', '/js/botlogin.php')->methods(['POST'])->controller([BotActionController::class, 'start']);
     $member->add('bot_stop', '/js/botlogout.php')->methods(['POST'])->controller([BotActionController::class, 'stop']);
 

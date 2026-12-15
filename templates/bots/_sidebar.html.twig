@@ -9,8 +9,8 @@
 			</ul>
 			<div class="centertext">Chat: {{ bot.cid }} auf server{{ bot.server }}</div>
 			<div class="centertext">
-				<button type="button" id="loginbutton" data-bot-action="login" data-bot="{{ bot.index }}">Login</button>
-				<button type="button" id="logoutbutton" data-bot-action="logout" data-bot="{{ bot.index }}">Logout</button>
+				<button type="button" id="loginbutton" data-bot-action="login" data-bot="{{ bot.publicId }}">Login</button>
+				<button type="button" id="logoutbutton" data-bot-action="logout" data-bot="{{ bot.publicId }}">Logout</button>
 			</div>
 			<div id="actionstatus" hidden></div>
 		</div>

@@ -45,7 +45,7 @@ final class AddBotTest extends WebTestCase
         $this->assertSame(TestDatabase::BOT_NAME, $row['b_name']);
         $this->assertSame(TestDatabase::MASTER_ID, (int) (TestDatabase::row('SELECT `b_master` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID])['b_master'] ?? 0));
         // the bot is in the list of the user now
-        $this->assertOk($this->browser->get('admin/config/0'));
+        $this->assertOk($this->browser->get('admin/config/' . TestDatabase::BOT_PUBLIC_ID));
         $this->assertStringContainsString(TestDatabase::BOT_NAME, $this->browser->get('admin/start')->body);
     }
 

@@ -25,7 +25,7 @@ final class BotLifecycleTest extends WebTestCase
 
     public function testStartCreatesSecretAndPod(): void
     {
-        $response = $this->browser->submit('js/botlogin.php?id=0', []);
+        $response = $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, []);
 
         $this->assertOk($response);
         $this->assertSame('true', $response->body);
@@ -50,14 +50,14 @@ final class BotLifecycleTest extends WebTestCase
 
         $this->assertSame('Bot gestartet.', $this->lastLogMessage());
         // the header shows the bot as running (green), its chat as tooltip
-        $this->assertStringContainsString('id="bot0" class="bot-running" href="/admin/config/0" title="server1 / testchat" data-chat="server1 / testchat"', $this->browser->get('admin/config/0')->body);
+        $this->assertStringContainsString('id="bot' . TestDatabase::BOT_PUBLIC_ID . '" class="bot-running" href="/admin/config/' . TestDatabase::BOT_PUBLIC_ID . '" title="server1 / testchat" data-chat="server1 / testchat"', $this->browser->get('admin/config/' . TestDatabase::BOT_PUBLIC_ID)->body);
     }
 
     public function testStartWhenAlreadyRunning(): void
     {
         FakeKubernetes::putBotPod(TestDatabase::BOT_ID);
 
-        $response = $this->browser->submit('js/botlogin.php?id=0', []);
+        $response = $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, []);
 
         $this->assertOk($response);
         $this->assertSame('isloggedin', $response->body);
@@ -68,14 +68,14 @@ final class BotLifecycleTest extends WebTestCase
     {
         FakeKubernetes::putBotPod(TestDatabase::BOT_ID, [], ['deletionTimestamp' => gmdate('Y-m-d\TH:i:s\Z')]);
 
-        $this->assertSame('isloggedin', $this->browser->submit('js/botlogin.php?id=0', [])->body);
+        $this->assertSame('isloggedin', $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, [])->body);
     }
 
     public function testStartReplacesACrashedPod(): void
     {
         FakeKubernetes::putBotPod(TestDatabase::BOT_ID, ['phase' => 'Failed']);
 
-        $this->assertSame('true', $this->browser->submit('js/botlogin.php?id=0', [])->body);
+        $this->assertSame('true', $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, [])->body);
 
         $this->assertSame('Running', FakeKubernetes::object('Pod', self::NAME)['status']['phase'] ?? null);
     }
@@ -84,7 +84,7 @@ final class BotLifecycleTest extends WebTestCase
     {
         $this->setBotPassword('falsch');
         try {
-            $response = $this->browser->submit('js/botlogin.php?id=0', []);
+            $response = $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, []);
 
             $this->assertOk($response);
             $this->assertSame('wrongdata', $response->body);
@@ -99,7 +99,7 @@ final class BotLifecycleTest extends WebTestCase
     {
         TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', ['eingeloggtchat', TestDatabase::BOT_ID]);
         try {
-            $response = $this->browser->submit('js/botlogin.php?id=0', []);
+            $response = $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, []);
 
             $this->assertOk($response);
             $this->assertSame('true', $response->body);
@@ -113,7 +113,7 @@ final class BotLifecycleTest extends WebTestCase
     {
         TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', ['wartungchat', TestDatabase::BOT_ID]);
         try {
-            $response = $this->browser->submit('js/botlogin.php?id=0', []);
+            $response = $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, []);
 
             $this->assertOk($response);
             $this->assertSame('false', $response->body);
@@ -128,7 +128,7 @@ final class BotLifecycleTest extends WebTestCase
     {
         TestDatabase::run('UPDATE `bots` SET `b_cid` = ? WHERE `b_id` = ?', ['kaputtchat', TestDatabase::BOT_ID]);
         try {
-            $response = $this->browser->submit('js/botlogin.php?id=0', []);
+            $response = $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, []);
 
             $this->assertOk($response);
             $this->assertSame('false', $response->body);
@@ -141,9 +141,9 @@ final class BotLifecycleTest extends WebTestCase
 
     public function testStopDeletesSecretAndPod(): void
     {
-        $this->assertSame('true', $this->browser->submit('js/botlogin.php?id=0', [])->body);
+        $this->assertSame('true', $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, [])->body);
 
-        $response = $this->browser->submit('js/botlogout.php?id=0', []);
+        $response = $this->browser->submit('js/botlogout.php?id=' . TestDatabase::BOT_PUBLIC_ID, []);
 
         $this->assertOk($response);
         $this->assertSame('true', $response->body);
@@ -154,7 +154,7 @@ final class BotLifecycleTest extends WebTestCase
 
     public function testStopWhenNotRunning(): void
     {
-        $response = $this->browser->submit('js/botlogout.php?id=0', []);
+        $response = $this->browser->submit('js/botlogout.php?id=' . TestDatabase::BOT_PUBLIC_ID, []);
 
         $this->assertOk($response);
         $this->assertSame('notloggedin', $response->body);
@@ -165,7 +165,7 @@ final class BotLifecycleTest extends WebTestCase
         $this->browser = new \Wkqb\Tests\Support\Browser($this->server);
         $this->loginAs(TestDatabase::OUTSIDER);
 
-        $response = $this->browser->submit('js/botlogin.php?id=0', []);
+        $response = $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, []);
 
         $this->assertOk($response);
         $this->assertSame('false', $response->body);

@@ -44,7 +44,7 @@ final class BotOwnershipRaceTest extends WebTestCase
         [$transfer, $removal] = $this->race(
             self::PAUSE_TRANSFER,
             fn (): Closure => $this->transfer(),
-            fn (): Closure => $this->comanager->submitInBackground('admin/removebot/0', []),
+            fn (): Closure => $this->comanager->submitInBackground('admin/removebot/' . TestDatabase::BOT_PUBLIC_ID, []),
         );
 
         $this->assertOk($transfer);
@@ -60,7 +60,7 @@ final class BotOwnershipRaceTest extends WebTestCase
         [$transfer, $removal] = $this->race(
             self::PAUSE_TRANSFER,
             fn (): Closure => $this->transfer(),
-            fn (): Closure => $otherTab->submitInBackground('admin/master/0', $this->form(['managers' => [(string) TestDatabase::COMANAGER_ID]])),
+            fn (): Closure => $otherTab->submitInBackground('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['managers' => [(string) TestDatabase::COMANAGER_ID]])),
         );
 
         $this->assertOk($transfer);
@@ -122,7 +122,7 @@ final class BotOwnershipRaceTest extends WebTestCase
     /** @return Closure(): Response */
     private function transfer(): Closure
     {
-        return $this->browser->submitInBackground('admin/master/0', $this->form(['newmaster' => TestDatabase::COMANAGER]));
+        return $this->browser->submitInBackground('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newmaster' => TestDatabase::COMANAGER]));
     }
 
     /**
@@ -138,7 +138,7 @@ final class BotOwnershipRaceTest extends WebTestCase
     {
         $this->assertSame(TestDatabase::COMANAGER_ID, $this->master());
         $this->assertTrue($this->comanagerManagesTheBot(), 'the master still manages the bot');
-        $this->assertOk($this->comanager->get('admin/master/0'));
+        $this->assertOk($this->comanager->get('admin/master/' . TestDatabase::BOT_PUBLIC_ID));
     }
 
     private function master(): mixed

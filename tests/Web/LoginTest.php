@@ -185,7 +185,7 @@ final class LoginTest extends WebTestCase
     {
         $this->loginAs();
 
-        $response = $this->browser->post('admin/quotes/0', ['interval' => '0', 'hours' => '*', 'quotes' => 'gehackt']);
+        $response = $this->browser->post('admin/quotes/' . TestDatabase::BOT_PUBLIC_ID, ['interval' => '0', 'hours' => '*', 'quotes' => 'gehackt']);
 
         $this->assertSame(403, $response->status);
         $this->assertSame("Erster Spruch\nZweiter Spruch", TestDatabase::row('SELECT `b_quotes` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID])['b_quotes'] ?? null);

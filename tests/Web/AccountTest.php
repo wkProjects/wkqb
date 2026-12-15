@@ -418,7 +418,7 @@ final class AccountTest extends WebTestCase
         $this->assertOk($response);
         $this->assertStringContainsString('Du bist noch Master von mind. einem Bot', $response->body);
         $this->assertNotNull($this->user());
-        $this->assertOk($this->browser->get('admin/master/0'), 'master stays logged in and keeps the bot');
+        $this->assertOk($this->browser->get('admin/master/' . TestDatabase::BOT_PUBLIC_ID), 'master stays logged in and keeps the bot');
     }
 
     public function testDeleteAccount(): void

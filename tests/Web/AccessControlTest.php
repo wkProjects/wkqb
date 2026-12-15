@@ -39,7 +39,7 @@ final class AccessControlTest extends WebTestCase
     #[DataProvider('botPages')]
     public function testLoggedOutIsRedirectedToStart(string $page): void
     {
-        $this->assertRedirect($this->browser->get("admin/{$page}/0"), '/start', $page);
+        $this->assertRedirect($this->browser->get("admin/{$page}/" . TestDatabase::BOT_PUBLIC_ID), '/start', $page);
     }
 
     #[DataProvider('accountPages')]
@@ -53,7 +53,7 @@ final class AccessControlTest extends WebTestCase
     {
         $this->loginAs(TestDatabase::OUTSIDER);
 
-        $response = $this->browser->get("admin/{$page}/0");
+        $response = $this->browser->get("admin/{$page}/" . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertRedirect($response, '/admin/start', $page);
     }
@@ -71,7 +71,7 @@ final class AccessControlTest extends WebTestCase
     {
         $this->loginAs(TestDatabase::COMANAGER);
 
-        $response = $this->browser->get("admin/{$page}/0");
+        $response = $this->browser->get("admin/{$page}/" . TestDatabase::BOT_PUBLIC_ID);
 
         if ($page === 'master') {
             $this->assertRedirect($response, '/admin/start', 'only the master gets the master page');
@@ -85,34 +85,34 @@ final class AccessControlTest extends WebTestCase
     {
         $this->loginAs(TestDatabase::COMANAGER);
 
-        $body = $this->browser->get('admin/config/0')->body;
+        $body = $this->browser->get('admin/config/' . TestDatabase::BOT_PUBLIC_ID)->body;
 
-        $this->assertStringContainsString('href="/admin/removebot/0"', $body);
+        $this->assertStringContainsString('href="/admin/removebot/' . TestDatabase::BOT_PUBLIC_ID . '"', $body);
         $this->assertStringContainsString('Bot abgeben', $body);
-        $this->assertStringNotContainsString('href="/admin/master/0"', $body);
+        $this->assertStringNotContainsString('href="/admin/master/', $body);
     }
 
     public function testMasterSeesMasterInsteadOfRemovebot(): void
     {
         $this->loginAs();
 
-        $body = $this->browser->get('admin/config/0')->body;
+        $body = $this->browser->get('admin/config/' . TestDatabase::BOT_PUBLIC_ID)->body;
 
-        $this->assertStringContainsString('href="/admin/master/0"', $body);
-        $this->assertStringNotContainsString('href="/admin/removebot/0"', $body);
+        $this->assertStringContainsString('href="/admin/master/' . TestDatabase::BOT_PUBLIC_ID . '"', $body);
+        $this->assertStringNotContainsString('href="/admin/removebot/', $body);
     }
 
     public function testMasterCannotOpenRemovebot(): void
     {
         $this->loginAs();
 
-        $this->assertRedirect($this->browser->get('admin/removebot/0'), '/admin/start');
+        $this->assertRedirect($this->browser->get('admin/removebot/' . TestDatabase::BOT_PUBLIC_ID), '/admin/start');
     }
 
     /** @return iterable<string, array{string}> */
     public static function postPages(): iterable
     {
-        foreach (['admin/quotes/0', 'admin/config/0', 'admin/addbot', 'changedata', 'delete', 'admin/removebot/0', 'js/botlogin.php?id=0'] as $page) {
+        foreach (['admin/quotes/' . TestDatabase::BOT_PUBLIC_ID, 'admin/config/' . TestDatabase::BOT_PUBLIC_ID, 'admin/addbot', 'changedata', 'delete', 'admin/removebot/' . TestDatabase::BOT_PUBLIC_ID, 'js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID] as $page) {
             yield $page => [$page];
         }
     }
@@ -140,7 +140,7 @@ final class AccessControlTest extends WebTestCase
 
     public function testPostWithoutSessionIsForbidden(): void
     {
-        $response = $this->browser->post('admin/quotes/0', ['quotes' => 'x', 'token' => 'abc']);
+        $response = $this->browser->post('admin/quotes/' . TestDatabase::BOT_PUBLIC_ID, ['quotes' => 'x', 'token' => 'abc']);
 
         $this->assertSame(403, $response->status);
         $this->assertSame("Erster Spruch\nZweiter Spruch", TestDatabase::row('SELECT `b_quotes` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID])['b_quotes'] ?? null);
@@ -150,7 +150,7 @@ final class AccessControlTest extends WebTestCase
     {
         $this->loginAs();
 
-        $response = $this->browser->post('admin/quotes/0', ['token[]' => 'x']);
+        $response = $this->browser->post('admin/quotes/' . TestDatabase::BOT_PUBLIC_ID, ['token[]' => 'x']);
 
         $this->assertSame(403, $response->status);
     }
@@ -159,7 +159,7 @@ final class AccessControlTest extends WebTestCase
     public static function ajaxEndpoints(): iterable
     {
         foreach (['botlogin', 'botlogout'] as $name) {
-            yield $name => ["js/{$name}.php?id=0"];
+            yield $name => ["js/{$name}.php?id=" . TestDatabase::BOT_PUBLIC_ID];
         }
     }
 
@@ -168,7 +168,7 @@ final class AccessControlTest extends WebTestCase
         // the reload button never worked (the bot can't be told to reload from here) and was removed
         $this->loginAs();
 
-        $this->assertSame(404, $this->browser->submit('js/botreload.php?id=0', [])->status);
+        $this->assertSame(404, $this->browser->submit('js/botreload.php?id=' . TestDatabase::BOT_PUBLIC_ID, [])->status);
     }
 
     #[DataProvider('ajaxEndpoints')]

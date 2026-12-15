@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS `bots`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `bots` (
   `b_id` varchar(10) NOT NULL,
+  `b_public_id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'in the URLs of the bot pages, as b_id is secret',
   `b_server` enum('1','2','3','4') NOT NULL,
   `b_cid` varchar(20) DEFAULT NULL,
   `b_name` varchar(20) NOT NULL,
@@ -67,6 +68,7 @@ CREATE TABLE `bots` (
   `b_debug` tinyint(1) NOT NULL DEFAULT 0,
   `b_branch` varchar(32) DEFAULT '',
   PRIMARY KEY (`b_id`),
+  UNIQUE KEY `b_public_id` (`b_public_id`),
   KEY `b_autostart` (`b_autostart`),
   KEY `b_cid` (`b_cid`),
   KEY `b_server` (`b_server`),
@@ -193,7 +195,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0003-password-version.sql'),
 ('0004-rename-user-columns.sql'),
 ('0005-rename-reset-request-columns.sql'),
-('0006-add-user-banned-and-mail-key.sql');
+('0006-add-user-banned-and-mail-key.sql'),
+('0007-add-bot-public-id.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

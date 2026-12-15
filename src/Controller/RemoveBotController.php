@@ -28,7 +28,7 @@ final class RemoveBotController extends Controller
     }
 
     /**
-     * @return array{index: int, server: string, cid: string, name: string, id: string, master: int}|null the bot, unless it isn't the user's or they are its master
+     * @return array{publicId: int, server: string, cid: string, name: string, id: string, master: int}|null the bot, unless it isn't the user's or they are its master
      */
     private function managedBot(string $id): ?array
     {

@@ -24,18 +24,18 @@ final class BotOwnershipTest extends WebTestCase
 
     public function testMakeComanagerTheMaster(): void
     {
-        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => '  comanager ']));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newmaster' => '  comanager ']));
 
         $this->assertOk($response);
         $this->assertSame(TestDatabase::COMANAGER_ID, (int) $this->botValue('b_master'));
         // the former master is a plain manager now: no master page, but the option to hand the bot back
-        $this->assertRedirect($this->browser->get('admin/master/0'), '/admin/start');
-        $this->assertOk($this->browser->get('admin/removebot/0'));
+        $this->assertRedirect($this->browser->get('admin/master/' . TestDatabase::BOT_PUBLIC_ID), '/admin/start');
+        $this->assertOk($this->browser->get('admin/removebot/' . TestDatabase::BOT_PUBLIC_ID));
     }
 
     public function testNewMasterMustExist(): void
     {
-        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => 'gibtsnicht']));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newmaster' => 'gibtsnicht']));
 
         $this->assertOk($response);
         $this->assertStringContainsString('Der Nick des neuen Masters ist ungültig', $response->body);
@@ -45,18 +45,18 @@ final class BotOwnershipTest extends WebTestCase
     public function testMissingAccountUsesTheStoredManagerNameButCannotBecomeMaster(): void
     {
         TestDatabase::run('DELETE FROM `users` WHERE `id` = ?', [TestDatabase::COMANAGER_ID]);
-        $this->assertStringContainsString(TestDatabase::COMANAGER, $this->browser->get('admin/master/0')->body);
-        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => TestDatabase::COMANAGER]));
+        $this->assertStringContainsString(TestDatabase::COMANAGER, $this->browser->get('admin/master/' . TestDatabase::BOT_PUBLIC_ID)->body);
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newmaster' => TestDatabase::COMANAGER]));
         $this->assertStringContainsString('Der Nick des neuen Masters ist ungültig', $response->body);
         $this->assertSame(TestDatabase::MASTER_ID, $this->botValue('b_master'));
 
-        $response = $this->browser->submit('admin/master/0', ['managers' => [(string) TestDatabase::COMANAGER_ID]] + $this->form());
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, ['managers' => [(string) TestDatabase::COMANAGER_ID]] + $this->form());
         $this->assertStringContainsString('comanager ist kein Verwalter mehr', $response->body);
     }
 
     public function testNewMasterMustBeAManager(): void
     {
-        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => 'outsider']));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newmaster' => 'outsider']));
 
         $this->assertOk($response);
         $this->assertStringContainsString('Der neue Master ist kein Verwalter des Bots', $response->body);
@@ -67,7 +67,7 @@ final class BotOwnershipTest extends WebTestCase
     {
         TestDatabase::run('UPDATE `users` SET `banned` = 2 WHERE `id` = ?', [TestDatabase::COMANAGER_ID]);
 
-        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => TestDatabase::COMANAGER]));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newmaster' => TestDatabase::COMANAGER]));
 
         $this->assertOk($response);
         $this->assertStringContainsString('Der Nick des neuen Masters ist ungültig', $response->body, 'the ban is not revealed');
@@ -78,7 +78,7 @@ final class BotOwnershipTest extends WebTestCase
     {
         TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 7)", [TestDatabase::BOT_ID]);
 
-        $response = $this->browser->submit('admin/master/0', $this->form(['newid' => '1']));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newid' => '1']));
 
         $this->assertOk($response);
         $this->assertSame(1, (int) (TestDatabase::row('SELECT COUNT(*) AS n FROM `bots`')['n'] ?? 0));
@@ -96,7 +96,7 @@ final class BotOwnershipTest extends WebTestCase
     {
         TestDatabase::run("INSERT INTO `system_logs` (`bot`, `level`, `logger`, `message`) VALUES (?, 'INFO', 'Bot', 'Eintrag')", [TestDatabase::BOT_ID]);
 
-        $this->browser->submit('admin/master/0', $this->form(['newid' => '1']));
+        $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newid' => '1']));
 
         $newId = (string) (TestDatabase::row('SELECT `b_id` FROM `bots`')['b_id'] ?? '');
         $this->assertSame('Eintrag', TestDatabase::row('SELECT `message` FROM `system_logs` WHERE `bot` = ?', [$newId])['message'] ?? null);
@@ -106,7 +106,7 @@ final class BotOwnershipTest extends WebTestCase
     {
         FakeKubernetes::putBotPod(TestDatabase::BOT_ID);
 
-        $response = $this->browser->submit('admin/master/0', $this->form(['newid' => '1']));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newid' => '1']));
 
         $this->assertOk($response);
         $this->assertStringContainsString('keine neue ID bekommen, solange er eingeloggt ist', $response->body);
@@ -116,7 +116,7 @@ final class BotOwnershipTest extends WebTestCase
     public function testDeleteBot(): void
     {
         TestDatabase::run("INSERT INTO `points` (`b_id`, `p_key`, `p_name`, `p_points`) VALUES (?, 'anna', 'Anna', 7), ('other00000', 'bert', 'Bert', 3)", [TestDatabase::BOT_ID]);
-        $response = $this->browser->submit('admin/master/0', $this->form(['delbot' => '1']));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['delbot' => '1']));
 
         $this->assertRedirect($response, '/admin/start');
         $this->assertNull($this->bot());
@@ -129,7 +129,7 @@ final class BotOwnershipTest extends WebTestCase
     {
         FakeKubernetes::putBotPod(TestDatabase::BOT_ID);
 
-        $response = $this->browser->submit('admin/master/0', $this->form(['delbot' => '1']));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['delbot' => '1']));
 
         $this->assertOk($response);
         $this->assertStringContainsString('nicht gelöscht werden, solange er eingeloggt ist', $response->body);
@@ -138,7 +138,7 @@ final class BotOwnershipTest extends WebTestCase
 
     public function testMainAdminIsSaved(): void
     {
-        $response = $this->browser->submit('admin/master/0', $this->form(['botha' => 'Frank']));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['botha' => 'Frank']));
 
         $this->assertOk($response);
         $this->assertSame('Frank', $this->botValue('b_chatmaster'));
@@ -149,21 +149,21 @@ final class BotOwnershipTest extends WebTestCase
         $this->browser = new \Wkqb\Tests\Support\Browser($this->server);
         $this->loginAs(TestDatabase::COMANAGER);
 
-        $page = $this->browser->get('admin/removebot/0');
+        $page = $this->browser->get('admin/removebot/' . TestDatabase::BOT_PUBLIC_ID);
         $this->assertOk($page);
         $this->assertStringContainsString('TestBot abgeben', $page->body);
-        $response = $this->browser->submit('admin/removebot/0', []);
+        $response = $this->browser->submit('admin/removebot/' . TestDatabase::BOT_PUBLIC_ID, []);
 
         $this->assertRedirect($response, '/admin/start');
         $this->assertNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ? AND `b_id` = ?', [TestDatabase::COMANAGER_ID, TestDatabase::BOT_ID]));
         $this->assertNotNull($this->bot(), 'the bot stays');
         $this->assertNotNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::MASTER_ID]));
-        $this->assertRedirect($this->browser->get('admin/config/0'), '/admin/start');
+        $this->assertRedirect($this->browser->get('admin/config/' . TestDatabase::BOT_PUBLIC_ID), '/admin/start');
     }
 
     public function testMasterCannotHandBackTheBot(): void
     {
-        $response = $this->browser->submit('admin/removebot/0', []);
+        $response = $this->browser->submit('admin/removebot/' . TestDatabase::BOT_PUBLIC_ID, []);
 
         $this->assertRedirect($response, '/admin/start');
         $this->assertNotNull(TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::MASTER_ID]));
@@ -174,7 +174,7 @@ final class BotOwnershipTest extends WebTestCase
         $this->browser = new \Wkqb\Tests\Support\Browser($this->server);
         $this->loginAs(TestDatabase::COMANAGER);
 
-        $response = $this->browser->submit('admin/master/0', $this->form(['newmaster' => 'comanager', 'delbot' => '1']));
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newmaster' => 'comanager', 'delbot' => '1']));
 
         $this->assertRedirect($response, '/admin/start');
         $this->assertSame(TestDatabase::MASTER_ID, (int) $this->botValue('b_master'));

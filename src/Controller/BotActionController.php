@@ -8,9 +8,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Kubernetes\KubernetesException;
 
 /**
- * The Login/Logout buttons of the bot pages (web/js/functions.js): POST /js/botlogin.php?id={n} and
- * /js/botlogout.php?id={n}. The answer is plain text, which the script shows as a message:
- * "true", "false", "wrongdata", "isloggedin" or "notloggedin".
+ * The Login/Logout buttons of the bot pages (web/js/functions.js): POST /js/botlogin.php?id={id} and
+ * /js/botlogout.php?id={id}, with the {id} of the bot's pages (/admin/<page>/{id}). The answer is plain text, which the
+ * script shows as a message: "true", "false", "wrongdata", "isloggedin" or "notloggedin".
  */
 final class BotActionController extends Controller
 {

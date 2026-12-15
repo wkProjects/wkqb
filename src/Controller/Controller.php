@@ -17,7 +17,7 @@ use Wkqb\App;
  * Login, CSRF and cron access are checked by the front controller (web/index.php) from the route options.
  * Form fields and the query string come from the Request (Symfony HttpFoundation), never from $_POST or $_GET.
  *
- * @phpstan-type Bot array{index: int, server: string, cid: string, name: string, id: string, master: int}
+ * @phpstan-type Bot array{publicId: int, server: string, cid: string, name: string, id: string, master: int}
  */
 abstract class Controller extends BaseController
 {
@@ -79,23 +79,22 @@ abstract class Controller extends BaseController
     }
 
     /**
-     * A bot of the logged-in user by its position in the navigation ({id} in /admin/<page>/{id}).
+     * A bot of the logged-in user by its public id ({id} in /admin/<page>/{id}, see App::ownBots()).
      *
-     * @return array{index: int, server: string, cid: string, name: string, id: string, master: int}|null
+     * @return array{publicId: int, server: string, cid: string, name: string, id: string, master: int}|null
      */
-    protected function ownBot(mixed $index): ?array
+    protected function ownBot(mixed $publicId): ?array
     {
-        if (!is_string($index) || preg_match('/^\d+$/', $index) !== 1) {
+        if (!is_string($publicId) || preg_match('/^\d+$/', $publicId) !== 1) {
             return null;
         }
-        $bot = $this->app->ownBots($this->userId())[(int) $index] ?? null;
-        return $bot === null ? null : ['index' => (int) $index] + $bot;
+        return array_find($this->app->ownBots($this->userId()), static fn (array $bot): bool => $bot['publicId'] === (int) $publicId);
     }
 
     /**
      * A page of the bot settings, with the sidebar (settings navigation, chat, login/logout buttons).
      *
-     * @param array{index: int, server: string, cid: string, name: string, id: string, master: int} $bot
+     * @param array{publicId: int, server: string, cid: string, name: string, id: string, master: int} $bot
      * @param array<string, mixed> $vars
      */
     protected function botPage(string $template, array $bot, array $vars = []): Response
@@ -104,27 +103,27 @@ abstract class Controller extends BaseController
     }
 
     /**
-     * @param array{index: int, master: int} $bot
+     * @param array{publicId: int, master: int} $bot
      * @return array<string, string> link text => URL
      */
     private function botNav(array $bot): array
     {
-        $i = $bot['index'];
+        $id = $bot['publicId'];
         $isMaster = $bot['master'] === $this->userId();
         return [
-            'Allgemein' => "/admin/config/{$i}",
-            'Sprüche' => "/admin/quotes/{$i}",
-            'Spruchliste' => "/admin/quotelist/{$i}",
-            'Hangman' => "/admin/hangman/{$i}",
-            'Quiz' => "/admin/quiz/{$i}",
-            'Wordmix' => "/admin/wordmix/{$i}",
-            'Punkte' => "/admin/points/{$i}",
-            'Begrüßungen' => "/admin/greetings/{$i}",
-            'Eigene Befehle' => "/admin/cmds/{$i}",
-            'KI' => "/admin/ki/{$i}",
-            'Kalender' => "/admin/calendar/{$i}",
-            'Log' => "/admin/log/{$i}",
-            ($isMaster ? 'Master' : 'Bot abgeben') => $isMaster ? "/admin/master/{$i}" : "/admin/removebot/{$i}",
+            'Allgemein' => "/admin/config/{$id}",
+            'Sprüche' => "/admin/quotes/{$id}",
+            'Spruchliste' => "/admin/quotelist/{$id}",
+            'Hangman' => "/admin/hangman/{$id}",
+            'Quiz' => "/admin/quiz/{$id}",
+            'Wordmix' => "/admin/wordmix/{$id}",
+            'Punkte' => "/admin/points/{$id}",
+            'Begrüßungen' => "/admin/greetings/{$id}",
+            'Eigene Befehle' => "/admin/cmds/{$id}",
+            'KI' => "/admin/ki/{$id}",
+            'Kalender' => "/admin/calendar/{$id}",
+            'Log' => "/admin/log/{$id}",
+            ($isMaster ? 'Master' : 'Bot abgeben') => $isMaster ? "/admin/master/{$id}" : "/admin/removebot/{$id}",
         ];
     }
 }

@@ -40,17 +40,17 @@ final class KubernetesDownTest extends WebTestCase
     {
         $this->loginAs();
 
-        $response = $this->browser->get('admin/config/0');
+        $response = $this->browser->get('admin/config/' . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response);
-        $this->assertStringContainsString('class="bot-unknown" href="/admin/config/0" title="server1 / testchat – Status gerade unbekannt"', $response->body);
+        $this->assertStringContainsString('class="bot-unknown" href="/admin/config/' . TestDatabase::BOT_PUBLIC_ID . '" title="server1 / testchat – Status gerade unbekannt"', $response->body);
     }
 
     public function testSavingSettingsWorks(): void
     {
         $this->loginAs();
 
-        $response = $this->browser->submit('admin/quotes/0', ['interval' => '0,30', 'hours' => '*', 'prefix' => '', 'suffix' => '', 'quotes' => "Erster Spruch\nZweiter Spruch"]);
+        $response = $this->browser->submit('admin/quotes/' . TestDatabase::BOT_PUBLIC_ID, ['interval' => '0,30', 'hours' => '*', 'prefix' => '', 'suffix' => '', 'quotes' => "Erster Spruch\nZweiter Spruch"]);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Die Einstellungen wurden gespeichert', $response->body);
@@ -60,15 +60,15 @@ final class KubernetesDownTest extends WebTestCase
     {
         $this->loginAs();
 
-        $this->assertSame('false', $this->browser->submit('js/botlogin.php?id=0', [])->body);
-        $this->assertSame('false', $this->browser->submit('js/botlogout.php?id=0', [])->body);
+        $this->assertSame('false', $this->browser->submit('js/botlogin.php?id=' . TestDatabase::BOT_PUBLIC_ID, [])->body);
+        $this->assertSame('false', $this->browser->submit('js/botlogout.php?id=' . TestDatabase::BOT_PUBLIC_ID, [])->body);
     }
 
     public function testMasterPageRefusesDeletionWithoutStatus(): void
     {
         $this->loginAs();
 
-        $response = $this->browser->submit('admin/master/0', ['newmaster' => '', 'botha' => TestDatabase::USER, 'admins' => '', 'mods' => '', 'delbot' => '1']);
+        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, ['newmaster' => '', 'botha' => TestDatabase::USER, 'admins' => '', 'mods' => '', 'delbot' => '1']);
 
         $this->assertOk($response);
         $this->assertStringContainsString('Der Bot kann gerade nicht gelöscht werden, weil sich nicht prüfen lässt, ob er läuft', $response->body);

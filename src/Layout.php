@@ -20,7 +20,7 @@ final readonly class Layout
      * running/runningCount are null if Kubernetes can't be asked: the pages keep working then, only
      * starting and stopping bots fails.
      *
-     * @return array{user: array{id: int, nick: string}|null, bots: list<array{index: int, name: string, server: string, cid: string, running: bool|null}>, botCount: int, runningCount: int|null, csrfToken: string|null}
+     * @return array{user: array{id: int, nick: string}|null, bots: list<array{publicId: int, name: string, server: string, cid: string, running: bool|null}>, botCount: int, runningCount: int|null, csrfToken: string|null}
      */
     public function data(): array
     {
@@ -35,8 +35,8 @@ final readonly class Layout
         $bots = [];
         $user = $this->app->user();
         if ($user !== null) {
-            foreach ($this->app->ownBots($user['id']) as $index => $bot) {
-                $bots[] = ['index' => $index, 'name' => $bot['name'], 'server' => $bot['server'], 'cid' => $bot['cid'], 'running' => $running === null ? null : in_array($bot['id'], $running, true)];
+            foreach ($this->app->ownBots($user['id']) as $bot) {
+                $bots[] = ['publicId' => $bot['publicId'], 'name' => $bot['name'], 'server' => $bot['server'], 'cid' => $bot['cid'], 'running' => $running === null ? null : in_array($bot['id'], $running, true)];
             }
         }
         return [

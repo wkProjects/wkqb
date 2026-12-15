@@ -91,7 +91,7 @@ final class OutputEscapingTest extends WebTestCase
         }
         $this->setBotColumns($values);
 
-        $response = $this->browser->get("admin/{$page}/0");
+        $response = $this->browser->get("admin/{$page}/" . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response, $page);
         foreach ($expected as $value => $occurrences) {
@@ -124,7 +124,7 @@ final class OutputEscapingTest extends WebTestCase
     {
         TestDatabase::run("INSERT INTO `system_logs` (`bot`, `level`, `logger`, `message`) VALUES (?, 'WARN', ?, ?)", [TestDatabase::BOT_ID, $payload, $payload]);
 
-        $response = $this->browser->get('admin/log/0');
+        $response = $this->browser->get('admin/log/' . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response);
         $this->assertEscapedOnce($response->body, $payload, 2);
@@ -144,7 +144,7 @@ final class OutputEscapingTest extends WebTestCase
         $payload = '\'"&<b>x</b>';   // fits the 20 characters of both columns
         $this->setBotColumns(['b_name' => $payload, 'b_cid' => $payload, 'b_hmout' => 'gerade:ff6600']);
 
-        $response = $this->browser->get("admin/{$page}/0");
+        $response = $this->browser->get("admin/{$page}/" . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response, $page);
         $this->assertEscapedOnce($response->body, $payload, null);
@@ -168,7 +168,7 @@ final class OutputEscapingTest extends WebTestCase
         $this->browser = new \Wkqb\Tests\Support\Browser($this->server);
         $this->loginAs(TestDatabase::COMANAGER);
 
-        $response = $this->browser->get('admin/removebot/0');
+        $response = $this->browser->get('admin/removebot/' . TestDatabase::BOT_PUBLIC_ID);
 
         $this->assertOk($response);
         $this->assertEscapedOnce($response->body, $payload, null);
@@ -180,7 +180,7 @@ final class OutputEscapingTest extends WebTestCase
         // the page shows the managers' current nicks
         TestDatabase::run('UPDATE `users` SET `nick` = ? WHERE `id` = ?', [$payload, TestDatabase::COMANAGER_ID]);
         try {
-            $response = $this->browser->get('admin/master/0');
+            $response = $this->browser->get('admin/master/' . TestDatabase::BOT_PUBLIC_ID);
 
             $this->assertOk($response);
             // the label and the info text of the manager's checkbox
@@ -210,7 +210,7 @@ final class OutputEscapingTest extends WebTestCase
     {
         $this->setBotColumns(['b_hmout' => 'gerade:ff6600']);
 
-        $response = $this->browser->submit('admin/hangman/0', ['hmshow' => '1', 'hmwords' => '<b>x</b>&"', 'imgSet' => 'gerade', 'imgColor' => 'ff6600']);
+        $response = $this->browser->submit('admin/hangman/' . TestDatabase::BOT_PUBLIC_ID, ['hmshow' => '1', 'hmwords' => '<b>x</b>&"', 'imgSet' => 'gerade', 'imgColor' => 'ff6600']);
 
         $this->assertOk($response);
         // element content: tags and & are escaped, quotes need not be
@@ -222,7 +222,7 @@ final class OutputEscapingTest extends WebTestCase
     {
         $title = '<i>t</i>&';
 
-        $response = $this->browser->submit('admin/quiz/0', [
+        $response = $this->browser->submit('admin/quiz/' . TestDatabase::BOT_PUBLIC_ID, [
             'quiztitles' => ['Hauptstädte', $title],
             'quizquestions' => ['Deutschland?%SEP%Frankreich?', "a\nb"],
             'quizanswers' => ['Berlin%SEP%Paris', 'a'],

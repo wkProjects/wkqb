@@ -1,7 +1,9 @@
 name: Audit
 
-# Known vulnerabilities in the locked dependencies (composer audit, and npm audit for the front-end package). Also
-# daily: new advisories appear without a change here, and a failed scheduled run sends a mail.
+# Known vulnerabilities and abandoned packages in the locked dependencies (composer audit, npm audit).
+# - On PRs/pushes: fails only if the change introduces findings not already present on the base commit.
+# - Daily (and on manual dispatch): syncs a single "Dependency audit findings" issue so new advisories
+#   notify once instead of failing every scheduled run.
 on:
   push:
     branches:
@@ -27,34 +29,17 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   audit:
-    name: Known vulnerabilities
-    runs-on: ubuntu-latest
     permissions:
       contents: read   # checkout
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-        with:
-          php-version: '8.5'
-          coverage: none
-
-      # composer.lock is enough, nothing is installed; abandoned packages fail too (Composer's default)
-      - name: Composer packages
-        run: composer audit --locked
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          # Same as CI and the assets stage of the Dockerfile
-          node-version: '24'
-
-      # package-lock.json is enough, nothing is installed
-      - name: npm packages
-        run: npm audit
+      issues: write    # the scheduled run maintains the single "Dependency audit findings" issue
+    # The jobs are the same in all wkProjects PHP repositories. Not pinned to a hash: it is our own repository,
+    # and a fix there should reach every project at once
+    uses: wkProjects/workflows/.github/workflows/audit.yml@main # zizmor: ignore[unpinned-uses]
+    with:
+      # Same as CI and the assets stage of the Dockerfile
+      node-version: '24'

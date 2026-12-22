@@ -159,9 +159,7 @@ DROP TABLE IF EXISTS `user_bots`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `user_bots` (
   `u_id` int(11) NOT NULL,
-  `u_name` varchar(20) NOT NULL,
   `b_id` varchar(10) NOT NULL,
-  `b_name` varchar(20) NOT NULL,
   `type` enum('id','data') NOT NULL DEFAULT 'id',
   PRIMARY KEY (`u_id`,`b_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -197,7 +195,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0005-rename-reset-request-columns.sql'),
 ('0006-add-user-banned-and-mail-key.sql'),
 ('0007-add-bot-public-id.sql'),
-('0008-name-lists-one-per-line.sql');
+('0008-name-lists-one-per-line.sql'),
+('0009-drop-user-bots-name-copies.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

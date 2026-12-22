@@ -84,7 +84,7 @@ final class RegistrationController extends Controller
         try {
             $userId = $this->app->db->transaction(static function (Database $db) use ($users, $nick, $password, $mail, $claim): int {
                 $userId = $users->create($nick, $password, $mail);
-                $claim->assign($db, $userId, $nick);
+                $claim->assign($db, $userId);
                 return $userId;
             });
         } catch (DuplicateKeyException $e) {

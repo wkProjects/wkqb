@@ -37,9 +37,9 @@ INSERT INTO `bots` (
   'tester'
 );
 
-INSERT INTO `user_bots` (`u_id`, `u_name`, `b_id`, `b_name`, `type`) VALUES
-(1, 'tester', 'abcdef1234', 'TestBot', 'data'),
-(2, 'comanager', 'abcdef1234', 'TestBot', 'id');
+INSERT INTO `user_bots` (`u_id`, `b_id`, `type`) VALUES
+(1, 'abcdef1234', 'data'),
+(2, 'abcdef1234', 'id');
 
 INSERT INTO `system_logs` (`timestamp`, `bot`, `level`, `logger`, `message`) VALUES
 ('2026-01-01 12:00:00', 'abcdef1234', 'INFO', 'Admin-Panel', 'Bot gestartet.'),

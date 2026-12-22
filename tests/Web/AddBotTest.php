@@ -41,8 +41,6 @@ final class AddBotTest extends WebTestCase
         $row = $this->userBot();
         $this->assertNotNull($row);
         $this->assertSame('id', $row['type']);
-        $this->assertSame(TestDatabase::OUTSIDER, $row['u_name']);
-        $this->assertSame(TestDatabase::BOT_NAME, $row['b_name']);
         $this->assertSame(TestDatabase::MASTER_ID, (int) (TestDatabase::row('SELECT `b_master` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID])['b_master'] ?? 0));
         // the bot is in the list of the user now
         $this->assertOk($this->browser->get('admin/config/' . TestDatabase::BOT_PUBLIC_ID));
@@ -105,7 +103,6 @@ final class AddBotTest extends WebTestCase
         $this->assertSame(FakeWebkicks::PASSWORD, $decrypt((string) $bot['b_sodium_pw'], (string) $bot['b_sodium_nonce']));
         $link = TestDatabase::row('SELECT * FROM `user_bots` WHERE `b_id` = ? AND `u_id` = ?', [$bot['b_id'], TestDatabase::OUTSIDER_ID]);
         $this->assertSame('data', $link['type'] ?? null);
-        $this->assertSame('NeuBot', $link['b_name'] ?? null);
         $this->assertStringNotContainsString(FakeWebkicks::PASSWORD, $response->body);
         $this->assertSame([], FakeKubernetes::objects(), 'adding does not start the bot');
     }

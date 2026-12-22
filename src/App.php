@@ -187,7 +187,7 @@ final class App
         $bots = [];
         $rows = $this->db->all(
             'SELECT b.`b_id`, b.`b_public_id`, b.`b_server`, b.`b_cid`, b.`b_name`, b.`b_master` FROM `user_bots` ub JOIN `bots` b ON b.`b_id` = ub.`b_id`
-             WHERE ub.`u_id` = ? ORDER BY ub.`b_name`, ub.`b_id`',
+             WHERE ub.`u_id` = ? ORDER BY b.`b_name`, b.`b_id`',
             [$userId],
         );
         foreach ($rows as $row) {

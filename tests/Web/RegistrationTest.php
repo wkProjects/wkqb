@@ -144,7 +144,6 @@ final class RegistrationTest extends WebTestCase
         $link = TestDatabase::row('SELECT * FROM `user_bots` WHERE `u_id` = ?', [$user['id']]);
         $this->assertSame(TestDatabase::BOT_ID, $link['b_id'] ?? null);
         $this->assertSame('id', $link['type'] ?? null);
-        $this->assertSame(self::NICK, $link['u_name'] ?? null);
         $this->assertSame(TestDatabase::MASTER_ID, (int) TestDatabase::value('SELECT `b_master` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID]), 'the master stays');
         $this->assertSame([], FakeWebkicks::requests(), 'an id needs no Webkicks');
     }
@@ -172,7 +171,7 @@ final class RegistrationTest extends WebTestCase
         $this->assertRegistered($response);
         $this->assertSame(1, (int) TestDatabase::value('SELECT COUNT(*) FROM `bots`'), 'no second bot');
         $this->assertSame(TestDatabase::MASTER_ID, (int) TestDatabase::value('SELECT `b_master` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID]));
-        $this->assertSame('data', TestDatabase::value('SELECT `type` FROM `user_bots` WHERE `b_id` = ? AND `u_name` = ?', [TestDatabase::BOT_ID, self::NICK]));
+        $this->assertSame('data', TestDatabase::value('SELECT ub.`type` FROM `user_bots` ub JOIN `users` u ON u.`id` = ub.`u_id` WHERE ub.`b_id` = ? AND u.`nick` = ?', [TestDatabase::BOT_ID, self::NICK]));
     }
 
     public function testMailIsOptional(): void
@@ -351,7 +350,7 @@ final class RegistrationTest extends WebTestCase
         $this->assertSame(422, $response->status);
         $this->assertStringContainsString($message, $response->body);
         $this->assertNull($this->user(), 'no account');
-        $this->assertSame(0, (int) TestDatabase::value('SELECT COUNT(*) FROM `user_bots` WHERE `u_name` = ?', [self::NICK]));
+        $this->assertSame(0, (int) TestDatabase::value('SELECT COUNT(*) FROM `user_bots` WHERE `u_id` NOT IN (SELECT `id` FROM `users`)'));
         $this->assertSame(1, (int) TestDatabase::value('SELECT COUNT(*) FROM `bots`'));
     }
 

@@ -137,7 +137,7 @@ final class MasterController extends Controller
         $managers = [];
         foreach ($this->postList('managers') as $managerId) {
             $manager = $this->app->db->one(
-                'SELECT ub.`u_id`, COALESCE(u.`nick`, ub.`u_name`) AS `nick` FROM `user_bots` ub LEFT JOIN `users` u ON u.`id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` = ?',
+                'SELECT ub.`u_id`, u.`nick` FROM `user_bots` ub JOIN `users` u ON u.`id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` = ?',
                 [$botId, (int) $managerId],
             );
             if ($manager !== null && (int) $manager['u_id'] !== $this->userId()) {
@@ -186,10 +186,9 @@ final class MasterController extends Controller
     {
         $db = $this->app->db;
         $row = $db->one('SELECT `b_chatmaster`, `b_admins`, `b_mods`, `b_ignored` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
-        // Keep the stored name as a fallback for mappings whose user is missing.
         $managers = [];
         foreach ($db->all(
-            'SELECT ub.`u_id`, COALESCE(u.`nick`, ub.`u_name`) AS `nick`, ub.`type` FROM `user_bots` ub LEFT JOIN `users` u ON u.`id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` <> ? ORDER BY `nick`',
+            'SELECT ub.`u_id`, u.`nick`, ub.`type` FROM `user_bots` ub JOIN `users` u ON u.`id` = ub.`u_id` WHERE ub.`b_id` = ? AND ub.`u_id` <> ? ORDER BY u.`nick`',
             [$bot['id'], $this->userId()],
         ) as $manager) {
             $managers[] = ['id' => (int) $manager['u_id'], 'nick' => (string) $manager['nick'], 'viaId' => $manager['type'] === 'id'];

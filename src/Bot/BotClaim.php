@@ -99,7 +99,7 @@ final readonly class BotClaim
      * Adds the bot to the user's account; a new bot is created first, with the user as its master.
      * Call it inside a transaction, as it may write two rows.
      */
-    public function assign(Database $db, int $userId, string $nick): void
+    public function assign(Database $db, int $userId): void
     {
         if ($this->new !== null) {
             $db->query(
@@ -107,6 +107,6 @@ final readonly class BotClaim
                 [$this->botId, $this->new['server'], $this->new['cid'], $this->botName, $this->new['password']['password'], $this->new['password']['nonce'], $userId],
             );
         }
-        $db->query('INSERT INTO `user_bots` (`b_id`, `u_id`, `u_name`, `b_name`, `type`) VALUES (?, ?, ?, ?, ?)', [$this->botId, $userId, $nick, $this->botName, $this->type]);
+        $db->query('INSERT INTO `user_bots` (`b_id`, `u_id`, `type`) VALUES (?, ?, ?)', [$this->botId, $userId, $this->type]);
     }
 }

@@ -261,23 +261,17 @@ final class AccountTest extends WebTestCase
 
     public function testRename(): void
     {
-        TestDatabase::run("INSERT INTO user_bots (u_id, u_name, b_id, b_name) VALUES (?, 'stale', 'other', 'OtherBot')", [TestDatabase::MASTER_ID]);
         $response = $this->browser->submit('changedata', ['username' => 'Tester2', 'usermail' => 'tester@example.org']);
 
         $this->assertOk($response);
         $this->assertSame('Tester2', $this->userValue('nick'));
-        $this->assertSame('Tester2', TestDatabase::row('SELECT `u_name` FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::MASTER_ID])['u_name'] ?? null);
-        $this->assertSame(2, TestDatabase::value('SELECT COUNT(*) FROM user_bots WHERE u_id = ? AND BINARY u_name = ?', [TestDatabase::MASTER_ID, 'Tester2']));
-        $this->assertSame(TestDatabase::COMANAGER, TestDatabase::value('SELECT u_name FROM user_bots WHERE u_id = ?', [TestDatabase::COMANAGER_ID]));
         $this->assertStringContainsString('value="Tester2"', $this->browser->get('changedata')->body);
     }
 
-    public function testCaseOnlyEditKeepsTheOriginalSpellingInBothTables(): void
+    public function testCaseOnlyEditKeepsTheOriginalSpelling(): void
     {
-        TestDatabase::run("UPDATE user_bots SET u_name = 'old' WHERE u_id = ?", [TestDatabase::MASTER_ID]);
         $this->assertOk($this->browser->submit('changedata', ['username' => ' TeStEr ', 'usermail' => 'tester@example.org']));
         $this->assertSame(TestDatabase::USER, $this->userValue('nick'));
-        $this->assertSame(TestDatabase::USER, TestDatabase::value('SELECT u_name FROM user_bots WHERE u_id = ?', [TestDatabase::MASTER_ID]));
     }
 
     /** @return iterable<string, array{string, string, int}> */
@@ -305,7 +299,6 @@ final class AccountTest extends WebTestCase
         $this->assertSame($version, $this->userValue('password_version'));
         $this->assertSame($hash, $this->userValue('password'));
         $this->assertSame(TestDatabase::USER, $this->userValue('nick'));
-        $this->assertSame(TestDatabase::USER, TestDatabase::value('SELECT u_name FROM user_bots WHERE u_id = ?', [TestDatabase::MASTER_ID]));
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -318,9 +311,9 @@ final class AccountTest extends WebTestCase
     #[DataProvider('duplicateKeys')]
     public function testLateDuplicateRollsBackTheWholeForm(string $conflict, string $error): void
     {
-        // Force a real unique-key violation at the last write, after the account and password updates.
-        TestDatabase::run("CREATE TRIGGER duplicate_account BEFORE UPDATE ON user_bots FOR EACH ROW
-            UPDATE users SET {$conflict} WHERE id = NEW.u_id");
+        // Force a real unique-key violation at the last write, the password update after the account update.
+        TestDatabase::run("CREATE TRIGGER duplicate_account BEFORE UPDATE ON users FOR EACH ROW
+            IF NEW.password_version <> OLD.password_version THEN SET NEW.{$conflict}; END IF");
         $this->resetLink();
         $before = $this->user();
         $session = $this->browser->cookie('PHPSESSID');
@@ -332,7 +325,6 @@ final class AccountTest extends WebTestCase
         $this->assertOk($response);
         $this->assertStringContainsString($error, $response->body);
         $this->assertSame($before, $this->user());
-        $this->assertSame(TestDatabase::USER, TestDatabase::value('SELECT u_name FROM user_bots WHERE u_id = ?', [TestDatabase::MASTER_ID]));
         $this->assertSame($session, $this->browser->cookie('PHPSESSID'));
         $this->assertOk($this->browser->get('changedata'));
     }
@@ -513,10 +505,8 @@ final class AccountTest extends WebTestCase
             $this->assertOk($response);
             $this->assertSame('neuername', TestDatabase::row('SELECT `nick` FROM `users` WHERE `id` = ?', [TestDatabase::COMANAGER_ID])['nick'] ?? null);
             $this->assertSame('comanager@example.org', TestDatabase::row('SELECT `mail` FROM `users` WHERE `id` = ?', [TestDatabase::COMANAGER_ID])['mail'] ?? null);
-            $this->assertSame('neuername', TestDatabase::row('SELECT `u_name` FROM `user_bots` WHERE `u_id` = ?', [TestDatabase::COMANAGER_ID])['u_name'] ?? null);
         } finally {
             TestDatabase::run('UPDATE `users` SET `nick` = ? WHERE `id` = ?', [TestDatabase::COMANAGER, TestDatabase::COMANAGER_ID]);
-            TestDatabase::run('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [TestDatabase::COMANAGER, TestDatabase::COMANAGER_ID]);
         }
     }
 

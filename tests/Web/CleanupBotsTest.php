@@ -30,8 +30,8 @@ final class CleanupBotsTest extends WebTestCase
                 [$id, $server, $chat, $name, TestDatabase::MASTER_ID],
             );
             TestDatabase::run(
-                "INSERT IGNORE INTO `user_bots` (`u_id`, `u_name`, `b_id`, `b_name`, `type`) VALUES (?, ?, ?, ?, 'data')",
-                [TestDatabase::MASTER_ID, TestDatabase::USER, $id, $name],
+                "INSERT IGNORE INTO `user_bots` (`u_id`, `b_id`, `type`) VALUES (?, ?, 'data')",
+                [TestDatabase::MASTER_ID, $id],
             );
         }
         TestDatabase::run('DELETE FROM `cron_logs`');

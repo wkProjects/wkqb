@@ -42,18 +42,6 @@ final class BotOwnershipTest extends WebTestCase
         $this->assertSame(TestDatabase::MASTER_ID, (int) $this->botValue('b_master'));
     }
 
-    public function testMissingAccountUsesTheStoredManagerNameButCannotBecomeMaster(): void
-    {
-        TestDatabase::run('DELETE FROM `users` WHERE `id` = ?', [TestDatabase::COMANAGER_ID]);
-        $this->assertStringContainsString(TestDatabase::COMANAGER, $this->browser->get('admin/master/' . TestDatabase::BOT_PUBLIC_ID)->body);
-        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newmaster' => TestDatabase::COMANAGER]));
-        $this->assertStringContainsString('Der Nick des neuen Masters ist ungültig', $response->body);
-        $this->assertSame(TestDatabase::MASTER_ID, $this->botValue('b_master'));
-
-        $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, ['managers' => [(string) TestDatabase::COMANAGER_ID]] + $this->form());
-        $this->assertStringContainsString('comanager ist kein Verwalter mehr', $response->body);
-    }
-
     public function testNewMasterMustBeAManager(): void
     {
         $response = $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->form(['newmaster' => 'outsider']));

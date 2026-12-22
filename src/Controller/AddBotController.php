@@ -28,11 +28,11 @@ final class AddBotController extends Controller
         }
         try {
             $assigned = $this->app->db->transaction(function (Database $db) use ($claim): bool {
-                $nick = $this->lockMemberNick();
+                $this->lockMemberNick();
                 if ($claim->isAssignedTo($db, $this->userId())) {
                     return false;
                 }
-                $claim->assign($db, $this->userId(), $nick);
+                $claim->assign($db, $this->userId());
                 return true;
             });
         } catch (StaleAccountException) {

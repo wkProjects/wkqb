@@ -27,7 +27,7 @@ final class RegressionTest extends WebTestCase
     {
         parent::setUp();
         $this->restoreSeedBot();
-        TestDatabase::run("INSERT IGNORE INTO `user_bots` (`u_id`, `u_name`, `b_id`, `b_name`, `type`) VALUES (?, ?, ?, ?, 'id')", [TestDatabase::COMANAGER_ID, TestDatabase::COMANAGER, TestDatabase::BOT_ID, TestDatabase::BOT_NAME]);
+        TestDatabase::run("INSERT IGNORE INTO `user_bots` (`u_id`, `b_id`, `type`) VALUES (?, ?, 'id')", [TestDatabase::COMANAGER_ID, TestDatabase::BOT_ID]);
         $this->loginAs();
     }
 

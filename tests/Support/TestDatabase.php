@@ -146,9 +146,9 @@ final class TestDatabase
             'Hauptstädte', 'Deutschland?%SEP%Frankreich?', 'Berlin%SEP%Paris',
         ]);
 
-        $insertManager = $pdo->prepare('INSERT INTO `user_bots` (`u_id`, `u_name`, `b_id`, `b_name`, `type`) VALUES (?, ?, ?, ?, ?)');
-        $insertManager->execute([self::MASTER_ID, self::USER, self::BOT_ID, self::BOT_NAME, 'data']);
-        $insertManager->execute([self::COMANAGER_ID, self::COMANAGER, self::BOT_ID, self::BOT_NAME, 'id']);
+        $insertManager = $pdo->prepare('INSERT INTO `user_bots` (`u_id`, `b_id`, `type`) VALUES (?, ?, ?)');
+        $insertManager->execute([self::MASTER_ID, self::BOT_ID, 'data']);
+        $insertManager->execute([self::COMANAGER_ID, self::BOT_ID, 'id']);
     }
 
     /** @param list<mixed> $params */

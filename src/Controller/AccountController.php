@@ -71,12 +71,11 @@ final class AccountController extends Controller
         }
 
         try {
-            $this->app->db->transaction(static function (Database $db) use ($users, $userId, $mail, $expectedMail, $version, $nick, $newPassword): void {
+            $this->app->db->transaction(static function () use ($users, $userId, $mail, $expectedMail, $version, $nick, $newPassword): void {
                 $users->updateAccount($userId, $mail, $expectedMail, $version, $nick);
                 if ($newPassword !== '') {
                     $users->changePassword($userId, $newPassword, $version);
                 }
-                $db->query('UPDATE `user_bots` SET `u_name` = ? WHERE `u_id` = ?', [$nick, $userId]);
             });
         } catch (StaleAccountException) {
             return $this->staleAccount();

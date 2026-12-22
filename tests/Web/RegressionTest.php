@@ -35,11 +35,10 @@ final class RegressionTest extends WebTestCase
 
     public function testMasterSaveKeepsAdminsAndMods(): void
     {
-        TestDatabase::run('UPDATE `bots` SET `b_admins` = ?, `b_mods` = ? WHERE `b_id` = ?', ['Anna:Bernd', 'Carl', TestDatabase::BOT_ID]);
+        TestDatabase::run('UPDATE `bots` SET `b_admins` = ?, `b_mods` = ? WHERE `b_id` = ?', ["Anna\nBernd", 'Carl', TestDatabase::BOT_ID]);
 
         $this->browser->submit('admin/master/' . TestDatabase::BOT_PUBLIC_ID, $this->masterForm(['botha' => 'Frank', 'admins' => "Anna\nBernd", 'mods' => 'Carl']));
 
-        // saved one per line, like the other lists (the old colon format is still read)
         $this->assertSame("Anna\nBernd", $this->bot()['b_admins']);
         $this->assertSame('Carl', $this->bot()['b_mods']);
         $this->assertSame('Frank', $this->bot()['b_chatmaster']);

@@ -57,7 +57,7 @@ final class ConfigApiTest extends WebTestCase
         $url = 'api/ignored.php?b_id=' . TestDatabase::BOT_ID;
         $before = TestDatabase::row('SELECT `b_ignored` FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID])['b_ignored'] ?? null;
         try {
-            TestDatabase::run('UPDATE `bots` SET `b_ignored` = ? WHERE `b_id` = ?', ["Spam:Alt", TestDatabase::BOT_ID]);
+            TestDatabase::run('UPDATE `bots` SET `b_ignored` = ? WHERE `b_id` = ?', ["Spam\nAlt", TestDatabase::BOT_ID]);
 
             $response = $this->browser->post($url, ['add' => 'Neu']);
             $this->assertOk($response);

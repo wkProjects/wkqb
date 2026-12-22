@@ -366,13 +366,13 @@ final class ConfigExporter
     }
 
     /**
-     * User names; older versions stored them colon-separated.
+     * User names, one per line.
      *
      * @return list<string>
      */
     public static function names(mixed $value): array
     {
-        $names = preg_split('/[:\r\n]+/', self::str($value)) ?: [];
+        $names = preg_split('/[\r\n]+/', self::str($value)) ?: [];
         return array_values(array_filter(array_map('trim', $names), static fn (string $name): bool => $name !== ''));
     }
 

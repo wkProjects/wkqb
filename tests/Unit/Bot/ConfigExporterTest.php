@@ -252,11 +252,11 @@ final class ConfigExporterTest extends TestCase
         self::assertCount(1, $export->warnings);
     }
 
-    public function testUserListsAcceptNewlinesAndOldColonFormat(): void
+    public function testUserListsAreOnePerLine(): void
     {
         $export = self::export([
             'b_admins' => "Anna\r\nBernd\n",
-            'b_mods' => 'Carl:Dora::',
+            'b_mods' => "Carl\n\nDora\n",
             'b_ignored' => 'Spammer',
         ]);
 

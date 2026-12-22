@@ -171,10 +171,10 @@ final class MasterController extends Controller
         });
     }
 
-    /** Chat names, one per line (older versions stored them colon-separated). */
+    /** Chat names, one per line. */
     private static function chatNames(string $value): string
     {
-        $names = array_filter(array_map('trim', preg_split('/[:\r\n]+/', $value) ?: []), static fn (string $name) => $name !== '');
+        $names = array_filter(array_map('trim', preg_split('/[\r\n]+/', $value) ?: []), static fn (string $name) => $name !== '');
         return implode("\n", Text::uniqueCaseInsensitive($names));
     }
 
@@ -196,9 +196,9 @@ final class MasterController extends Controller
         return $this->botPage('bots/master.html.twig', $bot, [
             'form' => [
                 'chatmaster' => (string) ($row['b_chatmaster'] ?? ''),
-                'admins' => str_replace(':', PHP_EOL, (string) ($row['b_admins'] ?? '')),
-                'mods' => str_replace(':', PHP_EOL, (string) ($row['b_mods'] ?? '')),
-                'ignored' => str_replace(':', PHP_EOL, (string) ($row['b_ignored'] ?? '')),
+                'admins' => (string) ($row['b_admins'] ?? ''),
+                'mods' => (string) ($row['b_mods'] ?? ''),
+                'ignored' => (string) ($row['b_ignored'] ?? ''),
             ],
             'managers' => $managers,
             'notes' => $notes,

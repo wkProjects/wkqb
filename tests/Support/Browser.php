@@ -53,7 +53,7 @@ final class Browser
     }
 
     /**
-     * POST with the session's CSRF token, which the forms of routes with login: true require.
+     * POST with the session's CSRF token, which the forms of routes with _login require.
      *
      * @param array<string, mixed> $data
      */
@@ -105,7 +105,7 @@ final class Browser
         return $this->post('logout', []);
     }
 
-    /** The CSRF token of the session, read from a page with a form of a route with login: true. */
+    /** The CSRF token of the session, read from a page with a form of a route with _login. */
     public function csrfToken(): string
     {
         $page = $this->get('changedata')->body;

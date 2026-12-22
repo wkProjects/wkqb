@@ -33,7 +33,7 @@ use Wkqb\Controller\WordmixController;
 use Wkqb\HangmanImage;
 
 /*
- * All URLs of the web interface as Symfony routes, run by Wkqb\Http\Dispatcher: controller methods
+ * All URLs of the web interface as Symfony routes, run by WkProjects\WebCore\Http\Dispatcher: controller methods
  * ([Controller::class, 'method'], see src/Controller) or closures. Path variables ({id}) are passed to the
  * method as named arguments, except those starting with "_". One trailing slash is ignored.
  * Routes in the "member" collection are the logged-in area (_login): visitors are redirected to /start,

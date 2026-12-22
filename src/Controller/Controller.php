@@ -14,7 +14,7 @@ use Wkqb\App;
 
 /**
  * Base of the controllers. A controller method gets the route parameters and returns a Response.
- * Login, CSRF and cron access are checked by the front controller (web/index.php) from the route options.
+ * Login and CSRF are checked by the front controller (web/index.php) from the route options.
  * Form fields and the query string come from the Request (Symfony HttpFoundation), never from $_POST or $_GET.
  *
  * @phpstan-type Bot array{publicId: int, server: string, cid: string, name: string, id: string, master: int}
@@ -36,7 +36,7 @@ abstract class Controller extends BaseController
         return $this->app->path($route, $params);
     }
 
-    /** Id of the logged-in user (only in routes with login: true). */
+    /** Id of the logged-in user (only in routes with _login). */
     protected function userId(): int
     {
         return $this->app->member()['id'];

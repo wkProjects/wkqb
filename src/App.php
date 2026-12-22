@@ -108,14 +108,14 @@ final class App
     }
 
     /**
-     * The logged-in user on a route with login: true, where the guard (web/index.php) has already turned
+     * The logged-in user on a route with _login, where the guard (web/index.php) has already turned
      * visitors away.
      *
      * @return array{id: int, nick: string}
      */
     public function member(): array
     {
-        return $this->user() ?? throw new \LogicException('Page for logged-in users without login; is the route missing login: true?');
+        return $this->user() ?? throw new \LogicException('Page for logged-in users without login; is the route missing _login?');
     }
 
     public function auth(): Auth

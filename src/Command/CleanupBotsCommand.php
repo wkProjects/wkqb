@@ -19,7 +19,7 @@ use function Symfony\Component\Clock\now;
  * cron:cleanup-chats of wkstats. Network errors, timeouts and any other status are skipped, never treated as
  * "chat gone". Running bots are never deleted: they are logged in, so the chat exists. If Kubernetes can't be
  * asked whether a bot runs, nothing is deleted.
- * Every line goes to the output and (except with --dry-run) to the table cron_logs (Wkqb\CronLog); a run first
+ * Every line goes to the output and (except with --dry-run) to the table cron_logs (WkProjects\WebCore\CronLog); a run first
  * deletes the entries older than CronLog::KEEP_DAYS.
  */
 #[AsCommand(self::NAME, 'Löscht Bots, deren Chat es bei Webkicks nicht mehr gibt oder gesperrt ist')]

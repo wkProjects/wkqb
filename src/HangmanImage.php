@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The hangman pictures in the chosen colour: /hangman/{mode}/{rrggbb}/hm{n}.gif. The GIFs in web/hangman/
- * are drawn in ff6600, which is replaced in the palette. Needs no database, so it runs before the bootstrap.
+ * are drawn in ff6600, which is replaced in the palette.
  */
 final class HangmanImage
 {

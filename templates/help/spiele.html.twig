@@ -1,13 +1,13 @@
 {% extends 'page.html.twig' %}
 {% block sidebar %}{% include 'help/_sidebar.html.twig' %}{% endblock %}
 {% block main %}
-		<h3 class="headline">Spiele</h3>
+		<h3>Spiele</h3>
 		<div class="part">
 			<p>Der wkQB kennt fünf Spiele. Sie laufen immer öffentlich im Chat, auch wenn du den Startbefehl flüsterst. Jedes Spiel läuft höchstens einmal gleichzeitig, verschiedene Spiele können aber nebeneinander laufen. Wer Spiele starten darf, stellen die Verwalter des Bots ein, mitspielen dürfen alle, die Befehle benutzen dürfen. Bei Lösungen und Antworten ist die Groß- und Kleinschreibung egal.</p>
 			<p>Ist das Punktesystem eingeschaltet, gibt es für gewonnene Spiele <a href="{{ path('help_points') }}">Punkte</a>.</p>
 		</div>
 
-		<h3 class="headline">Hangman</h3>
+		<h3>Hangman</h3>
 		<div class="part">
 			<p>Mit <code>!hangman</code> startest du das Spiel. Der Bot sucht sich einen Begriff aus und zeigt für jeden Buchstaben einen Strich. Mit <code>!hangman BUCHSTABE</code> ratet ihr einen Buchstaben, mit <code>!hangman LÖSUNG</code> den ganzen Begriff. <code>!hangman</code> allein zeigt, wie weit ihr seid.</p>
 			<ul>
@@ -19,13 +19,13 @@
 			<p>Je nach Einstellung zeigt der Bot dazu einen Galgen und am Ende die Lösung.</p>
 		</div>
 
-		<h3 class="headline">Wordmix</h3>
+		<h3>Wordmix</h3>
 		<div class="part">
 			<p>Mit <code>!wordmix</code> startest du das Spiel. Der Bot würfelt die Buchstaben eines Wortes durcheinander, und ihr habt 5 Minuten Zeit, es mit <code>!wordmix LÖSUNG</code> zu erraten. <code>!wordmix</code> allein zeigt die Buchstaben noch einmal.</p>
 			<p>Haben die Verwalter Hinweise eingeschaltet, verrät der Bot nach 2½ Minuten den ersten und den letzten Buchstaben und nach 4 Minuten einen weiteren. Jeder Hinweis macht die Lösung aber weniger Punkte wert.</p>
 		</div>
 
-		<h3 class="headline">Quiz</h3>
+		<h3>Quiz</h3>
 		<div class="part">
 			<p><code>!quiz</code> zeigt die Quizze, die der Bot kennt, <code>!quiz NR</code> startet eines davon.</p>
 			<ul>
@@ -37,7 +37,7 @@
 			</ul>
 		</div>
 
-		<h3 class="headline">Zeitbombe</h3>
+		<h3>Zeitbombe</h3>
 		<div class="part">
 			<p>Mit <code>!zeitbombe</code> schiebst du dir selbst eine Bombe zu. Sie hat drei Kabel in verschiedenen Farben, und der Timer steht auf 15 bis 30 Sekunden. Schneide mit <code>!schneide FARBE</code> das richtige Kabel durch, bevor die Zeit abläuft!</p>
 			<ul>
@@ -49,7 +49,7 @@
 			</ul>
 		</div>
 
-		<h3 class="headline">Heiße Kartoffel</h3>
+		<h3>Heiße Kartoffel</h3>
 		<div class="part">
 			<p>Wer mit <code>!kartoffel</code> ein Spiel startet, spielt mit, und alle, die in den nächsten 60 Sekunden ebenfalls <code>!kartoffel</code> senden, auch. Es braucht mindestens drei Spieler, sonst fällt das Spiel aus.</p>
 			<ul>

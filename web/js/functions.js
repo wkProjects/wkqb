@@ -72,7 +72,6 @@ function botAction(url, id, answers){
 	setBotButtonsDisabled(true);
 	fetch(url + "?id=" + encodeURIComponent(id), {
 		method: "POST",
-		headers: {"X-Requested-With": "XMLHttpRequest"},
 		body: new URLSearchParams({token: csrfToken()})
 	}).then(function(response){
 		if (!response.ok) {

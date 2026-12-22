@@ -53,12 +53,12 @@ final class ChatFactory
      * @throws \wkprojects\wkapi\Exception\ChatNotFoundException
      * @throws \wkprojects\wkapi\Exception\WkApiException
      */
-    public function chat(string $server, string $cid, ?string $username = null, ?string $password = null, ?string $sid = null): Chat
+    public function chat(string $server, string $cid, ?string $username = null, ?string $password = null): Chat
     {
         if (!self::isValidServer($server)) {
             throw new \InvalidArgumentException("Unknown Webkicks server '{$server}'");
         }
-        return new Chat('server' . $server, $cid, $username, $password, $sid, $this->http());
+        return new Chat('server' . $server, $cid, $username, $password, null, $this->http());
     }
 
     /**

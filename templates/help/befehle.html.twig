@@ -1,12 +1,12 @@
 {% extends 'page.html.twig' %}
 {% block sidebar %}{% include 'help/_sidebar.html.twig' %}{% endblock %}
 {% block main %}
-		<h3 class="headline">Befehle</h3>
+		<h3>Befehle</h3>
 		<div class="part">
 			<p>Diese Befehle kennt jeder wkQB. Dazu kommen die eigenen Befehle, die die Verwalter eines Bots anlegen. Hat ein Bot ein anderes Befehlszeichen als das Ausrufezeichen, gilt dieses. Wörter in Großbuchstaben ersetzt du durch das Passende, Angaben in [eckigen Klammern] kannst du weglassen. Wer welches Level hat, erklärt <a href="{{ path('help') }}">So funktioniert der Bot</a>.</p>
 		</div>
 
-		<h3 class="headline">Für alle</h3>
+		<h3>Für alle</h3>
 		<div class="part">
 			<table>
 				<tr><th>Befehl</th><th>Was er macht</th></tr>
@@ -21,7 +21,7 @@
 			</table>
 		</div>
 
-		<h3 class="headline">Spiele</h3>
+		<h3>Spiele</h3>
 		<div class="part">
 			<p>Spiele starten darf, wen die Verwalter dafür eingestellt haben, mitspielen dürfen alle. Die Regeln stehen unter <a href="{{ path('help_games') }}">Spiele</a>. Jedes Spiel kann nur einmal gleichzeitig laufen, verschiedene Spiele aber nebeneinander.</p>
 			<table>
@@ -35,7 +35,7 @@
 			</table>
 		</div>
 
-		<h3 class="headline">Für Mods</h3>
+		<h3>Für Mods</h3>
 		<div class="part">
 			<table>
 				<tr><th>Befehl</th><th>Was er macht</th></tr>
@@ -46,7 +46,7 @@
 			<p>Mods können Quiz und Zeitbombe außerdem ohne Wartezeit starten.</p>
 		</div>
 
-		<h3 class="headline">Für Admins</h3>
+		<h3>Für Admins</h3>
 		<div class="part">
 			<table>
 				<tr><th>Befehl</th><th>Was er macht</th></tr>
@@ -58,7 +58,7 @@
 			</table>
 		</div>
 
-		<h3 class="headline">Für den Master</h3>
+		<h3>Für den Master</h3>
 		<div class="part">
 			<table>
 				<tr><th>Befehl</th><th>Was er macht</th></tr>
@@ -66,7 +66,7 @@
 			</table>
 		</div>
 
-		<h3 class="headline">Eigene Befehle</h3>
+		<h3>Eigene Befehle</h3>
 		<div class="part">
 			<p>Die Verwalter können dem Bot eigene Befehle beibringen, zum Beispiel <code>!hallo NAME</code>, worauf er „Hallo NAME!“ sagt. Für jeden eigenen Befehl legen sie fest, ab welchem Level er benutzt werden darf und ob er öffentlich, geflüstert oder beides funktioniert. Die Antwort sendet der Bot immer öffentlich. Kennt der Bot einen Befehl nicht, sagt er dir das.</p>
 		</div>

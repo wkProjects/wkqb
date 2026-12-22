@@ -18,7 +18,7 @@ final class QuotelistController extends Controller
             return $this->redirectToRoute('member_admin_start');
         }
         $row = $this->app->db->one('SELECT `b_quotes` FROM `bots` WHERE `b_id` = ?', [$bot['id']]) ?? [];
-        $quotes = array_map('stripslashes', explode("\n", (string) ($row['b_quotes'] ?? '')));
+        $quotes = explode("\n", (string) ($row['b_quotes'] ?? ''));
         return $this->botPage('bots/quotelist.html.twig', $bot, ['quotes' => $quotes]);
     }
 }

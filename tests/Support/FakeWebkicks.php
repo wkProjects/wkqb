@@ -13,7 +13,7 @@ namespace Wkqb\Tests\Support;
  * - in chats named "eingeloggt…" the account is still logged in (checkUser(): CORRECT_AND_LOGGED_IN),
  *   chats named "wartung…" answer the status check with a page wkAPI doesn't know (USER_STATUS_UNKNOWN)
  * - every account accepts PASSWORD only; its session id is SID
- * - messages sent to /cgi-bin/chat.cgi are recorded, see messages(); every request is, see requests()
+ * - every request is recorded, see requests()
  */
 final class FakeWebkicks
 {
@@ -27,14 +27,6 @@ final class FakeWebkicks
     public static function handle(string $method, string $path, array $post): array
     {
         self::append('requests', "{$method} {$path}");
-        if ($path === '/cgi-bin/chat.cgi') {
-            if (($post['pass'] ?? '') !== self::SID) {
-                return [200, 'text/html', 'Fehler: Timeout. Bitte neu einloggen.'];
-            }
-            self::record($post);
-            return [200, 'text/html', ''];
-        }
-
         if (preg_match('#^/([^/]+)(/.*)?$#', $path, $m) !== 1) {
             return [404, 'text/plain', 'Not Found'];
         }
@@ -70,18 +62,6 @@ final class FakeWebkicks
         return [200, 'text/html', "<html><head><title>{$chat}</title></head></html>"];
     }
 
-    /** @return list<array<string, string>> the messages sent to the chats, oldest first */
-    public static function messages(): array
-    {
-        $messages = [];
-        foreach (self::load('messages') as $message) {
-            if (is_array($message)) {
-                $messages[] = array_map(static fn (mixed $value): string => is_scalar($value) ? (string) $value : '', $message);
-            }
-        }
-        return $messages;
-    }
-
     /** @return list<string> every request to the fake servers ("POST /chat/api"), oldest first */
     public static function requests(): array
     {
@@ -90,14 +70,7 @@ final class FakeWebkicks
 
     public static function reset(): void
     {
-        @unlink(self::file('messages'));
         @unlink(self::file('requests'));
-    }
-
-    /** @param array<string, string> $post */
-    private static function record(array $post): void
-    {
-        self::append('messages', $post);
     }
 
     private static function append(string $log, mixed $entry): void

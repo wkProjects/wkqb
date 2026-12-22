@@ -16,7 +16,7 @@ final class RemoveBotController extends Controller
     public function show(string $id): Response
     {
         $bot = $this->managedBot($id);
-        return $bot === null ? $this->redirectToRoute('member_admin_start') : $this->botPage('bots/removebot.html.twig', $bot, ['reload' => true]);
+        return $bot === null ? $this->redirectToRoute('member_admin_start') : $this->botPage('bots/removebot.html.twig', $bot);
     }
 
     public function save(string $id): Response

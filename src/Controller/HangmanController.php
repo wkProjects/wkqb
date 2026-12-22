@@ -57,7 +57,7 @@ final class HangmanController extends Controller
 
         $this->app->db->query(
             'UPDATE `bots` SET `b_hmwords` = ?, `b_hmshow` = ?, `b_hmout` = ? WHERE `b_id` = ?',
-            [trim(html_entity_decode(implode("\n", $words), ENT_QUOTES)), $this->checked('hmshow'), $output, $bot['id']],
+            [trim(implode("\n", $words)), $this->checked('hmshow'), $output, $bot['id']],
         );
         $notes[] = ['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!'];
         return $this->render($bot, $notes);

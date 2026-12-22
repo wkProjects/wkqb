@@ -49,7 +49,7 @@ final class WordmixController extends Controller
 
         $this->app->db->query(
             'UPDATE `bots` SET `b_wmwords` = ?, `b_wmshow` = ?, `b_wmhint` = ? WHERE `b_id` = ?',
-            [trim(html_entity_decode(implode("\n", $words), ENT_QUOTES)), $this->checked('wmshow'), $this->checked('wmhint'), $bot['id']],
+            [trim(implode("\n", $words)), $this->checked('wmshow'), $this->checked('wmhint'), $bot['id']],
         );
         $notes[] = ['type' => 'success', 'text' => 'Die Einstellungen wurden gespeichert!'];
         return $this->render($bot, $notes);

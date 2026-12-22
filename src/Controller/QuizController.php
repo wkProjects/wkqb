@@ -52,8 +52,8 @@ final class QuizController extends Controller
         $this->app->db->query(
             'UPDATE `bots` SET `b_quiztitles` = ?, `b_quizquestions` = ?, `b_quizanswers` = ?, `b_quizshow` = ? WHERE `b_id` = ?',
             [
-                trim(html_entity_decode(implode("\n", $newTitles), ENT_QUOTES)),
-                trim(html_entity_decode(implode("\n", $newQuestions), ENT_QUOTES)),
+                trim(implode("\n", $newTitles)),
+                trim(implode("\n", $newQuestions)),
                 trim(implode("\n", $newAnswers)),
                 $this->checked('quizshow'),
                 $bot['id'],

@@ -48,8 +48,8 @@ final class GreetingsController extends Controller
         $this->app->db->query(
             'UPDATE `bots` SET `b_greetname` = ?, `b_greethello` = ?, `b_greetwb` = ?, `b_hitext` = ?, `b_wbtext` = ? WHERE `b_id` = ?',
             [
-                trim(html_entity_decode(implode("\n", $newNames), ENT_QUOTES)),
-                trim(html_entity_decode(implode("\n", $newHellos), ENT_QUOTES)),
+                trim(implode("\n", $newNames)),
+                trim(implode("\n", $newHellos)),
                 trim(implode("\n", $newWelcomeBacks)),
                 $this->post('hitext'),
                 $this->post('wbtext'),

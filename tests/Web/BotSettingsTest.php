@@ -396,6 +396,23 @@ final class BotSettingsTest extends WebTestCase
         $this->assertStringContainsString('name="kifluest" id="kifluest"', $response->body);
     }
 
+    /** Text that looks like an HTML entity is stored as typed, not decoded. */
+    public function testEntitiesAreStoredAsTyped(): void
+    {
+        $id = TestDatabase::BOT_PUBLIC_ID;
+        $this->browser->submit("admin/greetings/{$id}", ['hitext' => '', 'wbtext' => '', 'greetname' => ['a&amp;b'], 'greethello' => ['&lt;3'], 'greetwb' => ['']]);
+        $this->browser->submit("admin/quiz/{$id}", ['quiztitles' => ['&quot;Q&quot;'], 'quizquestions' => ['1 &lt; 2?'], 'quizanswers' => ['ja']]);
+        $this->browser->submit("admin/ki/{$id}", ['kireg' => ['&lt;b&gt;'], 'kiout' => ['&amp;'], 'kimode' => ['1'], 'kibname' => ['0'], 'kigmode' => ['0']]);
+
+        $bot = $this->bot();
+        $this->assertSame('a&amp;b', $bot['b_greetname']);
+        $this->assertSame('&lt;3', $bot['b_greethello']);
+        $this->assertSame('&quot;Q&quot;', $bot['b_quiztitles']);
+        $this->assertSame('1 &lt; 2?', $bot['b_quizquestions']);
+        $this->assertSame('&lt;b&gt;', $bot['b_kireg']);
+        $this->assertSame('&amp;', $bot['b_kiout']);
+    }
+
     public function testCalendar(): void
     {
         $response = $this->browser->submit('admin/calendar/' . TestDatabase::BOT_PUBLIC_ID, [

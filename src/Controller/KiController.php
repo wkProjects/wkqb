@@ -40,7 +40,7 @@ final class KiController extends Controller
             if (trim($reg) === '' || trim($outputs[$key] ?? '') === '') {
                 continue; // an empty search text or reaction deletes the entry
             }
-            if (($modes[$key] ?? '') === '1' && !PythonRegex::isValid(html_entity_decode($reg, ENT_QUOTES, 'UTF-8'))) {
+            if (($modes[$key] ?? '') === '1' && !PythonRegex::isValid($reg)) {
                 // the bot (Python) would crash on it, see Wkqb\Bot\PythonRegex
                 $notes[] = ['type' => 'warning', 'text' => 'Der reguläre Ausdruck "' . $reg . '" ist ungültig und wurde entfernt!'];
                 continue;
@@ -55,11 +55,11 @@ final class KiController extends Controller
         $this->app->db->query(
             'UPDATE `bots` SET `b_kireg` = ?, `b_kiout` = ?, `b_kimode` = ?, `b_kibname` = ?, `b_kigmode` = ?, `b_kifluest` = ? WHERE `b_id` = ?',
             [
-                trim(html_entity_decode(implode("\n", $newRegs), ENT_QUOTES, 'UTF-8')),
-                trim(html_entity_decode(implode("\n", $newOutputs), ENT_QUOTES, 'UTF-8')),
-                trim(html_entity_decode(implode("\n", $newModes), ENT_QUOTES)),
-                trim(html_entity_decode(implode("\n", $newBotNames), ENT_QUOTES)),
-                trim(html_entity_decode(implode("\n", $newGuestModes), ENT_QUOTES)),
+                trim(implode("\n", $newRegs)),
+                trim(implode("\n", $newOutputs)),
+                trim(implode("\n", $newModes)),
+                trim(implode("\n", $newBotNames)),
+                trim(implode("\n", $newGuestModes)),
                 $this->checked('kifluest'),
                 $bot['id'],
             ],

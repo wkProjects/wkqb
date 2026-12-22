@@ -138,7 +138,7 @@ CREATE TABLE `sessions` (
   `sess_time` int(10) unsigned NOT NULL COMMENT 'last written (Unix time)',
   PRIMARY KEY (`sess_id`),
   KEY `sess_lifetime_idx` (`sess_lifetime`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Login-Sitzungen (Wkqb\\Session)';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Login-Sitzungen (WkProjects\\WebCore\\Session)';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `system_logs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -196,7 +196,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0006-add-user-banned-and-mail-key.sql'),
 ('0007-add-bot-public-id.sql'),
 ('0008-name-lists-one-per-line.sql'),
-('0009-drop-user-bots-name-copies.sql');
+('0009-drop-user-bots-name-copies.sql'),
+('0010-sessions-table-comment.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

@@ -446,11 +446,9 @@ final class AccountTest extends WebTestCase
         $this->assertArrayNotHasKey('set-cookie', $response->headers);
     }
 
-    public function testOldLogoutLinkDoesNotLogOut(): void
+    public function testGetLogoutDoesNotLogOut(): void
     {
-        $response = $this->browser->get('logout');
-        $this->assertSame(301, $response->status);
-        $this->assertSame('/start', $response->header('Location'));
+        $this->assertSame(405, $this->browser->get('logout')->status, 'POST only');
         $this->assertOk($this->browser->get('changedata'), 'still logged in');
     }
 

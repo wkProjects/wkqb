@@ -44,7 +44,6 @@ return static function (RoutingConfigurator $routes): void {
 
     // public pages
     $routes->add('home', '/')->methods(['GET'])->controller([StartController::class, 'show']);
-    $routes->add('index_php', '/index.php')->methods(['GET'])->controller([StartController::class, 'show']);
     $routes->add('start', '/start')->methods(['GET'])->controller([StartController::class, 'show']);
     $routes->add('impressum', '/impressum')->methods(['GET'])->controller([LegalController::class, 'impressum']);
     $routes->add('nutzungsbedingungen', '/nutzungsbedingungen')->methods(['GET'])->controller([LegalController::class, 'nutzungsbedingungen']);
@@ -56,19 +55,16 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('help_setup', '/hilfe/einrichten')->methods(['GET'])->controller([HelpController::class, 'setup']);
     $routes->add('login_form', '/login')->methods(['GET'])->controller([AuthController::class, 'form']);
     $routes->add('login', '/login')->methods(['POST'])->controller([AuthController::class, 'login']);
-    // Logout is a form (POST), so links and images on other sites can't log anyone out; old links just go to the start page
+    // Logout is a form (POST), so links and images on other sites can't log anyone out
     $routes->add('logout', '/logout')->methods(['POST'])->controller([AuthController::class, 'logout']);
-    $routes->add('logout_link', '/logout')->methods(['GET'])->controller($redirect('/start'));
     $routes->add('password', '/passwort')->methods(['GET'])->controller([PasswordController::class, 'request']);
     $routes->add('password_send', '/passwort')->methods(['POST'])->controller([PasswordController::class, 'sendLink']);
     $routes->add('password_form', '/passwort/{token}')->methods(['GET'])->controller([PasswordController::class, 'resetForm']);
     $routes->add('password_reset', '/passwort/{token}')->methods(['POST'])->controller([PasswordController::class, 'reset']);
-    $routes->add('lostpw', '/lostpw')->methods(['GET'])->controller($redirect('/passwort'));
     // the captcha widget's challenge (Captcha)
     $routes->add('register_challenge', '/register/challenge')->methods(['GET'])->controller([RegistrationController::class, 'challenge']);
     $routes->add('register_form', '/register')->methods(['GET'])->controller([RegistrationController::class, 'form']);
     $routes->add('register', '/register')->methods(['POST'])->controller([RegistrationController::class, 'register']);
-    $routes->add('changelog', '/changelog')->methods(['GET'])->controller($redirect('https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805', 302));
 
     $member = $routes->collection('member_')->defaults(['_login' => true]);
 

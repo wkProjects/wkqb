@@ -53,7 +53,6 @@ final class RoutesTest extends TestCase
     public static function urls(): iterable
     {
         yield 'start' => ['GET', '/', StartController::class . '::show []', false];
-        yield 'old start' => ['GET', '/index.php', StartController::class . '::show []', false];
         yield 'help' => ['GET', '/hilfe/', HelpController::class . '::index []', false];
         yield 'help page' => ['GET', '/hilfe/befehle', HelpController::class . '::commands []', false];
         yield 'bot config' => ['GET', '/api/config.php', ApiController::class . '::config []', false];
@@ -78,9 +77,6 @@ final class RoutesTest extends TestCase
     /** @return iterable<string, array{string, string, int}> */
     public static function redirects(): iterable
     {
-        yield 'logout link' => ['/logout', '/start', 301];
-        yield 'old password page' => ['/lostpw', '/passwort', 301];
-        yield 'changelog' => ['/changelog', 'https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805', 302];
         yield 'bot page without bot' => ['/admin/quotes', '/admin/start', 302];
         yield 'bot log without bot' => ['/admin/log/', '/admin/start', 302];
     }

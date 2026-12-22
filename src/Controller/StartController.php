@@ -6,7 +6,7 @@ namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
 
-/** The public start page (/, /index.php, /start). */
+/** The public start page (/, /start). */
 final class StartController extends Controller
 {
     public function show(): Response

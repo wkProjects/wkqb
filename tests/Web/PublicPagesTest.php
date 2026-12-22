@@ -13,7 +13,7 @@ final class PublicPagesTest extends WebTestCase
     /** @return iterable<string, array{string}> */
     public static function pages(): iterable
     {
-        foreach (['/', '/start', '/index.php', '/impressum', '/datenschutz', '/nutzungsbedingungen', '/hilfe', '/hilfe/befehle', '/hilfe/spiele', '/hilfe/punkte', '/hilfe/einrichten', '/login', '/passwort'] as $path) {
+        foreach (['/', '/start', '/impressum', '/datenschutz', '/nutzungsbedingungen', '/hilfe', '/hilfe/befehle', '/hilfe/spiele', '/hilfe/punkte', '/hilfe/einrichten', '/login', '/passwort'] as $path) {
             yield $path => [$path];
         }
     }
@@ -70,14 +70,6 @@ final class PublicPagesTest extends WebTestCase
         $this->assertRedirect($this->browser->get('/admin/config/abc'), '/admin/start');
     }
 
-    public function testChangelogRedirects(): void
-    {
-        $this->assertRedirect(
-            $this->browser->get('/changelog'),
-            'https://www.webkicks.de/forum/viewtopic.php?f=29&t=22805',
-        );
-    }
-
     public function testBotPageWithoutNumberRedirectsToStart(): void
     {
         $this->assertRedirect($this->browser->get('/admin/config'), '/admin/start');
@@ -94,12 +86,5 @@ final class PublicPagesTest extends WebTestCase
     public function testStaticFileIsServed(): void
     {
         $this->assertSame(200, $this->browser->get('/style/style.css')->status);
-    }
-
-    public function testOldPasswordPageRedirects(): void
-    {
-        $response = $this->browser->get('/lostpw');
-        $this->assertSame(301, $response->status, 'permanent');
-        $this->assertSame('/passwort', $response->header('Location'));
     }
 }

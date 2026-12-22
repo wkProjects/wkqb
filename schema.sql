@@ -196,7 +196,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0004-rename-user-columns.sql'),
 ('0005-rename-reset-request-columns.sql'),
 ('0006-add-user-banned-and-mail-key.sql'),
-('0007-add-bot-public-id.sql');
+('0007-add-bot-public-id.sql'),
+('0008-name-lists-one-per-line.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

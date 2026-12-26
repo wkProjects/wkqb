@@ -21,6 +21,7 @@ use Wkqb\Controller\KiController;
 use Wkqb\Controller\LegalController;
 use Wkqb\Controller\LogController;
 use Wkqb\Controller\MasterController;
+use Wkqb\Controller\MetricsController;
 use Wkqb\Controller\PasswordController;
 use Wkqb\Controller\PointsController;
 use Wkqb\Controller\QuizController;
@@ -112,12 +113,13 @@ return static function (RoutingConfigurator $routes): void {
     $member->add('bot_start', '/js/botlogin.php')->methods(['POST'])->controller([BotActionController::class, 'start']);
     $member->add('bot_stop', '/js/botlogout.php')->methods(['POST'])->controller([BotActionController::class, 'stop']);
 
-    // machine endpoints: bot config (the URL is in the bots' k8s secrets), number of running bots
+    // machine endpoints: bot config (the URL is in the bots' k8s secrets), number of running bots, monitoring
     // (the scheduled jobs are console commands, see bin/console)
     $routes->add('api_config', '/api/config.php')->methods(['GET'])->controller([ApiController::class, 'config']);
     $routes->add('api_ignored', '/api/ignored.php')->methods(['POST'])->controller([ApiController::class, 'ignored']);
     $routes->add('api_points', '/api/points.php')->methods(['GET', 'POST'])->controller([ApiController::class, 'points']);
     $routes->add('countbots', '/countbots.php')->methods(['GET'])->controller([ApiController::class, 'countBots']);
+    $routes->add('metrics', '/metrics')->methods(['GET'])->controller([MetricsController::class, 'show']);
 
     // recoloured hangman images: the URLs are in chat messages of the bots
     $routes->add('hangman_image', '/hangman/{mode}/{color}/hm{count}.gif')

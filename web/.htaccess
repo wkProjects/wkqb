@@ -1,4 +1,6 @@
 # Static files are served directly, everything else goes to the front controller (see config/routes.php).
 RewriteEngine On
+# Apache doesn't hand this header to PHP by itself; /metrics needs it (bearer token)
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.php [L,QSA]

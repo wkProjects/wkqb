@@ -103,6 +103,13 @@ final class BotPodTest extends TestCase
         self::assertSame('ImagePullBackOff', $pod->reason);
     }
 
+    public function testStartedOnlyInPhaseRunning(): void
+    {
+        self::assertTrue(self::pod(['phase' => 'Running'])->started);
+        self::assertFalse(self::pod(['phase' => 'Pending'])->started);
+        self::assertFalse(self::pod(['phase' => 'Unknown'])->started);
+    }
+
     public function testActiveStates(): void
     {
         self::assertTrue(BotPodState::Running->isActive());

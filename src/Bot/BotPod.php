@@ -20,6 +20,7 @@ final readonly class BotPod
      * @param string   $reason   e.g. "Error", "OOMKilled", "Evicted", "ImagePullBackOff"
      * @param string   $image       the image of the spec, e.g. "ghcr.io/wkprojects/wkqb:main"
      * @param ?string  $imageDigest what that image was when the pod pulled it, e.g. "sha256:6ebb…" (only once it runs)
+     * @param bool     $started     whether the cluster reports it as running; false while it is still starting
      */
     public function __construct(
         public string $name,
@@ -28,6 +29,7 @@ final readonly class BotPod
         public string $reason = '',
         public string $image = '',
         public ?string $imageDigest = null,
+        public bool $started = false,
     ) {
     }
 
@@ -63,7 +65,7 @@ final readonly class BotPod
                 $exitCode = isset($terminated['exitCode']) && is_numeric($terminated['exitCode']) ? (int) $terminated['exitCode'] : null;
                 return new self($name, BotPodState::Crashed, $exitCode, (string) ($terminated['reason'] ?? ($reason !== '' ? $reason : 'Error')));
             case 'Running':
-                return new self($name, BotPodState::Running, image: self::image($pod), imageDigest: self::imageDigest($status));
+                return new self($name, BotPodState::Running, image: self::image($pod), imageDigest: self::imageDigest($status), started: true);
             default:   // "Unknown": the node can't be reached
                 return new self($name, BotPodState::Running);
         }

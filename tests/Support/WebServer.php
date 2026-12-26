@@ -16,6 +16,9 @@ final class WebServer
     /** Signs the captcha's challenges (Wkqb\Captcha); tests sign their own with it, see RegistrationTest */
     public const ALTCHA_HMAC_KEY = 'test-altcha-key';
 
+    /** Bearer token of /metrics */
+    public const METRICS_TOKEN = 'test-metrics-token';
+
     private static ?self $instance = null;
 
     /** @var resource */
@@ -53,6 +56,7 @@ final class WebServer
             'COOLIFY_URL' => rtrim($this->url, '/'),
             'SODIUM_KEY' => self::SODIUM_KEY,
             'ALTCHA_HMAC_KEY' => self::ALTCHA_HMAC_KEY,
+            'METRICS_TOKEN' => self::METRICS_TOKEN,
             'KUBE_API_ENDPOINT' => $this->url . '__k8s',
             'KUBE_API_TOKEN' => FakeKubernetes::TOKEN,
             'KUBE_CA_CERT' => '',

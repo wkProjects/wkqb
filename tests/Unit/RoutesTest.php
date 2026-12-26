@@ -14,6 +14,7 @@ use Wkqb\Controller\BotActionController;
 use Wkqb\Controller\ConfigController;
 use Wkqb\Controller\HelpController;
 use Wkqb\Controller\LogController;
+use Wkqb\Controller\MetricsController;
 use Wkqb\Controller\StartController;
 use WkProjects\WebCore\Http\Dispatcher;
 
@@ -60,6 +61,7 @@ final class RoutesTest extends TestCase
         yield 'points API POST' => ['POST', '/api/points.php', ApiController::class . '::points []', false];
         yield 'ignored API' => ['POST', '/api/ignored.php', ApiController::class . '::ignored []', false];
         yield 'bot count' => ['GET', '/countbots.php', ApiController::class . '::countBots []', false];
+        yield 'metrics' => ['GET', '/metrics', MetricsController::class . '::show []', false];
         yield 'bot page' => ['GET', '/admin/config/2', ConfigController::class . '::show {"id":"2"}', true];
         yield 'bot page save' => ['POST', '/admin/config/2', ConfigController::class . '::save {"id":"2"}', true];
         yield 'bot log' => ['GET', '/admin/log/1/', LogController::class . '::show {"id":"1"}', true];

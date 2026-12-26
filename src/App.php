@@ -49,6 +49,8 @@ final class App
         public readonly Captcha $captcha,
         /** Public address without trailing slash (Url::site()), '' if not configured */
         public readonly string $siteUrl,
+        /** Bearer token for /metrics (METRICS_TOKEN), '' if not configured */
+        #[\SensitiveParameter] public readonly string $metricsToken = '',
     ) {
     }
 
@@ -76,7 +78,7 @@ final class App
             $secrets->decrypt(...),
             $siteUrl,
         );
-        return new self($db, $bots, $log, $secrets, $chats, Mail::fromEnv($env, new Address('system@wkqb.de', 'wkQB')), Captcha::fromEnv($db, $env), $siteUrl);
+        return new self($db, $bots, $log, $secrets, $chats, Mail::fromEnv($env, new Address('system@wkqb.de', 'wkQB')), Captcha::fromEnv($db, $env), $siteUrl, (string) ($env['METRICS_TOKEN'] ?? ''));
     }
 
     /** Set by web/index.php for the request; there is none on the command line. */

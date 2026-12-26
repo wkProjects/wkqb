@@ -107,6 +107,24 @@ final class BotController
     }
 
     /**
+     * The active bots for monitoring. Unlike in runningBotIds(), a bot whose pod is still starting is counted
+     * separately: if the image can't be pulled, supervise() replaces the stuck pods with new ones again and again.
+     *
+     * @return array{running: int, starting: int}
+     */
+    public function countByState(): array
+    {
+        $counts = ['running' => 0, 'starting' => 0];
+        foreach ($this->pods() as $pods) {
+            $active = array_filter($pods, static fn (BotPod $pod): bool => $pod->state === BotPodState::Running);
+            if ($active !== []) {
+                $counts[array_any($active, static fn (BotPod $pod): bool => $pod->started) ? 'running' : 'starting']++;
+            }
+        }
+        return $counts;
+    }
+
+    /**
      * Deletes the bot, its managers' assignments and its points. Callers make sure it isn't running (isRunning());
      * a leftover pod and secret are removed by the next supervise().
      */

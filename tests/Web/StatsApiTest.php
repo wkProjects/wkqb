@@ -6,12 +6,13 @@ namespace Wkqb\Tests\Web;
 
 use WkProjects\WebCore\Database;
 use Wkqb\Bot\MessageCounts;
+use Wkqb\Tests\Support\FakeKubernetes;
 use Wkqb\Tests\Support\TestDatabase;
 use Wkqb\Tests\Support\TestEnv;
 use Wkqb\Tests\Support\WebServer;
 use Wkqb\Tests\Support\WebTestCase;
 
-/** /api/stats.php, the message counts the bots report; the contract is described at ApiController::stats(). */
+/** /api/stats.php, the message counts and the sign of life the bots report; the contract is described at ApiController::stats(). */
 final class StatsApiTest extends WebTestCase
 {
     private const URL = 'api/stats.php?b_id=' . TestDatabase::BOT_ID;
@@ -20,6 +21,7 @@ final class StatsApiTest extends WebTestCase
     {
         TestDatabase::run('DELETE FROM `message_counts`');
         TestDatabase::run('DELETE FROM `message_counts_daily`');
+        TestDatabase::run('UPDATE `bots` SET `b_received` = NULL');
         parent::tearDown();
     }
 
@@ -49,6 +51,13 @@ final class StatsApiTest extends WebTestCase
             $totals[(string) $row['kind']] = (int) $row['total'];
         }
         return $totals;
+    }
+
+    /** How many seconds ago the bot last received something, as stored; null if it never reported that. */
+    private static function receivedSecondsAgo(): ?int
+    {
+        $ago = TestDatabase::value('SELECT TIMESTAMPDIFF(SECOND, `b_received`, NOW()) FROM `bots` WHERE `b_id` = ?', [TestDatabase::BOT_ID]);
+        return $ago === null ? null : (int) $ago;
     }
 
     public function testReportsAddUp(): void
@@ -156,6 +165,52 @@ final class StatsApiTest extends WebTestCase
         $this->assertSame([], self::daily());
     }
 
+    public function testTheSignOfLifeIsKeptForTheBot(): void
+    {
+        $this->assertNull(self::receivedSecondsAgo());
+
+        // a quiet chat: nothing counted, but the keep-alives arrive
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => new \stdClass(), 'received_seconds_ago' => 0]));
+        $this->assertEqualsWithDelta(0, self::receivedSecondsAgo(), 5);
+        $this->assertSame([], self::totals());
+
+        // the chat is gone: the time stands still, the reports go on
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['own' => 1], 'received_seconds_ago' => 1000]));
+        $this->assertEqualsWithDelta(1000, self::receivedSecondsAgo(), 5);
+        $this->assertSame(['own' => 1], self::totals());
+
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => new \stdClass(), 'received_seconds_ago' => 2_592_000]));
+        $this->assertEqualsWithDelta(2_592_000, self::receivedSecondsAgo(), 5);
+    }
+
+    /** A bot that has read nothing since its start, or an older bot: what was reported before stays. */
+    public function testAReportWithoutTheSignOfLifeLeavesItAlone(): void
+    {
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['other' => 1]]));
+        $this->assertNull(self::receivedSecondsAgo());
+
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['other' => 1], 'received_seconds_ago' => 100]));
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['other' => 1]]));
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['other' => 1], 'received_seconds_ago' => null]));
+
+        $this->assertEqualsWithDelta(100, self::receivedSecondsAgo(), 5);
+        $this->assertSame(['other' => 4], self::totals());
+    }
+
+    public function testTheBotsThatReceiveShowOnTheMetricsPage(): void
+    {
+        FakeKubernetes::putBotPod(TestDatabase::BOT_ID);
+        $metrics = fn (): string => $this->browser->get('metrics', ['Authorization' => 'Bearer ' . WebServer::METRICS_TOKEN])->body;
+        $this->assertStringContainsString("wkqb_bots_receiving 0\n", $metrics());
+
+        $this->browser->postJson(self::URL, ['messages' => new \stdClass(), 'received_seconds_ago' => 61]);
+        $this->assertStringContainsString("wkqb_bots_receiving 1\n", $metrics());
+
+        $this->browser->postJson(self::URL, ['messages' => new \stdClass(), 'received_seconds_ago' => 600]);
+        $this->assertStringContainsString("wkqb_bots{state=\"running\"} 1\n", $metrics());
+        $this->assertStringContainsString("wkqb_bots_receiving 0\n", $metrics());
+    }
+
     public function testInvalidRequests(): void
     {
         $invalid = [
@@ -170,6 +225,12 @@ final class StatsApiTest extends WebTestCase
             'no kind' => ['messages' => ['Other kind' => 1]],
             'label injection' => ['messages' => ["other\"} 1\nwkqb_bots{state=\"running" => 1]],
             'a valid kind beside an invalid one' => ['messages' => ['ki' => 1, 'other' => -1]],
+            'only the sign of life' => ['received_seconds_ago' => 5],
+            'a third key' => ['messages' => ['other' => 1], 'received_seconds_ago' => 5, 'reset' => true],
+            'seconds as text' => ['messages' => ['other' => 1], 'received_seconds_ago' => '5'],
+            'a fraction of a second' => ['messages' => ['other' => 1], 'received_seconds_ago' => 1.5],
+            'in the future' => ['messages' => ['other' => 1], 'received_seconds_ago' => -1],
+            'too long ago' => ['messages' => ['other' => 1], 'received_seconds_ago' => 2_592_001],
         ];
         foreach ($invalid as $what => $request) {
             $response = $this->browser->postJson(self::URL, $request);
@@ -182,6 +243,7 @@ final class StatsApiTest extends WebTestCase
 
         $this->assertSame([], self::totals());
         $this->assertSame([], self::daily());
+        $this->assertNull(self::receivedSecondsAgo());
     }
 
     public function testTheLargestCount(): void

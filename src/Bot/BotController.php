@@ -37,6 +37,13 @@ final class BotController
     /** The cron job runs every 5 minutes, so this covers 3 runs with some slack */
     public const LOGIN_FAILURE_WINDOW = 1800;
 
+    /**
+     * A bot receives if it read something from its chat stream within this many seconds. It reports that about once
+     * a minute, and Webkicks sends a keep-alive every minute, so this allows for some lost reports and for one login
+     * after a dead stream (the bot notices that after 3 minutes).
+     */
+    public const RECEIVING_WINDOW = 300;
+
     /** Logger of the crash entries in the bot log; they are counted for MAX_CRASHES */
     public const CRASH_LOGGER = 'Absturz';
     public const SUPERVISOR_LOGGER = 'Überwachung';
@@ -110,18 +117,48 @@ final class BotController
      * The active bots for monitoring. Unlike in runningBotIds(), a bot whose pod is still starting is counted
      * separately: if the image can't be pulled, supervise() replaces the stuck pods with new ones again and again.
      *
-     * @return array{running: int, starting: int}
+     * "receiving" are those of the running bots that read something from their chat in the last RECEIVING_WINDOW
+     * seconds (received()). A running pod alone doesn't say that: the bot may be logging in again and again, or
+     * Webkicks may have stopped sending. So receiving is never more than running, and less means that some bot has
+     * lost its chat. A bot that has just started isn't receiving until its first report, a minute later, and a bot
+     * too old to report it never is.
+     *
+     * @return array{running: int, starting: int, receiving: int}
      */
     public function countByState(): array
     {
-        $counts = ['running' => 0, 'starting' => 0];
-        foreach ($this->pods() as $pods) {
+        $counts = ['running' => 0, 'starting' => 0, 'receiving' => 0];
+        $running = [];
+        foreach ($this->pods() as $botId => $pods) {
             $active = array_filter($pods, static fn (BotPod $pod): bool => $pod->state === BotPodState::Running);
-            if ($active !== []) {
-                $counts[array_any($active, static fn (BotPod $pod): bool => $pod->started) ? 'running' : 'starting']++;
+            if ($active === []) {
+                continue;
+            }
+            if (array_any($active, static fn (BotPod $pod): bool => $pod->started)) {
+                $counts['running']++;
+                $running[] = (string) $botId;
+            } else {
+                $counts['starting']++;
             }
         }
+        if ($running !== []) {
+            $counts['receiving'] = (int) $this->db->value(
+                'SELECT COUNT(*) FROM `bots` WHERE `b_id` IN (' . implode(', ', array_fill(0, count($running), '?')) . ')
+                 AND `b_received` > NOW() - INTERVAL ? SECOND',
+                [...$running, self::RECEIVING_WINDOW],
+            );
+        }
         return $counts;
+    }
+
+    /**
+     * The bot's sign of life: it read something from its chat stream $secondsAgo, by its own report
+     * (/api/stats.php). That is any line, also the keep-alive Webkicks sends every minute, so the time says whether
+     * the bot is connected, not whether somebody is chatting. Only the latest time is kept.
+     */
+    public function received(string $botId, int $secondsAgo): void
+    {
+        $this->db->query('UPDATE `bots` SET `b_received` = NOW() - INTERVAL ? SECOND WHERE `b_id` = ?', [$secondsAgo, $botId]);
     }
 
     /**

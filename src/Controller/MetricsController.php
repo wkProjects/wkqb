@@ -9,8 +9,8 @@ use Wkqb\Bot\MessageCounts;
 use Wkqb\Kubernetes\KubernetesException;
 
 /**
- * GET /metrics — the number of bots by state and what the bots read and sent in their chats by kind, for monitoring,
- * in the Prometheus text format. Grafana Cloud fetches it ("Metrics Endpoint") and sends METRICS_TOKEN as bearer
+ * GET /metrics — the number of bots by state, how many of the running ones still receive their chat, and what the
+ * bots read and sent in their chats by kind, for monitoring, in the Prometheus text format. Grafana Cloud fetches it ("Metrics Endpoint") and sends METRICS_TOKEN as bearer
  * token. Without METRICS_TOKEN the page doesn't exist.
  */
 final class MetricsController extends Controller
@@ -42,6 +42,9 @@ final class MetricsController extends Controller
             . "# TYPE wkqb_bots gauge\n"
             . "wkqb_bots{state=\"running\"} {$counts['running']}\n"
             . "wkqb_bots{state=\"starting\"} {$counts['starting']}\n"
+            . "# HELP wkqb_bots_receiving Number of running bots that read something from their chat in the last 5 minutes, keep-alives included.\n"
+            . "# TYPE wkqb_bots_receiving gauge\n"
+            . "wkqb_bots_receiving {$counts['receiving']}\n"
             . "# HELP wkqb_messages_total Chat lines all bots read or sent since counting began, by kind.\n"
             . "# TYPE wkqb_messages_total counter\n"
             . $messages,

@@ -67,6 +67,7 @@ CREATE TABLE `bots` (
   `b_running` tinyint(1) NOT NULL DEFAULT 0,
   `b_debug` tinyint(1) NOT NULL DEFAULT 0,
   `b_branch` varchar(32) DEFAULT '',
+  `b_received` timestamp NULL DEFAULT NULL COMMENT 'Wann der Bot zuletzt etwas aus seinem Chat gelesen hat, auch ein Keep-Alive (meldet er selbst)',
   PRIMARY KEY (`b_id`),
   UNIQUE KEY `b_public_id` (`b_public_id`),
   KEY `b_autostart` (`b_autostart`),
@@ -219,7 +220,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0010-sessions-table-comment.sql'),
 ('0011-create-message-counts.sql'),
 ('0012-message-counts-table-comment.sql'),
-('0013-create-message-counts-daily.sql');
+('0013-create-message-counts-daily.sql'),
+('0014-add-bot-received.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

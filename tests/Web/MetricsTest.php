@@ -17,6 +17,8 @@ final class MetricsTest extends WebTestCase
     protected function tearDown(): void
     {
         TestDatabase::run('DELETE FROM `message_counts`');
+        TestDatabase::run("DELETE FROM `bots` WHERE `b_id` <> ?", [TestDatabase::BOT_ID]);
+        TestDatabase::run('UPDATE `bots` SET `b_received` = NULL');
         parent::tearDown();
     }
 
@@ -36,6 +38,9 @@ final class MetricsTest extends WebTestCase
             . "# TYPE wkqb_bots gauge\n"
             . "wkqb_bots{state=\"running\"} 0\n"
             . "wkqb_bots{state=\"starting\"} 0\n"
+            . "# HELP wkqb_bots_receiving Number of running bots that read something from their chat in the last 5 minutes, keep-alives included.\n"
+            . "# TYPE wkqb_bots_receiving gauge\n"
+            . "wkqb_bots_receiving 0\n"
             . "# HELP wkqb_messages_total Chat lines all bots read or sent since counting began, by kind.\n"
             . "# TYPE wkqb_messages_total counter\n"
             . implode('', array_map(static fn (string $kind): string => "wkqb_messages_total{kind=\"{$kind}\"} 0\n", self::KINDS)),
@@ -70,6 +75,47 @@ final class MetricsTest extends WebTestCase
 
         $this->assertStringContainsString("wkqb_bots{state=\"running\"} 2\n", $body);
         $this->assertStringContainsString("wkqb_bots{state=\"starting\"} 1\n", $body);
+    }
+
+    /** A bot like the seeded one, for the tests that need several. */
+    private static function addBot(string $botId): void
+    {
+        TestDatabase::run(
+            'INSERT INTO `bots` (`b_id`, `b_server`, `b_cid`, `b_name`, `b_sodium_pw`, `b_sodium_nonce`)
+             SELECT ?, `b_server`, `b_cid`, ?, `b_sodium_pw`, `b_sodium_nonce` FROM `bots` WHERE `b_id` = ?',
+            [$botId, "Bot{$botId}", TestDatabase::BOT_ID],
+        );
+    }
+
+    private static function received(string $botId, string $ago): void
+    {
+        TestDatabase::run("UPDATE `bots` SET `b_received` = NOW() - INTERVAL {$ago} WHERE `b_id` = ?", [$botId]);
+    }
+
+    public function testCountsTheRunningBotsThatReceive(): void
+    {
+        foreach (['1234567890', 'aaaaaaaaaa', 'bbbbbbbbbb', 'cccccccccc', 'dddddddddd'] as $botId) {
+            self::addBot($botId);
+        }
+        FakeKubernetes::putBotPod(TestDatabase::BOT_ID);
+        self::received(TestDatabase::BOT_ID, '10 SECOND');
+        FakeKubernetes::putBotPod('1234567890');
+        self::received('1234567890', '290 SECOND');
+        // running, but its chat is gone: the stream is dead or the login fails
+        FakeKubernetes::putBotPod('aaaaaaaaaa');
+        self::received('aaaaaaaaaa', '310 SECOND');
+        // running, but it never reported: just started, or too old to know how
+        FakeKubernetes::putBotPod('bbbbbbbbbb');
+        // stopped a moment ago, or still starting: what it reported last doesn't count
+        self::received('cccccccccc', '10 SECOND');
+        FakeKubernetes::putBotPod('dddddddddd', ['phase' => 'Pending']);
+        self::received('dddddddddd', '10 SECOND');
+
+        $body = $this->metrics()->body;
+
+        $this->assertStringContainsString("wkqb_bots{state=\"running\"} 4\n", $body);
+        $this->assertStringContainsString("wkqb_bots{state=\"starting\"} 1\n", $body);
+        $this->assertStringContainsString("wkqb_bots_receiving 2\n", $body);
     }
 
     public function testNeedsTheToken(): void

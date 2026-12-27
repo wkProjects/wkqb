@@ -14,12 +14,15 @@ use Wkqb\Kubernetes\KubernetesException;
 use function Symfony\Component\Clock\now;
 
 /**
- * Machine endpoints: the config download of the bots, their ignore list, points and message counts, and the number of
- * running bots.
+ * Machine endpoints: the config download of the bots, their ignore list, points, message counts and sign of life, and
+ * the number of running bots.
  * The bot id is the only credential, as before: knowing it is enough to add the bot to an account.
  */
 final class ApiController extends Controller
 {
+    /** "received_seconds_ago" of a stats request: a bot without its chat gives up after some hours, this is 30 days */
+    private const MAX_SECONDS_AGO = 2_592_000;
+
     /**
      * GET /api/config.php?b_id=… — the bots download their config on start and on !reload
      * (WKQB_CONFIG_URL in their k8s secret). The bot id is the only credential, as before.
@@ -162,11 +165,15 @@ final class ApiController extends Controller
 
     /**
      * POST /api/stats.php?b_id=… with a JSON object — what the bot read and sent in its chat since its last report,
-     * by kind (Wkqb\Bot\MessageCounts::KINDS), about once a minute:
-     *     {"messages": {"custom_command": 3, "other": 120}} → {"ok": true}
+     * by kind (Wkqb\Bot\MessageCounts::KINDS), and how long ago it last read anything from its chat stream, about once
+     * a minute:
+     *     {"messages": {"custom_command": 3, "other": 120}, "received_seconds_ago": 12} → {"ok": true}
      * The counts are added to the totals of all bots, which /metrics shows, and to those of the day; they aren't kept
      * per bot. Kinds this
      * version doesn't know are left out without an error, so the bot needn't be as old as the web interface.
+     * "received_seconds_ago" is the bot's sign of life (BotController::received()): it counts every line of the
+     * stream, also Webkicks' keep-alive every minute, so "messages" is often empty beside it. A bot leaves it out
+     * until it has read something (and older bots don't know it): then the time it reported before stays.
      */
     public function stats(): Response
     {
@@ -175,14 +182,19 @@ final class ApiController extends Controller
             return self::json((string) json_encode(['error' => 'invalid bot id']), 400);
         }
         $request = json_decode((string) stream_get_contents($this->request->getContent(true), 65536), true);
-        $counts = is_array($request) && count($request) === 1 ? self::messageCounts($request['messages'] ?? null) : null;
-        if ($counts === null) {
+        $known = is_array($request) && array_diff_key($request, ['messages' => true, 'received_seconds_ago' => true]) === [];
+        $counts = $known ? self::messageCounts($request['messages'] ?? null) : null;
+        $secondsAgo = $known ? $request['received_seconds_ago'] ?? null : null;
+        if ($counts === null || ($secondsAgo !== null && (!is_int($secondsAgo) || $secondsAgo < 0 || $secondsAgo > self::MAX_SECONDS_AGO))) {
             return self::json((string) json_encode(['error' => 'invalid request']), 400);
         }
         if (!$this->app->db->exists('SELECT 1 FROM `bots` WHERE `b_id` = ?', [$botId])) {
             return self::json((string) json_encode(['error' => 'unknown bot']), 404);
         }
         (new MessageCounts($this->app->db))->add($counts, now());
+        if ($secondsAgo !== null) {
+            $this->app->bots->received($botId, $secondsAgo);
+        }
         return self::json((string) json_encode(['ok' => true]));
     }
 

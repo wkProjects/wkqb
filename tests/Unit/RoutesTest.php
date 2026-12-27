@@ -59,6 +59,7 @@ final class RoutesTest extends TestCase
         yield 'bot config' => ['GET', '/api/config.php', ApiController::class . '::config []', false];
         yield 'points API GET' => ['GET', '/api/points.php', ApiController::class . '::points []', false];
         yield 'points API POST' => ['POST', '/api/points.php', ApiController::class . '::points []', false];
+        yield 'stats API' => ['POST', '/api/stats.php', ApiController::class . '::stats []', false];
         yield 'ignored API' => ['POST', '/api/ignored.php', ApiController::class . '::ignored []', false];
         yield 'bot count' => ['GET', '/countbots.php', ApiController::class . '::countBots []', false];
         yield 'metrics' => ['GET', '/metrics', MetricsController::class . '::show []', false];

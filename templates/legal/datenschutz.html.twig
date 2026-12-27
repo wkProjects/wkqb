@@ -41,6 +41,7 @@
 		<h3>Chat-Nachrichten</h3>
 		<div class="part">
 			<p>Ein laufender Bot liest die Nachrichten in seinem Chat und an ihn geflüsterte Nachrichten, um auf Befehle zu reagieren, Spiele zu führen, User zu begrüßen und KI-Regeln anzuwenden. Dafür merkt er sich während er läuft auch, wer wann den Chat betreten hat. Das alles geschieht nur im Arbeitsspeicher; die Nachrichten werden nicht gespeichert.</p>
+			<p>Die Bots zählen außerdem mit, wie viele Chat-Zeilen sie lesen und selbst senden, getrennt nach Art: zum Beispiel eigener Befehl, Spiel, KI-Reaktion, Login oder automatischer Spruch. Gespeichert wird nur die Summe über alle Bots zusammen. Das sind reine Zahlen ohne Inhalte und ohne Nicknames, die sich weder einem User noch einem Chat oder Bot zuordnen lassen. Sie dienen der Überwachung des Betriebs und werden dafür zusammen mit der Zahl der laufenden Bots an den Monitoring-Dienst Grafana Cloud (Grafana Labs) übermittelt, der sie in der EU speichert.</p>
 			<p>Zur Fehlersuche kann der Administrator für einzelne Bots einen Debug-Modus einschalten. Dann schreibt der Bot die empfangenen Chat-Zeilen, auch geflüsterte, in sein technisches Protokoll. Dieses sieht nur der Administrator. Es besteht nur, solange der Bot läuft, und wird spätestens wenige Minuten nach seinem Ende gelöscht.</p>
 			<p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist das Interesse der Chat-Betreiber, einen Bot mit diesen Funktionen in ihrem Chat einzusetzen.</p>
 		</div>
@@ -87,6 +88,6 @@
 			</ul>
 			<p><strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Der Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO (euer Nickname in den Einstellungen eines Bots, das Lesen eurer Nachrichten durch einen Bot) könnt ihr jederzeit aus Gründen widersprechen, die sich aus eurer besonderen Situation ergeben. Schreibt dazu eine Mail an bs@chainbear.de.</p>
 			<p>Außerdem habt ihr das Recht, euch bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), insbesondere in dem EU-Land, in dem ihr wohnt.</p>
-			<p><small>Stand: November 2026</small></p>
+			<p><small>Stand: Dezember 2026</small></p>
 		</div>
 {% endblock %}

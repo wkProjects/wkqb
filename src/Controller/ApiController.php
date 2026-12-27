@@ -6,6 +6,7 @@ namespace Wkqb\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
 use Wkqb\Bot\ConfigExporter;
+use Wkqb\Bot\MessageCounts;
 use Wkqb\Bot\Points;
 use WkProjects\WebCore\Database;
 use Wkqb\Kubernetes\KubernetesException;
@@ -13,7 +14,8 @@ use Wkqb\Kubernetes\KubernetesException;
 use function Symfony\Component\Clock\now;
 
 /**
- * Machine endpoints: the config download of the bots, their ignore list and points, and the number of running bots.
+ * Machine endpoints: the config download of the bots, their ignore list, points and message counts, and the number of
+ * running bots.
  * The bot id is the only credential, as before: knowing it is enough to add the bot to an account.
  */
 final class ApiController extends Controller
@@ -156,6 +158,53 @@ final class ApiController extends Controller
             $changes[$name] = $amount;
         }
         return $changes;
+    }
+
+    /**
+     * POST /api/stats.php?b_id=… with a JSON object — what the bot read and sent in its chat since its last report,
+     * by kind (Wkqb\Bot\MessageCounts::KINDS), about once a minute:
+     *     {"messages": {"custom_command": 3, "other": 120}} → {"ok": true}
+     * The counts are added to the totals of all bots, which /metrics shows; they aren't kept per bot. Kinds this
+     * version doesn't know are left out without an error, so the bot needn't be as old as the web interface.
+     */
+    public function stats(): Response
+    {
+        $botId = $this->botId();
+        if ($botId === null) {
+            return self::json((string) json_encode(['error' => 'invalid bot id']), 400);
+        }
+        $request = json_decode((string) stream_get_contents($this->request->getContent(true), 65536), true);
+        $counts = is_array($request) && count($request) === 1 ? self::messageCounts($request['messages'] ?? null) : null;
+        if ($counts === null) {
+            return self::json((string) json_encode(['error' => 'invalid request']), 400);
+        }
+        if (!$this->app->db->exists('SELECT 1 FROM `bots` WHERE `b_id` = ?', [$botId])) {
+            return self::json((string) json_encode(['error' => 'unknown bot']), 404);
+        }
+        (new MessageCounts($this->app->db))->add($counts);
+        return self::json((string) json_encode(['ok' => true]));
+    }
+
+    /**
+     * The "messages" object of a stats request: at most 100 kinds (short names like the known ones) with whole
+     * numbers from 0 to MessageCounts::MAX_COUNT.
+     *
+     * @return array<string, int>|null null if invalid
+     */
+    private static function messageCounts(mixed $messages): ?array
+    {
+        if (!is_array($messages) || count($messages) > 100 || ($messages !== [] && array_is_list($messages))) {
+            return null;
+        }
+        $counts = [];
+        foreach ($messages as $kind => $count) {
+            $kind = (string) $kind;
+            if (preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $kind) !== 1 || !is_int($count) || $count < 0 || $count > MessageCounts::MAX_COUNT) {
+                return null;
+            }
+            $counts[$kind] = $count;
+        }
+        return $counts;
     }
 
     /**

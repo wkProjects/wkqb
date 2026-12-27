@@ -164,7 +164,8 @@ final class ApiController extends Controller
      * POST /api/stats.php?b_id=… with a JSON object — what the bot read and sent in its chat since its last report,
      * by kind (Wkqb\Bot\MessageCounts::KINDS), about once a minute:
      *     {"messages": {"custom_command": 3, "other": 120}} → {"ok": true}
-     * The counts are added to the totals of all bots, which /metrics shows; they aren't kept per bot. Kinds this
+     * The counts are added to the totals of all bots, which /metrics shows, and to those of the day; they aren't kept
+     * per bot. Kinds this
      * version doesn't know are left out without an error, so the bot needn't be as old as the web interface.
      */
     public function stats(): Response
@@ -181,7 +182,7 @@ final class ApiController extends Controller
         if (!$this->app->db->exists('SELECT 1 FROM `bots` WHERE `b_id` = ?', [$botId])) {
             return self::json((string) json_encode(['error' => 'unknown bot']), 404);
         }
-        (new MessageCounts($this->app->db))->add($counts);
+        (new MessageCounts($this->app->db))->add($counts, now());
         return self::json((string) json_encode(['ok' => true]));
     }
 

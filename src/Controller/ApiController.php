@@ -161,8 +161,8 @@ final class ApiController extends Controller
     }
 
     /**
-     * POST /api/stats.php?b_id=… with a JSON object — what the bot read in its chat since its last report, by kind
-     * (Wkqb\Bot\MessageCounts::KINDS), about once a minute:
+     * POST /api/stats.php?b_id=… with a JSON object — what the bot read and sent in its chat since its last report,
+     * by kind (Wkqb\Bot\MessageCounts::KINDS), about once a minute:
      *     {"messages": {"custom_command": 3, "other": 120}} → {"ok": true}
      * The counts are added to the totals of all bots, which /metrics shows; they aren't kept per bot. Kinds this
      * version doesn't know are left out without an error, so the bot needn't be as old as the web interface.

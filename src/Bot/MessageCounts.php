@@ -7,15 +7,16 @@ namespace Wkqb\Bot;
 use WkProjects\WebCore\Database;
 
 /**
- * What the bots read in their chats, counted by kind (table message_counts): running totals of all bots together,
- * shown on /metrics as wkqb_messages_total. The bots report what they counted since their last report
+ * What the bots read in their chats and what they send, counted by kind (table message_counts): running totals of all
+ * bots together, shown on /metrics as wkqb_messages_total. The bots report what they counted since their last report
  * (/api/stats.php, see Wkqb\Controller\ApiController::stats()); only numbers, no texts or names.
  */
 final readonly class MessageCounts
 {
     /**
-     * The kinds, as wkqb-python counts them (wkqb.stats there). Every chat line counts as exactly one kind; the
-     * commands count whether or not the sender was allowed to use them.
+     * The kinds, as wkqb-python counts them (wkqb.stats there). Every chat line of others a bot reads counts as
+     * exactly one kind, and so does every line a bot sends (the "own" kinds). The commands count whether or not the
+     * sender was allowed to use them.
      */
     public const KINDS = [
         'custom_command',  // a command the managers entered in the web interface
@@ -29,9 +30,11 @@ final readonly class MessageCounts
         'potato',          // !kartoffel, !wurf
         'unknown_command',
         'ki',              // a KI entry reacted
-        'other',           // messages and whispers the bot did nothing with
+        'other',           // messages, whispers and /me lines the bot did nothing with
         'login',           // somebody else logged in
-        'own',             // the bot's own messages and whispers, as the chat showed them
+        'own',             // what the bot sent: answers, greetings, game lines, …; not the two below, no chat commands
+        'own_quote',       // a quote the bot sent by its schedule (not the answer to !quote)
+        'own_calendar',    // a calendar message
     ];
 
     /** Per kind in one report; a bot reports about once a minute */

@@ -12,7 +12,7 @@ use Wkqb\Tests\Support\WebTestCase;
 
 final class MetricsTest extends WebTestCase
 {
-    private const KINDS = ['custom_command', 'system', 'quote', 'points', 'hangman', 'wordmix', 'quiz', 'timebomb', 'potato', 'unknown_command', 'ki', 'other', 'login', 'own'];
+    private const KINDS = ['custom_command', 'system', 'quote', 'points', 'hangman', 'wordmix', 'quiz', 'timebomb', 'potato', 'unknown_command', 'ki', 'other', 'login', 'own', 'own_quote', 'own_calendar'];
 
     protected function tearDown(): void
     {
@@ -36,7 +36,7 @@ final class MetricsTest extends WebTestCase
             . "# TYPE wkqb_bots gauge\n"
             . "wkqb_bots{state=\"running\"} 0\n"
             . "wkqb_bots{state=\"starting\"} 0\n"
-            . "# HELP wkqb_messages_total Chat lines all bots read since counting began, by kind.\n"
+            . "# HELP wkqb_messages_total Chat lines all bots read or sent since counting began, by kind.\n"
             . "# TYPE wkqb_messages_total counter\n"
             . implode('', array_map(static fn (string $kind): string => "wkqb_messages_total{kind=\"{$kind}\"} 0\n", self::KINDS)),
             $response->body,
@@ -52,6 +52,7 @@ final class MetricsTest extends WebTestCase
         $this->assertStringContainsString("wkqb_messages_total{kind=\"custom_command\"} 7\n", $body);
         $this->assertStringContainsString("wkqb_messages_total{kind=\"own\"} 12345678901\n", $body);
         $this->assertStringContainsString("wkqb_messages_total{kind=\"login\"} 0\n", $body);
+        $this->assertStringContainsString("wkqb_messages_total{kind=\"own_quote\"} 0\n", $body);
         // a kind that isn't counted any more has no series
         $this->assertStringNotContainsString('gone', $body);
         $this->assertSame(count(self::KINDS), substr_count($body, 'wkqb_messages_total{'));

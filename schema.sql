@@ -104,7 +104,7 @@ CREATE TABLE `message_counts` (
   `kind` varchar(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `total` bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`kind`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Gelesene Chat-Zeilen aller Bots nach Art (Wkqb\\Bot\\MessageCounts)';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Gelesene und gesendete Chat-Zeilen aller Bots nach Art (Wkqb\\Bot\\MessageCounts)';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `points`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;

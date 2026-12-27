@@ -207,7 +207,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0008-name-lists-one-per-line.sql'),
 ('0009-drop-user-bots-name-copies.sql'),
 ('0010-sessions-table-comment.sql'),
-('0011-create-message-counts.sql');
+('0011-create-message-counts.sql'),
+('0012-message-counts-table-comment.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

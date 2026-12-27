@@ -144,6 +144,7 @@ final class ConfigExporterTest extends TestCase
         self::assertSame([
             'ignored' => 'https://wkqb.de/api/ignored.php?b_id=abcdef1234',
             'points' => 'https://wkqb.de/api/points.php?b_id=abcdef1234',
+            'stats' => 'https://wkqb.de/api/stats.php?b_id=abcdef1234',
         ], $config['api']);
         self::assertSame(['show_solution' => false, 'quizzes' => []], $config['quiz']);
     }
@@ -158,7 +159,7 @@ final class ConfigExporterTest extends TestCase
 
     public function testApiUrlsAreNullWithoutSiteUrl(): void
     {
-        self::assertSame(['ignored' => null, 'points' => null], self::export(siteUrl: null)->config['api']);
+        self::assertSame(['ignored' => null, 'points' => null, 'stats' => null], self::export(siteUrl: null)->config['api']);
     }
 
     public function testCustomGreetingsAreAnObjectEvenWhenEmpty(): void

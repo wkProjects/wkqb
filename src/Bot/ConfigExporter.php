@@ -47,10 +47,11 @@ final class ConfigExporter
         $botId = self::str($bot['b_id'] ?? '');
         $config = [
             'bot_id' => $botId,
-            // where the bot changes settings that are managed in the chat
+            // where the bot changes settings that are managed in the chat, and reports its message counts
             'api' => [
                 'ignored' => $this->siteUrl === null ? null : "{$this->siteUrl}/api/ignored.php?b_id=" . rawurlencode($botId),
                 'points' => $this->siteUrl === null ? null : "{$this->siteUrl}/api/points.php?b_id=" . rawurlencode($botId),
+                'stats' => $this->siteUrl === null ? null : "{$this->siteUrl}/api/stats.php?b_id=" . rawurlencode($botId),
             ],
             'guest_mode' => (int) ($bot['b_guestmode'] ?? 0),
             'command_sign' => self::commandSign($bot['b_cmdsign'] ?? null),

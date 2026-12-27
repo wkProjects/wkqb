@@ -106,6 +106,16 @@ CREATE TABLE `message_counts` (
   PRIMARY KEY (`kind`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Gelesene und gesendete Chat-Zeilen aller Bots nach Art (Wkqb\\Bot\\MessageCounts)';
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `message_counts_daily`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `message_counts_daily` (
+  `day` date NOT NULL COMMENT 'Tag in Europe/Berlin, an dem die Meldung ankam',
+  `kind` varchar(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `count` bigint(20) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`day`,`kind`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Gelesene und gesendete Chat-Zeilen aller Bots nach Tag und Art (Wkqb\\Bot\\MessageCounts)';
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `points`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -208,7 +218,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0009-drop-user-bots-name-copies.sql'),
 ('0010-sessions-table-comment.sql'),
 ('0011-create-message-counts.sql'),
-('0012-message-counts-table-comment.sql');
+('0012-message-counts-table-comment.sql'),
+('0013-create-message-counts-daily.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

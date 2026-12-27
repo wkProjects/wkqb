@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Wkqb\Tests\Web;
 
+use WkProjects\WebCore\Database;
 use Wkqb\Bot\MessageCounts;
 use Wkqb\Tests\Support\TestDatabase;
+use Wkqb\Tests\Support\TestEnv;
 use Wkqb\Tests\Support\WebServer;
 use Wkqb\Tests\Support\WebTestCase;
 
@@ -17,7 +19,25 @@ final class StatsApiTest extends WebTestCase
     protected function tearDown(): void
     {
         TestDatabase::run('DELETE FROM `message_counts`');
+        TestDatabase::run('DELETE FROM `message_counts_daily`');
         parent::tearDown();
+    }
+
+    /** @return array<string, array<string, int>> the counts by day and kind */
+    private static function daily(): array
+    {
+        $daily = [];
+        $rows = TestDatabase::pdo()->query('SELECT `day`, `kind`, `count` FROM `message_counts_daily` ORDER BY `day`, `kind`');
+        foreach ($rows === false ? [] : $rows->fetchAll() as $row) {
+            $daily[(string) $row['day']][(string) $row['kind']] = (int) $row['count'];
+        }
+        return $daily;
+    }
+
+    /** The day a report of right now belongs to (a test that runs at midnight in Berlin may see two). */
+    private static function today(): string
+    {
+        return new \DateTimeImmutable('now', new \DateTimeZone('Europe/Berlin'))->format('Y-m-d');
     }
 
     /** @return array<string, int> */
@@ -42,6 +62,63 @@ final class StatsApiTest extends WebTestCase
 
         $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['other' => 5, 'own' => 2]]));
         $this->assertSame(['custom_command' => 3, 'other' => 125, 'own' => 2], self::totals());
+    }
+
+    public function testReportsAreAlsoKeptForTheirDay(): void
+    {
+        $before = self::today();
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['custom_command' => 3, 'other' => 120, 'login' => 0, 'brand_new' => 9]]));
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['other' => 5, 'own' => 2]]));
+        $days = array_unique([$before, self::today()]);
+
+        $daily = self::daily();
+        $this->assertContains(array_keys($daily), [[$days[0]], $days]);
+        $sum = [];
+        foreach ($daily as $counts) {
+            foreach ($counts as $kind => $count) {
+                $sum[$kind] = ($sum[$kind] ?? 0) + $count;
+            }
+        }
+        ksort($sum);
+        // the days add up to the totals
+        $this->assertSame(['custom_command' => 3, 'other' => 125, 'own' => 2], $sum);
+        $this->assertSame(self::totals(), $sum);
+    }
+
+    public function testEarlierDaysStayAsTheyWere(): void
+    {
+        TestDatabase::run("INSERT INTO `message_counts` (`kind`, `total`) VALUES ('other', 40), ('ki', 1)");
+        TestDatabase::run("INSERT INTO `message_counts_daily` (`day`, `kind`, `count`) VALUES ('2020-02-29', 'other', 40), ('2020-02-29', 'ki', 1)");
+
+        $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['other' => 2]]));
+
+        $daily = self::daily();
+        $this->assertSame(['ki' => 1, 'other' => 40], $daily['2020-02-29']);
+        unset($daily['2020-02-29']);
+        $this->assertSame([['other' => 2]], array_values($daily));
+        $this->assertSame(['ki' => 1, 'other' => 42], self::totals());
+    }
+
+    /** The day is the one in Berlin when the report arrived, in winter and in summer. */
+    public function testADayEndsAtMidnightInBerlin(): void
+    {
+        $counts = new MessageCounts(new Database(['sslCaFile' => null] + TestEnv::database()));
+        $utc = new \DateTimeZone('UTC');
+
+        $counts->add(['quote' => 1], new \DateTimeImmutable('2026-12-31 22:59:59', $utc));
+        $counts->add(['quote' => 10, 'own' => 5], new \DateTimeImmutable('2026-12-31 23:00:00', $utc));
+        $counts->add(['quote' => 100], new \DateTimeImmutable('2027-01-01 22:59:59', $utc));
+        $counts->add(['quote' => 1000], new \DateTimeImmutable('2027-06-30 21:59:59', $utc));
+        $counts->add(['quote' => 10000], new \DateTimeImmutable('2027-06-30 22:00:00', $utc));
+        $counts->add(['quote' => 100000, 'gone' => 7, 'ki' => 0], new \DateTimeImmutable('2027-07-01 12:00:00', new \DateTimeZone('America/New_York')));
+
+        $this->assertSame([
+            '2026-12-31' => ['quote' => 1],
+            '2027-01-01' => ['own' => 5, 'quote' => 110],
+            '2027-06-30' => ['quote' => 1000],
+            '2027-07-01' => ['quote' => 110000],
+        ], self::daily());
+        $this->assertSame(['own' => 5, 'quote' => 111111], self::totals());
     }
 
     public function testEveryKindIsAccepted(): void
@@ -76,6 +153,7 @@ final class StatsApiTest extends WebTestCase
         $this->assertOk($this->browser->postJson(self::URL, ['messages' => ['other' => 0]]));
 
         $this->assertSame([], self::totals());
+        $this->assertSame([], self::daily());
     }
 
     public function testInvalidRequests(): void
@@ -103,6 +181,7 @@ final class StatsApiTest extends WebTestCase
         $this->assertSame(400, $response->status, 'broken JSON');
 
         $this->assertSame([], self::totals());
+        $this->assertSame([], self::daily());
     }
 
     public function testTheLargestCount(): void

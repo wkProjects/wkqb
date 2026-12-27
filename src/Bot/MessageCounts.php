@@ -7,9 +7,14 @@ namespace Wkqb\Bot;
 use WkProjects\WebCore\Database;
 
 /**
- * What the bots read in their chats and what they send, counted by kind (table message_counts): running totals of all
- * bots together, shown on /metrics as wkqb_messages_total. The bots report what they counted since their last report
- * (/api/stats.php, see Wkqb\Controller\ApiController::stats()); only numbers, no texts or names.
+ * What the bots read in their chats and what they send, counted by kind: running totals of all bots together (table
+ * message_counts), shown on /metrics as wkqb_messages_total, and the same counts per day (table message_counts_daily),
+ * because the monitoring only keeps its history for some days. The days are for looking back at a month or a year:
+ *
+ *     SELECT `kind`, SUM(`count`) FROM `message_counts_daily` WHERE `day` BETWEEN '2027-01-01' AND '2027-12-31' GROUP BY `kind`;
+ *
+ * The bots report what they counted since their last report (/api/stats.php, see
+ * Wkqb\Controller\ApiController::stats()); only numbers, no texts or names. Nothing is kept per bot.
  */
 final readonly class MessageCounts
 {
@@ -40,17 +45,21 @@ final readonly class MessageCounts
     /** Per kind in one report; a bot reports about once a minute */
     public const MAX_COUNT = 1_000_000;
 
+    /** The days are days in this time zone, which is also the bots' (Wkqb\Kubernetes\BotManifests::pod()) */
+    private const TIMEZONE = 'Europe/Berlin';
+
     public function __construct(private Database $db)
     {
     }
 
     /**
-     * Adds to the totals. Kinds that aren't in KINDS are left out, so a newer bot can report more than this
-     * version shows.
+     * Adds to the totals and to the day of $at, which is when the report arrived: a bot reports about once a minute,
+     * so that is the day of the messages, give or take a minute at midnight. Kinds that aren't in KINDS are left
+     * out, so a newer bot can report more than this version shows.
      *
      * @param array<string, int> $counts
      */
-    public function add(array $counts): void
+    public function add(array $counts, \DateTimeImmutable $at): void
     {
         $counts = array_filter(array_intersect_key($counts, array_flip(self::KINDS)), static fn (int $count): bool => $count > 0);
         if ($counts === []) {
@@ -58,15 +67,26 @@ final readonly class MessageCounts
         }
         // always in the same order, so two reports at once can't lock each other out
         ksort($counts);
-        $params = [];
+        $day = $at->setTimezone(new \DateTimeZone(self::TIMEZONE))->format('Y-m-d');
+        $total = [];
+        $daily = [];
         foreach ($counts as $kind => $count) {
-            array_push($params, $kind, $count);
+            array_push($total, $kind, $count);
+            array_push($daily, $day, $kind, $count);
         }
-        $this->db->query(
-            'INSERT INTO `message_counts` (`kind`, `total`) VALUES ' . implode(', ', array_fill(0, count($counts), '(?, ?)'))
-            . ' ON DUPLICATE KEY UPDATE `total` = `total` + VALUES(`total`)',
-            $params,
-        );
+        // both or neither: the days add up to the totals
+        $this->db->transaction(static function (Database $db) use ($counts, $total, $daily): void {
+            $db->query(
+                'INSERT INTO `message_counts` (`kind`, `total`) VALUES ' . implode(', ', array_fill(0, count($counts), '(?, ?)'))
+                . ' ON DUPLICATE KEY UPDATE `total` = `total` + VALUES(`total`)',
+                $total,
+            );
+            $db->query(
+                'INSERT INTO `message_counts_daily` (`day`, `kind`, `count`) VALUES ' . implode(', ', array_fill(0, count($counts), '(?, ?, ?)'))
+                . ' ON DUPLICATE KEY UPDATE `count` = `count` + VALUES(`count`)',
+                $daily,
+            );
+        });
     }
 
     /**

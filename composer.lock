@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "82deaab4d7548ac5e56321223a4afd12",
+    "content-hash": "e0ce8e6454f0db1f901d6b08cc275f8a",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -4938,7 +4938,7 @@
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.5"
+        "php": "8.6"
     },
     "plugin-api-version": "2.9.0"
 }

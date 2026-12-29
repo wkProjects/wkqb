@@ -19,7 +19,7 @@ RUN npm ci --ignore-scripts --no-fund --no-audit && npm run build
 
 # Pinned by digest: after every build of its main branch, docker-php-runtime opens a pull request here with the new one
 # (.github/runtime-update.sh there)
-FROM ghcr.io/wkprojects/docker-php-runtime:main@sha256:8cea0c45d899c5ea235ff3dda4f1300ac6253ca23e3a459a85bdf75e6da74fe3
+FROM ghcr.io/wkprojects/docker-php-runtime:main@sha256:67f8fb4d8df0250e33afe67848539500504089ab384ea8d02efbc72b3f4ecf5a
 
 # Everything except web/ stays outside the document root (/var/www/html). The files stay root's, so the web server
 # can't change them (docker-php-runtime makes the document root root's too); it only writes to /tmp (Twig cache;
